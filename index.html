@@ -34,7 +34,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 svg{display:block}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px}
 /* header */
-.hd{position:relative;color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 0 66px;background:radial-gradient(120% 90% at 88% -10%,rgba(255,255,255,.26),transparent 55%),linear-gradient(150deg,var(--hd1),var(--hd2));border-radius:0 0 30px 30px;overflow:hidden}
+.hd{position:relative;color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 0 66px;background:linear-gradient(160deg,var(--hd1),var(--hd2));border-radius:0 0 30px 30px;overflow:hidden}
 .hd .in{max-width:560px;margin:0 auto;padding:0 16px;position:relative;z-index:1}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
@@ -237,6 +237,8 @@ input[type=text],input[type=date]{display:block;width:100%;min-width:0;max-width
 #login .er{color:#b3372f;font-size:13px;min-height:18px;margin-top:8px}
 #boot{position:fixed;inset:0;z-index:99;background:#12402f;display:flex;align-items:center;justify-content:center;font-size:56px}
 .gb span{display:none}.gb{padding:0 11px;min-width:40px}.acts{gap:6px}.brand{min-width:0}
+.bkb{flex:1;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:14px}
+.o1{display:none}.hdots{-webkit-mask-image:linear-gradient(180deg,transparent,#000 35%,transparent 90%);mask-image:linear-gradient(180deg,transparent,#000 35%,transparent 90%)}
 </style>
 </head>
 <body>
@@ -452,7 +454,36 @@ function boxView(){
 function render(){
   renderDash();
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab));
-  $('#view').replaceChildren(S.tab==='sum'?summary():S.tab==='box'?boxView():list(S.tab));
+  const vw=S.tab==='sum'?summary():S.tab==='box'?boxView():list(S.tab);
+  if(S.tab==='sum')vw.append(backupCard());
+  $('#view').replaceChildren(vw);
+}
+async function saveFile(blob,fn){
+  const file=new File([blob],fn,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fn})}
+  else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+}
+function backupCard(){
+  const c=el('div','card');c.style.padding='14px';
+  c.innerHTML='<div style="font-weight:700;margin-bottom:4px">النسخ الاحتياطي</div><div style="color:var(--mute);font-size:13px;margin-bottom:12px;line-height:1.6">نزّل نسخة كاملة من بياناتك واحفظها عندك. وإذا صار شي تقدر ترجعها.</div><div style="display:flex;gap:8px"><button id="bk" class="bkb">⬇ نسخة احتياطية</button><button id="rs" class="bkb">⬆ استرجاع</button></div><input type="file" id="rf" accept=".json,application/json" hidden><div id="bkm" style="font-size:13px;margin-top:10px;min-height:16px"></div>';
+  const m=c.querySelector('#bkm'),say=(t,bad)=>{window.__bk=[t,bad];m.textContent=t;m.style.color=bad?'var(--bad)':'var(--mute)'};if(window.__bk)say(window.__bk[0],window.__bk[1]);
+  c.querySelector('#bk').onclick=async()=>{
+    try{const d={app:'maraah',version:1,date:new Date().toISOString(),expenses:S.exp,income:S.inc,withdrawals:S.wd};
+      await saveFile(new Blob([JSON.stringify(d)],{type:'application/json'}),'نسخة_مراح_طويق_'+new Date().toISOString().slice(0,10)+'.json');say('تم تجهيز النسخة.')}
+    catch(e){if(!(e&&e.name==='AbortError'))say('ما تم الحفظ، حاول مرة ثانية.',1)}};
+  const rf=c.querySelector('#rf');c.querySelector('#rs').onclick=()=>rf.click();
+  rf.onchange=async()=>{
+    const f=rf.files[0];rf.value='';if(!f)return;
+    try{const d=JSON.parse(await f.text());
+      if(d.app!=='maraah'||!Array.isArray(d.expenses)||!Array.isArray(d.income)||!Array.isArray(d.withdrawals))throw 0;
+      const n=d.expenses.length+d.income.length+d.withdrawals.length;
+      if(!confirm('استرجاع '+n+' عملية من النسخة؟ (ما يحذف شي موجود، يضيف ويحدّث بس)'))return;
+      say('جاري الاسترجاع…');
+      const ops=[];for(const [col,arr] of [['expenses',d.expenses],['income',d.income],['withdrawals',d.withdrawals]])arr.forEach(o=>{const {id,...rest}=o;if(id)ops.push([col,id,rest])});
+      for(let i=0;i<ops.length;i+=400){const b=fs.batch();ops.slice(i,i+400).forEach(([col,id,x])=>b.set(fs.collection(col).doc(id),x));await b.commit()}
+      say('تم الاسترجاع ✓')}
+    catch(e){say('الملف غير صالح أو ما تم الاسترجاع.',1)}};
+  return c;
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});
 
