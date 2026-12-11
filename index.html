@@ -307,6 +307,43 @@ h1{font-family:'IBM Plex Sans Arabic',sans-serif;font-size:30px;font-weight:700;
 .dt0{margin-top:1px}
 /* v13 title */
 h1{font-family:'Reem Kufi','IBM Plex Sans Arabic',sans-serif;font-size:32px;font-weight:700;line-height:1.3;color:var(--tc);-webkit-text-fill-color:var(--tc);background:none;text-shadow:0 2px 12px rgba(0,0,0,.28)}
+/* ===== herd / nav ===== */
+body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+#herd{display:none}
+body[data-sec="herd"] #herd{display:block}
+body[data-sec="herd"] #fin{display:none}
+#bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:8px;justify-content:center;padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+#bnav button{flex:1;max-width:240px;display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;color:var(--mute);padding:6px 4px;border-radius:14px;font-size:13px;font-weight:500}
+#bnav button b{font-size:21px;line-height:1.2;filter:grayscale(.6);opacity:.8}
+#bnav button[aria-current="true"]{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on);font-weight:700}
+#bnav button[aria-current="true"] b{filter:none;opacity:1}
+.fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.hh{padding-bottom:62px}
+.hh .tiles{margin-top:0}
+.hs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding:2px 0 4px;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
+.hs .chip{white-space:nowrap;flex:none}
+.hsr{width:100%;min-height:46px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 13px;margin-bottom:10px;-webkit-appearance:none;appearance:none}
+textarea.hsr{min-height:84px;resize:vertical;margin:0}
+.tag.ok{background:#dff3e8;color:#1a6b43}.tag.warn{background:#fbecd0;color:#8a5a0a}.tag.bad{background:#fadcd9;color:#a0302a}.tag.mu{background:var(--bg);color:var(--mute)}
+.tag.fm{background:#fbe3ee;color:#a0345f}.tag.ml{background:#dfeaf7;color:#2c5b8a}
+:root[data-skin="gold"] .tag.ok,:root[data-skin="night"] .tag.ok{background:#16382a;color:#8fe0b4}
+:root[data-skin="gold"] .tag.warn,:root[data-skin="night"] .tag.warn{background:#3a2d17;color:#f2c37a}
+:root[data-skin="gold"] .tag.bad,:root[data-skin="night"] .tag.bad{background:#3d1f1c;color:#ff9f97}
+:root[data-skin="gold"] .tag.fm,:root[data-skin="night"] .tag.fm{background:#3a1f2d;color:#f5a9c8}
+:root[data-skin="gold"] .tag.ml,:root[data-skin="night"] .tag.ml{background:#1d2a38;color:#9cc4ee}
+.al{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:right;font:inherit;color:inherit}
+.al:last-child{border-bottom:0}.al .ai{font-size:22px;flex:none}.al .at{flex:1;min-width:0}.al .at b{display:block;font-size:15px}.al .at span{font-size:13px;color:var(--mute)}
+.pk{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg);margin-top:6px}
+.pk label{display:flex;align-items:center;gap:10px;margin:0;padding:11px 12px;border-bottom:1px solid var(--line);color:var(--ink);font-size:15px}
+.pk label:last-child{border-bottom:0}.pk input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.pk .sub{margin-inline-start:auto;font-size:12px;color:var(--mute)}
+.wrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.wrow:last-child{border:0}
+.wrow span{flex:1;min-width:0;font-size:15px}.wrow input{width:96px;min-height:44px;text-align:center;font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.pill2{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;background:var(--bg);color:var(--mute)}
+.bigbtn{width:100%;border:1px dashed var(--acc);background:none;color:var(--acc);border-radius:14px;padding:12px;font:inherit;font-weight:700;margin:0 0 12px}
+.kidr{display:flex;gap:8px;align-items:center;margin-bottom:8px}.kidr .chip{padding:8px 12px}.kidr input{flex:1;min-width:0;min-height:44px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.hh .brand h1{font-size:28px}
+.ov{z-index:40!important}
 </style>
 </head>
 <body>
@@ -315,6 +352,7 @@ h1{font-family:'Reem Kufi','IBM Plex Sans Arabic',sans-serif;font-size:32px;font
 <input id="em" type="email" name="email" autocomplete="username" placeholder="الإيميل" inputmode="email" autocapitalize="none" required>
 <input id="pw" type="password" name="password" autocomplete="current-password" placeholder="كلمة السر" required>
 <button type="submit" id="lbtn">دخول</button><div class="er" id="ler"></div></form></div>
+<div id="fin">
 <header class="hd">
   <div class="orb o1"></div><div class="orb o2"></div><div class="hdots" aria-hidden="true"></div>
   <svg class="hills" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80V44l36-20 34 14 46-30 44 34 38-24 54 34 40-18 48 26 60-22V80Z" fill="rgba(255,255,255,.09)"/><path d="M0 80V58l56-18 48 20 62-30 58 28 64-22 48 18 64-14V80Z" fill="rgba(255,255,255,.14)"/><path d="M0 80V68l70-12 60 14 80-20 70 16 60-8 60 10V80Z" fill="rgba(255,255,255,.2)"/></svg>
@@ -358,7 +396,20 @@ h1{font-family:'Reem Kufi','IBM Plex Sans Arabic',sans-serif;font-size:32px;font
   <div id="view"></div>
   <p class="note" id="status"></p>
 </div>
+</div>
 <button class="fab" id="add" aria-label="تسجيل جديد"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<div id="herd">
+<header class="hd hh"><div class="hdots" aria-hidden="true"></div><div class="in"><div class="topbar">
+<div class="brand"><div class="logo" aria-hidden="true"><svg class="mtn" viewBox="0 0 200 70" aria-hidden="true"><path class="f" d="M26 44V22l4-4 14-1 8 5 2 6 2 16Z M56 44l2-14 2-2 10-1 4-1 10 0 4-1 10 0 4 2 10-1 6 2 8-2 10-2 6-6 8-5 6-1 6 6 4 6 6 2V44Z"/><path class="f" d="M6 62 40 46l34 4 26-4 30 4 30-4 32 16Z"/><path class="c" d="M34 19V40M42 18V36M64 30V43M78 28V42M92 27V43M108 28V42M124 28V42M138 26V42M152 15 150 42M162 14 166 40M172 26V42 M40 46 30 60M74 50 62 62M100 46 118 62M130 50 140 62M160 46 150 60"/></svg></div><div><h1>إدارة الحلال</h1><div class="drow"><div class="dt0" id="hToday"></div></div></div></div>
+<div class="acts"><button class="gb" id="hTheme" aria-label="الثيمات"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-5-4-10-9-10Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="11" r="1"/></svg></button>
+<button class="gb" id="hOut" aria-label="خروج"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button></div></div></div></header>
+<div class="wrap">
+<div class="tiles"><div class="tile"><div class="tl">إجمالي الرؤوس</div><div class="tv" id="hTot">0</div><div class="ts" id="hTotS"></div></div>
+<div class="tile"><div class="tl">حوامل</div><div class="tv" id="hPre">0</div><div class="ts">بانتظار الولادة</div></div>
+<div class="tile"><div class="tl">مباع</div><div class="tv" id="hSold">0</div><div class="ts" id="hSoldS"></div></div></div>
+<div class="tabs" id="hTabs" role="tablist"><button role="tab" data-t="flock" aria-selected="true">القطيع</button><button role="tab" data-t="health" aria-selected="false">الصحة</button><button role="tab" data-t="breed" aria-selected="false">التزاوج</button><button role="tab" data-t="weight" aria-selected="false">الأوزان</button></div>
+<div id="hView"></div></div></div>
+<nav id="bnav" aria-label="الأقسام"><button data-s="herd" aria-current="false"><b>🐑</b>إدارة الحلال</button><button data-s="fin" aria-current="true"><b>💰</b>الإدارة المالية</button></nav>
 <div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -419,7 +470,7 @@ function row(e,type,signed){
   main.append(el('div','d',e.desc||(type==='inc'?'بيع':type==='wd'?'سحب من الكاش':'بدون وصف')));
   const m=el('div','m',dstr(e.date)+(type==='exp'&&e.category?' · '+e.category:''));
   if(signed)m.prepend(el('span','tag '+(type==='exp'?'X':type==='inc'?'I':'B'),type==='exp'?'شراء':type==='inc'?'بيع':'سحب'));
-  if(type!=='inc')m.append(el('span','tag '+cls(e.payer),e.payer||'—'));main.append(m);
+  if(type!=='inc')m.append(el('span','tag '+cls(e.payer),e.payer||'—'));if(e.src==='herd')m.append(el('span','tag mu','🐑 حلال'));main.append(m);
   main.onclick=()=>openDetail(e,type);
   const sign=type==='inc'?'+':(signed||type==='wd')?'−':'';
   r.append(main,el('div','a'+(type==='inc'?' in':''),sign+fmt(+e.amount||0)));
@@ -534,6 +585,7 @@ function render(){
   const vw=S.tab==='sum'?summary():S.tab==='box'?boxView():list(S.tab);
   if(S.tab==='sum')vw.append(backupCard());
   $('#view').replaceChildren(vw);
+  if(typeof renderHerd==='function')renderHerd();
 }
 async function saveFile(blob,fn){
   const file=new File([blob],fn,{type:blob.type});
@@ -545,18 +597,18 @@ function backupCard(){
   c.innerHTML='<div style="font-weight:700;margin-bottom:4px">النسخ الاحتياطي</div><div style="color:var(--mute);font-size:13px;margin-bottom:12px;line-height:1.6">نزّل نسخة كاملة من بياناتك واحفظها عندك. وإذا صار شي تقدر ترجعها.</div><div style="display:flex;gap:8px"><button id="bk" class="bkb">⬇ نسخة احتياطية</button><button id="rs" class="bkb">⬆ استرجاع</button></div><button id="xl" class="bkb" style="width:100%;margin-top:8px">📊 تنزيل البيانات بالإكسل</button><button id="pdf" class="bkb" style="width:100%;margin-top:8px">📄 تصدير PDF</button><input type="file" id="rf" accept=".json,application/json" hidden><div id="bkm" style="font-size:13px;margin-top:10px;min-height:16px"></div>';
   const m=c.querySelector('#bkm'),say=(t,bad)=>{window.__bk=[t,bad];m.textContent=t;m.style.color=bad?'var(--bad)':'var(--mute)'};if(window.__bk)say(window.__bk[0],window.__bk[1]);
   c.querySelector('#bk').onclick=async()=>{
-    try{const d={app:'maraah',version:1,date:new Date().toISOString(),expenses:S.exp,income:S.inc,withdrawals:S.wd};
-      await saveFile(new Blob([JSON.stringify(d)],{type:'application/json'}),'نسخة_مراح_طويق_'+new Date().toISOString().slice(0,10)+'.json');say('تم تجهيز النسخة.')}
+    try{const d={app:'maraah',version:1,date:new Date().toISOString(),expenses:S.exp,income:S.inc,withdrawals:S.wd,animals:H.an,groups:H.gr,health:H.he,breeding:H.br,weights:H.wt};
+      await saveFile(new Blob([JSON.stringify(d)],{type:'application/json'}),'نسخة_مراح_طويق_'+ymd(new Date())+'.json');say('تم تجهيز النسخة.')}
     catch(e){if(!(e&&e.name==='AbortError'))say('ما تم الحفظ، حاول مرة ثانية.',1)}};
   c.querySelector('#xl').onclick=doExcel;c.querySelector('#pdf').onclick=()=>pdfPicker(say);const rf=c.querySelector('#rf');c.querySelector('#rs').onclick=()=>rf.click();
   rf.onchange=async()=>{
     const f=rf.files[0];rf.value='';if(!f)return;
     try{const d=JSON.parse(await f.text());
       if(d.app!=='maraah'||!Array.isArray(d.expenses)||!Array.isArray(d.income)||!Array.isArray(d.withdrawals))throw 0;
-      const n=d.expenses.length+d.income.length+d.withdrawals.length;
+      const n=d.expenses.length+d.income.length+d.withdrawals.length+['animals','groups','health','breeding','weights'].reduce((x,k)=>x+(d[k]||[]).length,0);
       if(!confirm('استرجاع '+n+' عملية من النسخة؟ (ما يحذف شي موجود، يضيف ويحدّث بس)'))return;
       say('جاري الاسترجاع…');
-      const ops=[];for(const [col,arr] of [['expenses',d.expenses],['income',d.income],['withdrawals',d.withdrawals]])arr.forEach(o=>{const {id,...rest}=o;if(id)ops.push([col,id,rest])});
+      const ops=[];for(const [col,arr] of [['expenses',d.expenses],['income',d.income],['withdrawals',d.withdrawals],['animals',d.animals||[]],['groups',d.groups||[]],['health',d.health||[]],['breeding',d.breeding||[]],['weights',d.weights||[]]])arr.forEach(o=>{const {id,...rest}=o;if(id)ops.push([col,id,rest])});
       for(let i=0;i<ops.length;i+=400){const b=fs.batch();ops.slice(i,i+400).forEach(([col,id,x])=>b.set(fs.collection(col).doc(id),x));await b.commit()}
       say('تم الاسترجاع ✓')}
     catch(e){say('الملف غير صالح أو ما تم الاسترجاع.',1)}};
@@ -631,7 +683,7 @@ function openForm(type,e){
   const q=s=>f.querySelector(s);
   q('#fh').textContent=e?'تعديل العملية':'تسجيل جديد';q('#fx').onclick=closeSheet;
   q('#kindrow').style.display=e?'none':'flex';
-  q('#amt').value=e?e.amount:'';q('#desc').value=e?e.desc||'':'';q('#dt').value=e?e.date||'':new Date().toISOString().slice(0,10);
+  q('#amt').value=e?e.amount:'';q('#desc').value=e?e.desc||'':'';q('#dt').value=e?e.date||'':ymd(new Date());
   q('#kindrow').querySelectorAll('button').forEach(b=>b.onclick=()=>{form.k=b.dataset.k;const l=store('who');form.ws=form.k==='inc'?[BOX]:([A,N,BOX].includes(l)?[l]:[]);paint()});
   q('#amt').oninput=paint;q('#sf').oninput=paint;q('#ss').oninput=paint;
   function paint(){
@@ -777,7 +829,7 @@ async function doPDF(say,sel){
     const n=pdf.getNumberOfPages();
     for(let p=1;p<=n;p++){pdf.setPage(p);pdf.setFontSize(9);pdf.setTextColor(120);pdf.text(String(p)+' / '+n,PW/2,PH-16,{align:'center'})}
     const blob=pdf.output('blob');
-    await saveFile(blob,'مراح_طويق_'+(sel.has('sum')&&sel.size===1?'ملخص':'تقرير')+'_'+now.toISOString().slice(0,10)+'.pdf');say('تم تجهيز ملف PDF.');
+    await saveFile(blob,'مراح_طويق_'+(sel.has('sum')&&sel.size===1?'ملخص':'تقرير')+'_'+ymd(now)+'.pdf');say('تم تجهيز ملف PDF.');
   }finally{host.remove()}
 }
 const doExcel=async()=>{
@@ -800,9 +852,10 @@ const doExcel=async()=>{
   addSheet('المشتريات',[['التاريخ','التفاصيل','المبلغ','دفعه','التصنيف'],...asc(S.exp).map(e=>[D(e.date),e.desc||'',+e.amount||0,e.payer||'',e.category||''])],[13,34,12,13,18],0);
   addSheet('سحب من الكاش',[['التاريخ','التفاصيل','المبلغ','سحبه'],...asc(S.wd).map(e=>[D(e.date),e.desc||'',+e.amount||0,e.payer||''])],[13,34,12,13],0);
   addSheet('المبيعات',[['التاريخ','التفاصيل','المبلغ'],...asc(S.inc).map(e=>[D(e.date),e.desc||'',+e.amount||0])],[13,34,12],0);
+  if(H.an.length){addSheet('الحلال',[['الرقم','الاسم','الجنس','السلالة','تاريخ الميلاد','الحظيرة','الحالة','سعر الشراء','سعر البيع'],...H.an.map(a=>[a.tag||'',a.name||'',a.sex||'',a.breed||'',D(a.birth),gname(a.groupId),a.status||'',a.buyPrice||'',a.salePrice||''])],[10,14,8,14,13,14,10,11,11],4)}
   try{
     const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
-    const fn='حسابات_مراح_طويق_'+new Date().toISOString().slice(0,10)+'.xlsx';
+    const fn='حسابات_مراح_طويق_'+ymd(new Date())+'.xlsx';
     const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     const file=new File([blob],fn,{type:blob.type});
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fn})}
@@ -812,9 +865,477 @@ const doExcel=async()=>{
 };
 
 /* ---- data (Firebase) ---- */
+/* ===================== إدارة الحلال ===================== */
+const H={an:[],gr:[],he:[],br:[],wt:[],loaded:{an:false,gr:false,he:false,br:false,wt:false}};
+const HC={an:'animals',gr:'groups',he:'health',br:'breeding',wt:'weights'};
+const HS={tab:'flock',q:'',st:'موجود',sex:'all',grp:'all',hk:'all'};
+const pad2=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const today=()=>ymd(new Date());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const x=pd(s||today());x.setDate(x.getDate()+n);return ymd(x)};
+const dayDiff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const GEST=150;
+const HKINDS=[['تطعيم','💉'],['علاج','💊'],['تجريع','🧪'],['فحص','🩺'],['أخرى','📌']];
+const HKI=Object.fromEntries(HKINDS);
+const SXI={'ذكر':'🐏','أنثى':'🐑'};
+function ageStr(b){if(!b)return 'العمر غير معروف';const d=dayDiff(b,today());if(d<0)return 'غير معروف';if(d<45)return d+' يوم';const m=Math.floor(d/30.4);if(m<24)return m+' شهر';const y=Math.floor(m/12),r=m%12;return y+' سنة'+(r?' و'+r+' شهر':'')}
+const aById=id=>H.an.find(a=>a.id===id);
+const gById=id=>H.gr.find(g=>g.id===id);
+const alabel=a=>a?((a.tag?'#'+a.tag:'بدون رقم')+(a.name?' · '+a.name:'')):'غير معروف';
+const gname=id=>{const g=gById(id);return g?g.name:'بدون حظيرة'};
+function lastWeights(){const m={};H.wt.slice().sort((x,y)=>(x.date||'').localeCompare(y.date||'')||(x.createdAt||0)-(y.createdAt||0)).forEach(w=>{(m[w.animalId]=m[w.animalId]||[]).push(w)});return m}
+const alive=()=>H.an.filter(a=>a.status==='موجود');
+const pregOf=id=>H.br.find(b=>b.femaleId===id&&b.status==='حامل');
+function dbw(){if(!db)throw {code:'unavailable'};return db}
+async function commit(ops){ // ops: [col,id,data,merge?] or [col,id,null] for delete
+  const d=dbw();
+  for(let i=0;i<ops.length;i+=400){const b=d.batch();ops.slice(i,i+400).forEach(([c,id,x,mg])=>{const r=d.collection(c).doc(id);if(x===null)b.delete(r);else if(mg)b.set(r,x,{merge:true});else b.set(r,x)});await b.commit()}
+}
+
+/* ---------- section switch ---------- */
+function setSec(s){document.body.dataset.sec=s;store('sec',s);document.querySelectorAll('#bnav button').forEach(b=>b.setAttribute('aria-current',b.dataset.s===s));window.scrollTo(0,0);if(s==='herd')renderHerd();else render()}
+document.querySelectorAll('#bnav button').forEach(b=>b.onclick=()=>setSec(b.dataset.s));
+$('#hTheme').onclick=openThemes;
+$('#hOut').onclick=()=>{if(confirm('تسجيل الخروج؟'))auth.signOut()};
+
+/* ---------- header stats + alerts ---------- */
+function herdAlerts(){
+  const out=[],t=today();
+  H.he.forEach(h=>{if(h.next&&!h.nextDone){const d=dayDiff(t,h.next);if(d<=14)out.push({k:'h',d,h,ic:HKI[h.kind]||'💉',t:h.name||h.kind,s:(d<0?'متأخر '+(-d)+' يوم':d===0?'اليوم':'بعد '+d+' يوم')+' · '+targetLabel(h)})}});
+  H.br.forEach(b=>{if(b.status==='حامل'){const d=dayDiff(t,b.expected);if(d<=21){const f=aById(b.femaleId);out.push({k:'b',d,b,ic:'🍼',t:'ولادة متوقعة: '+alabel(f),s:d<0?'متأخرة '+(-d)+' يوم':d===0?'اليوم':'بعد '+d+' يوم'})}}});
+  return out.sort((x,y)=>x.d-y.d);
+}
+function targetLabel(h){const t=h.target||{};if(t.t==='all')return 'كل القطيع';if(t.t==='group')return 'حظيرة '+gname(t.id);const ids=t.ids||[];if(ids.length===1)return alabel(aById(ids[0]));return ids.length+' رأس'}
+function renderHerd(){
+  if(document.body.dataset.sec!=='herd')return;
+  $('#hToday').textContent=dfull(today());
+  const al=alive(),m=al.filter(a=>a.sex==='ذكر').length,f=al.filter(a=>a.sex==='أنثى').length,un=H.gr.reduce((s,g)=>s+(+g.count||0),0);
+  $('#hTot').textContent=al.length+un;$('#hTotS').textContent='♂ '+m+' · ♀ '+f+(un?' · بدون أرقام '+un:'');
+  const pr=H.br.filter(b=>b.status==='حامل').length;$('#hPre').textContent=pr;
+  const sold=H.an.filter(a=>a.status==='مباع').length;$('#hSold').textContent=sold;$('#hSoldS').textContent='نافق '+H.an.filter(a=>a.status==='نافق').length;
+  document.querySelectorAll('#hTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===HS.tab));
+  const v=$('#hView');v.replaceChildren();
+  const ld=Object.values(H.loaded).every(Boolean);
+  if(!ld){v.append(el('div','empty','جاري التحميل…'));return}
+  const al2=herdAlerts();
+  if(al2.length&&HS.tab==='flock'){const c=el('section','card2');c.append(el('h2',null,'⏰ تنبيهات ('+al2.length+')'));al2.slice(0,6).forEach(a=>{const b=el('button','al');b.type='button';b.innerHTML='<span class="ai"></span><span class="at"><b></b><span></span></span>';b.querySelector('.ai').textContent=a.ic;b.querySelector('b').textContent=a.t;b.querySelector('.at span').textContent=a.s;b.querySelector('.at span').style.color=a.d<0?'var(--bad)':'';b.onclick=()=>a.k==='h'?doneHealth(a.h):openBirth(a.b);c.append(b)});v.append(c)}
+  v.append(HS.tab==='flock'?flockView():HS.tab==='health'?healthView():HS.tab==='breed'?breedView():weightView());
+}
+document.querySelectorAll('#hTabs button').forEach(b=>b.onclick=()=>{HS.tab=b.dataset.t;renderHerd()});
+
+/* ---------- flock ---------- */
+function chipRow(items,cur,on,cls){const r=el('div','hs');items.forEach(([k,t])=>{const c=el('button','chip'+(cls?' '+cls:''),t);c.type='button';c.setAttribute('aria-pressed',String(cur===k));c.onclick=()=>on(k);r.append(c)});return r}
+function flockView(){
+  const v=el('div');
+  const s=el('input','hsr');s.type='text';s.placeholder='🔍 ابحث برقم الرأس أو الاسم أو السلالة';s.value=HS.q;s.setAttribute('enterkeyhint','search');
+  s.oninput=()=>{HS.q=s.value;const p=s.selectionStart;paintFlock(list);};
+  v.append(s);
+  v.append(chipRow([['موجود','الموجود'],['all','الكل'],['مباع','مباع'],['نافق','نافق'],['مذبوح','مذبوح']],HS.st,k=>{HS.st=k;renderHerd()}));
+  v.append(chipRow([['all','♂♀ الكل'],['ذكر','🐏 ذكور'],['أنثى','🐑 إناث']],HS.sex,k=>{HS.sex=k;renderHerd()}));
+  const gs=[['all','كل الحظائر'],...H.gr.map(g=>[g.id,g.name+(g.count?' · '+g.count:'')]),['none','بدون حظيرة']];
+  const gr=chipRow(gs,HS.grp,k=>{HS.grp=k;renderHerd()});
+  const mg=el('button','chip','⚙ الحظائر');mg.type='button';mg.onclick=openGroups;gr.append(mg);v.append(gr);
+  const list=el('div');v.append(list);paintFlock(list);return v;
+}
+function paintFlock(box){
+  box.replaceChildren();const q=(HS.q||'').trim();
+  let arr=H.an.filter(a=>(HS.st==='all'||a.status===HS.st)&&(HS.sex==='all'||a.sex===HS.sex)&&(HS.grp==='all'||(HS.grp==='none'?!a.groupId:a.groupId===HS.grp))&&(!q||[a.tag,a.name,a.breed,a.note].some(x=>x&&String(x).includes(q))));
+  arr.sort((x,y)=>String(x.tag||'').localeCompare(String(y.tag||''),undefined,{numeric:true})||(x.createdAt||0)-(y.createdAt||0));
+  if(HS.st==='موجود'||HS.st==='all'){H.gr.filter(g=>g.count>0&&(HS.grp==='all'||HS.grp===g.id)&&HS.sex==='all'&&!q).forEach(g=>{const r=el('div','row');r.append(el('div','ic','🐑'));const mn=el('button','main');mn.type='button';mn.append(el('div','d',g.count+' رأس بدون أرقام'),el('div','m','حظيرة '+g.name));mn.onclick=()=>openGroupForm(g);r.append(mn);box.append(r)})}
+  if(!arr.length&&!box.children.length){box.append(el('div','empty',H.an.length?'ما فيه نتائج.':'ما فيه حلال مسجل. اضغط + وسجل أول شراء أو سجل الموجود.'));return}
+  if(arr.length)box.append(el('div','grp',arr.length+' رأس'));
+  const lw=lastWeights();
+  arr.forEach(a=>{
+    const r=el('div','row');r.append(el('div','ic',SXI[a.sex]||'🐑'));
+    const mn=el('button','main');mn.type='button';
+    mn.append(el('div','d',alabel(a)));
+    const m=el('div','m');m.append(el('span','tag '+(a.sex==='ذكر'?'ml':'fm'),a.sex||'—'));
+    const st=a.status==='موجود'?(pregOf(a.id)?['warn','حامل']:null):[a.status==='مباع'?'mu':'bad',a.status];
+    if(st)m.append(el('span','tag '+st[0],st[1]));
+    m.append(document.createTextNode((a.breed?a.breed+' · ':'')+ageStr(a.birth)+(a.groupId?' · '+gname(a.groupId):'')));mn.append(m);
+    mn.onclick=()=>openAnimal(a.id);r.append(mn);
+    const w=lw[a.id];if(w)r.append(el('div','a',w[w.length-1].kg+' كجم'));
+    box.append(r)});
+}
+
+/* ---------- small UI kits ---------- */
+function mkSheet(title,html){const f=el('div');f.innerHTML='<div class="shh"><h3></h3><button class="x" type="button" aria-label="إغلاق">'+IC.x+'</button></div>'+html;f.querySelector('h3').textContent=title;f.querySelector('.x').onclick=closeSheet;return f}
+function chipsInto(box,items,isOn,pick){box.replaceChildren();items.forEach(([k,t])=>{const b=el('button','chip',t);b.type='button';b.setAttribute('aria-pressed',String(isOn(k)));b.onclick=()=>pick(k);box.append(b)})}
+function picker(box,arr,sel,onChange,sub){ // multi-select list with search
+  box.innerHTML='<input class="hsr" type="text" placeholder="🔍 بحث برقم الرأس" style="margin:0"><div class="pk"></div>';
+  const s=box.querySelector('input'),pk=box.querySelector('.pk');
+  const paint=()=>{pk.replaceChildren();const q=s.value.trim();const a=arr.filter(x=>!q||[x.tag,x.name,x.breed].some(y=>y&&String(y).includes(q)));
+    if(!a.length){pk.append(el('div','empty','ما فيه نتائج'));return}
+    a.forEach(x=>{const l=document.createElement('label');const c=document.createElement('input');c.type='checkbox';c.checked=sel.has(x.id);c.onchange=()=>{c.checked?sel.add(x.id):sel.delete(x.id);onChange&&onChange()};l.append(c,document.createTextNode((SXI[x.sex]||'')+' '+alabel(x)));const sb=el('span','sub',sub?sub(x):(x.breed||''));l.append(sb);pk.append(l)})};
+  s.oninput=paint;paint();
+}
+function payerPick(box,st,withBoth){const items=[[A,A],[N,N],[BOX,BOX]];if(withBoth)items.push(['AN','الاثنين مناصفة']);const go=()=>chipsInto(box,items,k=>st.payer===k,k=>{st.payer=k;go()});go()}
+function payerList(p){return p==='AN'?[A,N]:[p]}
+const val=(f,s)=>f.querySelector(s).value.trim();
+function breedList(){return [...new Set(H.an.map(a=>a.breed).filter(Boolean))]}
+function groupChips(box,st){const items=[['','بدون حظيرة'],...H.gr.map(g=>[g.id,g.name])];const go=()=>chipsInto(box,items,k=>(st.grp||'')===k,k=>{st.grp=k;go()});go()}
+
+/* ---------- add menu ---------- */
+function herdAddMenu(){
+  const f=mkSheet('إضافة','');
+  [['🛒','شراء حلال','يسجل الرؤوس ويضيف المصروف تلقائي في المالية',()=>openAddAnimals('buy')],
+   ['🐑','تسجيل حلال موجود','رؤوس عندك من قبل بدون مصروف',()=>openAddAnimals('have')],
+   ['💰','بيع حلال','يسجل البيع ويضيف الدخل في المالية',()=>openSale([])],
+   ['💉','تطعيم / علاج','مع تكلفة اختيارية وموعد قادم',()=>openHealth()],
+   ['🍼','تسجيل تزاوج','حمل وموعد ولادة متوقع',()=>openBreeding()],
+   ['⚖','تسجيل أوزان','أوزان عدة رؤوس مرة وحدة',()=>openWeights()]].forEach(([ic,t,d,fn])=>{const b=el('button','act');b.type='button';b.innerHTML='<span style="font-size:24px"></span><span style="flex:1"><b style="display:block"></b><small style="color:var(--mute);font-weight:400"></small></span>';b.children[0].textContent=ic;b.querySelector('b').textContent=t;b.querySelector('small').textContent=d;b.onclick=()=>{closeSheet();setTimeout(fn,30)};f.append(b)});
+  showSheet(f);
+}
+$('#add').onclick=()=>{if(document.body.dataset.sec==='herd')herdAddMenu();else openForm(S.tab==='inc'||S.tab==='box'?'inc':'exp')};
+
+/* ---------- add animals (buy / existing) ---------- */
+function openAddAnimals(mode){
+  const st={mode,sex:'أنثى',pm:'tot',payer:store('who')&&[A,N,BOX].includes(store('who'))?store('who'):'',grp:'',countOnly:false};
+  const f=mkSheet(mode==='buy'?'شراء حلال':'تسجيل حلال موجود',`
+<div class="seg" id="md"><button type="button" data-m="buy">🛒 شراء جديد</button><button type="button" data-m="have">🐑 موجود عندي</button></div>
+<div class="row2"><div><label for="n">عدد الرؤوس</label><input id="n" type="text" inputmode="numeric" value="1" size="1"></div><div><label>الجنس</label><div class="seg" id="sx"><button type="button" data-s="أنثى">🐑 أنثى</button><button type="button" data-s="ذكر">🐏 ذكر</button></div></div></div>
+<label for="br">السلالة</label><input id="br" type="text" list="brl" placeholder="مثال: بربري، نعيمي" size="1"><datalist id="brl"></datalist>
+<div class="row2"><div><label for="ag">العمر بالأشهر (تقريبي)</label><input id="ag" type="text" inputmode="numeric" placeholder="اختياري" size="1"></div><div><label for="dt">التاريخ</label><input id="dt" type="date"></div></div>
+<label for="tg">أرقام الرؤوس <small>(اختياري، افصل بينها بمسافة أو سطر)</small></label><textarea id="tg" class="hsr" placeholder="101 102 103"></textarea>
+<label>الحظيرة</label><div class="chips" id="gp"></div>
+<label class="cnt" style="display:flex;align-items:center;gap:8px"><input id="co" type="checkbox" style="width:20px;height:20px;accent-color:var(--acc)"> سجلها كعدد فقط بدون أرقام (تضاف لعدد الحظيرة)</label>
+<div id="fin"><div class="seg" id="pm"><button type="button" data-p="tot">السعر إجمالي</button><button type="button" data-p="head">سعر الرأس</button></div>
+<label for="am" id="aml">المبلغ</label><input id="am" class="big-in" type="text" inputmode="decimal" placeholder="0" size="1"><div class="hint" id="ah"></div>
+<label>مين دفع؟</label><div class="chips" id="py"></div></div>
+<label for="nt">ملاحظة</label><input id="nt" type="text" size="1" placeholder="مثال: من مزرعة فلان">
+<div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>`);
+  const q=s=>f.querySelector(s);q('#dt').value=today();
+  q('#brl').innerHTML=breedList().map(b=>'<option value="'+esc(b)+'">').join('');
+  const paint=()=>{q('#md').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===st.mode)));
+    q('#sx').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===st.sex)));
+    q('#pm').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===st.pm)));
+    q('#fin').style.display=st.mode==='buy'?'block':'none';
+    const tags=q('#tg').value.split(/[\s,،;]+/).filter(Boolean);const n=tags.length||Math.max(1,Math.floor(num(q('#n').value))||1);
+    const a=num(q('#am').value);q('#aml').textContent=st.pm==='head'?'سعر الرأس الواحد':'المبلغ الإجمالي';
+    q('#ah').textContent=a>0?(st.pm==='head'?'الإجمالي '+fmt(a*n)+' لـ '+n+' رأس':'سعر الرأس '+fmt(a/n)+' (لـ '+n+' رأس)'):'';
+    if(tags.length)q('#n').value=tags.length;
+    q('#co').parentNode.style.display=''};
+  q('#md').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.mode=b.dataset.m;paint()});
+  q('#sx').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.sex=b.dataset.s;paint()});
+  q('#pm').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.pm=b.dataset.p;paint()});
+  ['#n','#am','#tg'].forEach(s=>q(s).oninput=paint);
+  groupChips(q('#gp'),st);payerPick(q('#py'),st,true);paint();
+  q('#sv').onclick=async()=>{
+    const er=q('#er');er.textContent='';
+    const tags=q('#tg').value.split(/[\s,،;]+/).filter(Boolean);
+    const n=tags.length||Math.floor(num(q('#n').value))||0;
+    if(n<1||n>200){er.textContent='اكتب عدد الرؤوس (من 1 إلى 200).';return}
+    if(new Set(tags).size!==tags.length){er.textContent='فيه رقم مكرر في الأرقام.';return}
+    const dup=tags.find(t=>H.an.some(a=>a.tag===t&&a.status==='موجود'));if(dup){er.textContent='الرقم '+dup+' مسجل عندك قبل.';return}
+    if(q('#co').checked&&!st.grp){er.textContent='اختر الحظيرة اللي يضاف لها العدد.';return}
+    let total=0;
+    if(st.mode==='buy'){const a=num(q('#am').value);if(!(a>0)){er.textContent='اكتب المبلغ.';return}if(!st.payer){er.textContent='اختر مين دفع.';return}total=st.pm==='head'?a*n:a}
+    const date=q('#dt').value||today(),now=Date.now(),breed=val(f,'#br'),months=Math.floor(num(q('#ag').value))||0,birth=months>0?addDays(date,-Math.round(months*30.4)):'';
+    const ops=[],ids=[];let expIds=[];
+    if(st.mode==='buy'){
+      const ps=payerList(st.payer);
+      ps.forEach((p,i)=>{const id=nid('x')+i;expIds.push(id)});
+      ps.forEach((p,i)=>ops.push(['expenses',expIds[i],{date,desc:'شراء '+n+' رأس'+(breed?' '+breed:'')+(val(f,'#nt')?' · '+val(f,'#nt'):''),amount:Math.round(total/ps.length),payer:p,category:'شراء مواشي',createdAt:now+i,src:'herd',animalsN:n}]));
+    }
+    if(q('#co').checked){const g=gById(st.grp);ops.push(['groups',g.id,{count:(+g.count||0)+n},true])}
+    else for(let i=0;i<n;i++){const id=nid('a')+i;ids.push(id);
+      ops.push(['animals',id,{tag:tags[i]||'',sex:st.sex,breed,birth,status:'موجود',groupId:st.grp||'',src:st.mode==='buy'?'شراء':'سابق',buyIds:expIds,buyPrice:st.mode==='buy'?Math.round(total/n):0,boughtAt:st.mode==='buy'?date:'',note:val(f,'#nt'),createdAt:now+i}])}
+    if(ids.length&&expIds.length)expIds.forEach((e,i)=>{ops.find(o=>o[1]===e)[2].animals=ids});
+    q('#sv').disabled=true;
+    try{await commit(ops);if(st.payer&&st.payer!=='AN')store('who',st.payer);closeSheet()}catch(x){er.textContent=why(x&&x.code)}
+    q('#sv').disabled=false};
+  showSheet(f,true);
+}
+
+/* ---------- sale ---------- */
+function openSale(pre){
+  const st={sel:new Set(pre),pm:'head',mode:'tag',gid:''};
+  const f=mkSheet('بيع حلال',`
+<div class="seg" id="sm"><button type="button" data-m="tag">رؤوس بأرقامها</button><button type="button" data-m="grp">من عدد الحظيرة</button></div>
+<div id="bx1"><label>اختر الرؤوس المباعة</label><div id="pkb"></div><div class="hint" id="cn"></div></div>
+<div id="bx2" style="display:none"><label>الحظيرة</label><div class="chips" id="gg"></div><label for="gn">العدد المباع</label><input id="gn" type="text" inputmode="numeric" class="hsr" size="1" placeholder="0"></div>
+<div class="seg" id="pm"><button type="button" data-p="head">سعر الرأس</button><button type="button" data-p="tot">الإجمالي</button></div>
+<label for="am" id="aml">سعر الرأس</label><input id="am" class="big-in" type="text" inputmode="decimal" placeholder="0" size="1"><div class="hint" id="ah"></div>
+<label for="by">المشتري / التفاصيل</label><input id="by" type="text" size="1" placeholder="مثال: بيع بربر">
+<label for="dt">التاريخ</label><input id="dt" type="date">
+<div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ البيع</button>`);
+  const q=s=>f.querySelector(s);q('#dt').value=today();
+  const avail=alive();
+  const count=()=>st.mode==='tag'?st.sel.size:Math.floor(num(q('#gn').value))||0;
+  const paint=()=>{q('#sm').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===st.mode)));
+    q('#pm').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===st.pm)));
+    q('#bx1').style.display=st.mode==='tag'?'block':'none';q('#bx2').style.display=st.mode==='grp'?'block':'none';
+    const n=count(),a=num(q('#am').value);q('#aml').textContent=st.pm==='head'?'سعر الرأس الواحد':'المبلغ الإجمالي';
+    q('#cn').textContent=st.mode==='tag'?(n?n+' رأس محدد':'ما حددت شي بعد'):'';
+    q('#ah').textContent=a>0&&n?(st.pm==='head'?'الإجمالي '+fmt(a*n)+' لـ '+n+' رأس':'سعر الرأس '+fmt(a/n)):''};
+  q('#sm').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.mode=b.dataset.m;paint()});
+  q('#pm').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.pm=b.dataset.p;paint()});
+  q('#am').oninput=paint;q('#gn').oninput=paint;
+  picker(q('#pkb'),avail,st.sel,paint);
+  const gi=H.gr.filter(g=>g.count>0).map(g=>[g.id,g.name+' · '+g.count]);
+  const ggo=()=>chipsInto(q('#gg'),gi,k=>st.gid===k,k=>{st.gid=k;ggo()});ggo();
+  paint();
+  q('#sv').onclick=async()=>{
+    const er=q('#er');er.textContent='';const n=count(),a=num(q('#am').value);
+    if(!n){er.textContent=st.mode==='tag'?'اختر رأس واحد على الأقل.':'اكتب العدد المباع.';return}
+    if(!(a>0)){er.textContent='اكتب المبلغ.';return}
+    const total=st.pm==='head'?a*n:a,date=q('#dt').value||today(),now=Date.now(),iid=nid('x'),ops=[];
+    let desc=val(f,'#by')||'بيع';
+    if(st.mode==='tag'){
+      const as=[...st.sel].map(aById).filter(Boolean);
+      if(!val(f,'#by')){const br=[...new Set(as.map(x=>x.breed).filter(Boolean))].join(' و');desc='بيع '+n+' رأس'+(br?' '+br:'')}
+      if(as.length<=6&&as.every(x=>x.tag))desc+=' ('+as.map(x=>x.tag).join('، ')+')';
+      ops.push(['income',iid,{date,desc,amount:Math.round(total),payer:BOX,createdAt:now,src:'herd',animals:[...st.sel]}]);
+      as.forEach(x=>ops.push(['animals',x.id,{status:'مباع',saleId:iid,salePrice:Math.round(total/n),soldAt:date},true]));
+    }else{
+      const g=gById(st.gid);if(!g){er.textContent='اختر الحظيرة.';return}
+      if(n>(+g.count||0)){er.textContent='العدد أكبر من الموجود في الحظيرة ('+g.count+').';return}
+      desc=val(f,'#by')||('بيع '+n+' رأس من '+g.name);
+      ops.push(['income',iid,{date,desc,amount:Math.round(total),payer:BOX,createdAt:now,src:'herd',animalsN:n}]);
+      ops.push(['groups',g.id,{count:(+g.count||0)-n},true]);
+    }
+    q('#sv').disabled=true;
+    try{await commit(ops);closeSheet()}catch(x){er.textContent=why(x&&x.code)}
+    q('#sv').disabled=false};
+  showSheet(f,true);
+}
+
+/* ---------- animal detail ---------- */
+function animalCost(a){
+  let c=+a.buyPrice||0;
+  H.he.forEach(h=>{if(h.cost>0&&h.target&&h.target.t==='ids'&&(h.target.ids||[]).includes(a.id))c+=h.cost/h.target.ids.length});
+  return Math.round(c);
+}
+function openAnimal(id){
+  const a=aById(id);if(!a)return;
+  const f=mkSheet(alabel(a),'');
+  const kv=(l,v)=>{const r=el('div','kv');r.append(el('span',null,l),el('strong',null,v));r.querySelector('strong').style.direction='rtl';f.append(r)};
+  kv('الجنس',a.sex||'—');kv('السلالة',a.breed||'—');kv('العمر',ageStr(a.birth)+(a.birth?' ('+dstr(a.birth)+')':''));kv('الحظيرة',gname(a.groupId));
+  kv('الحالة',a.status+(a.status==='موجود'&&pregOf(a.id)?' · حامل':''));
+  if(a.src==='ولادة'){const m=aById(a.motherId),fa=aById(a.fatherId);kv('الأم',m?alabel(m):'—');if(a.fatherId)kv('الأب',fa?alabel(fa):'—')}
+  else if(a.src==='شراء')kv('الشراء',dstr(a.boughtAt)+' · '+fmt(a.buyPrice||0));
+  const w=lastWeights()[a.id];if(w){const l=w[w.length-1];kv('آخر وزن',l.kg+' كجم · '+dstr(l.date));if(w.length>1){const p=w[w.length-2],d=dayDiff(p.date,l.date);if(d>0)kv('النمو اليومي',Math.round((l.kg-p.kg)/d*1000)+' جم/يوم')}}
+  const pr=pregOf(a.id);if(pr)kv('الولادة المتوقعة',dstr(pr.expected));
+  const kids=H.an.filter(x=>x.motherId===a.id||x.fatherId===a.id).length;if(kids)kv('المواليد',kids+' رأس');
+  const cost=animalCost(a);if(cost)kv('التكلفة (شراء + علاج)',fmt(cost));
+  if(a.status==='مباع'){kv('البيع',dstr(a.soldAt)+' · '+fmt(a.salePrice||0));if(cost)kv('الربح',fmt((a.salePrice||0)-cost))}
+  if(a.note)kv('ملاحظة',a.note);
+  const hs=H.he.filter(h=>h.target&&(h.target.t==='all'||(h.target.t==='ids'&&(h.target.ids||[]).includes(a.id))||(h.target.t==='group'&&h.target.id===a.groupId))).sort((x,y)=>(y.date||'').localeCompare(x.date||'')).slice(0,4);
+  if(hs.length){f.append(el('div','grp','آخر العلاجات والتطعيمات'));hs.forEach(h=>{const r=el('div','kv');r.append(el('span',null,(HKI[h.kind]||'')+' '+(h.name||h.kind)),el('strong',null,dstr(h.date)));r.querySelector('strong').style.direction='rtl';f.append(r)})}
+  const act=(t,fn,cls)=>{const b=el('button','act'+(cls?' '+cls:''),t);b.type='button';b.onclick=()=>{closeSheet();setTimeout(fn,30)};f.append(b)};
+  const box=el('div');box.style.marginTop='12px';f.append(box);
+  if(a.status==='موجود'){
+    act('⚖ تسجيل وزن',()=>openWeights([a.id]));act('💉 تطعيم / علاج',()=>openHealth([a.id]));
+    if(a.sex==='أنثى'&&!pr)act('🍼 تسجيل تزاوج',()=>openBreeding(a.id));
+    act('💰 بيع',()=>openSale([a.id]));act('🔪 ذبح',()=>openStatus(a,'مذبوح'));act('🕊 نفوق',()=>openStatus(a,'نافق'),'danger');
+  }
+  act('✏ تعديل',()=>openEditAnimal(a));act('🗑 حذف',()=>{if(confirm('حذف '+alabel(a)+'؟ (ما يحذف العمليات المالية)'))commit([['animals',a.id,null],...H.wt.filter(w=>w.animalId===a.id).map(w=>['weights',w.id,null])]).catch(x=>alert(why(x&&x.code)))},'danger');
+  showSheet(f);
+}
+function openStatus(a,s){
+  const f=mkSheet(s==='مذبوح'?'ذبح '+alabel(a):'نفوق '+alabel(a),`<label for="dt">التاريخ</label><input id="dt" type="date">
+${s==='مذبوح'?'<label for="am">مبلغ الذبيحة <small>(اختياري، يضاف كدخل في المالية)</small></label><input id="am" class="big-in" type="text" inputmode="decimal" placeholder="0" size="1"><label for="ds">التفاصيل</label><input id="ds" type="text" size="1" value="ذبيحة">':''}
+<label for="nt">ملاحظة / السبب</label><input id="nt" type="text" size="1">
+<div class="err" id="er"></div><button class="save" id="sv" type="button">تأكيد</button>`);
+  const q=x=>f.querySelector(x);q('#dt').value=today();
+  q('#sv').onclick=async()=>{const date=q('#dt').value||today(),ops=[['animals',a.id,{status:s,endAt:date,endNote:val(f,'#nt')},true]];
+    if(s==='مذبوح'){const am=num(q('#am').value);if(am>0){const iid=nid('x');ops.push(['income',iid,{date,desc:val(f,'#ds')||'ذبيحة',amount:am,payer:BOX,createdAt:Date.now(),src:'herd',animals:[a.id]}]);ops[0][2].saleId=iid;ops[0][2].salePrice=am}}
+    q('#sv').disabled=true;try{await commit(ops);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}q('#sv').disabled=false};
+  showSheet(f);
+}
+function openEditAnimal(a){
+  const st={sex:a.sex,grp:a.groupId||'',status:a.status};
+  const f=mkSheet('تعديل '+alabel(a),`<div class="row2"><div><label for="tg">الرقم</label><input id="tg" type="text" size="1"></div><div><label for="nm">الاسم</label><input id="nm" type="text" size="1"></div></div>
+<label>الجنس</label><div class="seg" id="sx"><button type="button" data-s="أنثى">🐑 أنثى</button><button type="button" data-s="ذكر">🐏 ذكر</button></div>
+<div class="row2"><div><label for="br">السلالة</label><input id="br" type="text" list="brl" size="1"></div><div><label for="bd">تاريخ الميلاد</label><input id="bd" type="date"></div></div><datalist id="brl"></datalist>
+<label>الحظيرة</label><div class="chips" id="gp"></div><label>الحالة</label><div class="chips" id="stc"></div>
+<label for="nt">ملاحظة</label><input id="nt" type="text" size="1">
+<div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>`);
+  const q=x=>f.querySelector(x);q('#tg').value=a.tag||'';q('#nm').value=a.name||'';q('#br').value=a.breed||'';q('#bd').value=a.birth||'';q('#nt').value=a.note||'';
+  q('#brl').innerHTML=breedList().map(b=>'<option value="'+esc(b)+'">').join('');
+  const ps=()=>q('#sx').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===st.sex)));ps();
+  q('#sx').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.sex=b.dataset.s;ps()});
+  groupChips(q('#gp'),st);
+  const sts=['موجود','مباع','نافق','مذبوح'].map(x=>[x,x]);const go=()=>chipsInto(q('#stc'),sts,k=>st.status===k,k=>{st.status=k;go()});go();
+  q('#sv').onclick=async()=>{const tg=val(f,'#tg');if(tg&&H.an.some(x=>x.id!==a.id&&x.tag===tg&&x.status==='موجود'&&st.status==='موجود')){q('#er').textContent='الرقم '+tg+' مسجل لرأس ثاني.';return}
+    q('#sv').disabled=true;try{await commit([['animals',a.id,{tag:tg,name:val(f,'#nm'),sex:st.sex,breed:val(f,'#br'),birth:q('#bd').value||'',groupId:st.grp||'',status:st.status,note:val(f,'#nt')},true]]);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}q('#sv').disabled=false};
+  showSheet(f,true);
+}
+
+/* ---------- groups ---------- */
+function openGroups(){
+  const f=mkSheet('الحظائر والمجموعات','');
+  if(!H.gr.length)f.append(el('div','empty','ما فيه حظائر. أضف حظيرة تجمع فيها حلالك.'));
+  H.gr.forEach(g=>{const n=H.an.filter(a=>a.groupId===g.id&&a.status==='موجود').length;const b=el('button','act');b.type='button';b.innerHTML='<span style="font-size:22px">🏠</span><span style="flex:1"><b style="display:block"></b><small style="color:var(--mute);font-weight:400"></small></span>';b.querySelector('b').textContent=g.name;b.querySelector('small').textContent=n+' رأس بأرقام'+(g.count?' · '+g.count+' بدون أرقام':'');b.onclick=()=>{closeSheet();setTimeout(()=>openGroupForm(g),30)};f.append(b)});
+  const add=el('button','save','+ حظيرة جديدة');add.type='button';add.onclick=()=>{closeSheet();setTimeout(()=>openGroupForm(),30)};f.append(add);
+  showSheet(f);
+}
+function openGroupForm(g){
+  const f=mkSheet(g?'تعديل حظيرة':'حظيرة جديدة',`<label for="nm">اسم الحظيرة</label><input id="nm" type="text" size="1" placeholder="مثال: حظيرة الأمهات">
+<label for="ct">عدد الرؤوس بدون أرقام</label><input id="ct" type="text" inputmode="numeric" size="1" placeholder="0">
+<div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>${g?'<button class="save alt" id="dl" type="button" style="color:var(--bad)">حذف الحظيرة</button>':''}`);
+  const q=x=>f.querySelector(x);if(g){q('#nm').value=g.name;q('#ct').value=g.count||''}
+  q('#sv').onclick=async()=>{const nm=val(f,'#nm');if(!nm){q('#er').textContent='اكتب اسم الحظيرة.';return}
+    const id=g?g.id:nid('g');q('#sv').disabled=true;try{await commit([['groups',id,{name:nm,count:Math.max(0,Math.floor(num(q('#ct').value))||0),createdAt:g?g.createdAt||Date.now():Date.now()}]]);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}q('#sv').disabled=false};
+  if(g)q('#dl').onclick=async()=>{if(!confirm('حذف الحظيرة؟ الرؤوس تظل موجودة بدون حظيرة.'))return;try{await commit([['groups',g.id,null],...H.an.filter(a=>a.groupId===g.id).map(a=>['animals',a.id,{groupId:''},true])]);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}};
+  showSheet(f);
+}
+
+/* ---------- health ---------- */
+function openHealth(pre,edit,doneOf){
+  const src=edit||doneOf||null;
+  const st={kind:src?src.kind:'تطعيم',t:src&&src.target?src.target.t:'ids',sel:new Set(src&&src.target&&src.target.ids?src.target.ids:(pre||[])),gid:src&&src.target&&src.target.id||'',payer:'',next:edit?(edit.next||''):''};
+  st.pk=(pre&&pre.length)||(src&&st.t==='ids')?'ids':st.t;
+  const f=mkSheet(edit?'تعديل سجل صحي':'تطعيم / علاج',`
+<label>النوع</label><div class="chips" id="kd"></div>
+<label for="nm">الاسم</label><input id="nm" type="text" list="hnl" size="1" placeholder="مثال: جدري، بنسلين، دود"><datalist id="hnl"></datalist>
+<label>على مين؟</label><div class="seg" id="tg"><button type="button" data-t="ids">رؤوس محددة</button><button type="button" data-t="group">حظيرة</button><button type="button" data-t="all">كل القطيع</button></div>
+<div id="tb1"><div id="pkb"></div></div><div id="tb2" style="display:none"><div class="chips" id="gg"></div></div>
+<div class="row2"><div><label for="dt">التاريخ</label><input id="dt" type="date"></div><div><label for="nx">الموعد القادم</label><input id="nx" type="date"></div></div>
+<div class="chips" id="nq" style="margin-top:8px"></div>
+<label for="co">التكلفة <small>(اختياري، تضاف كمصروف علاجات في المالية)</small></label><input id="co" class="big-in" style="font-size:24px!important" type="text" inputmode="decimal" placeholder="0" size="1">
+<div id="pyb"><label>مين دفع؟</label><div class="chips" id="py"></div></div>
+<label for="nt">ملاحظة</label><input id="nt" type="text" size="1">
+<div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>${edit?'<button class="save alt" id="dl" type="button" style="color:var(--bad)">حذف السجل</button>':''}`);
+  const q=x=>f.querySelector(x);
+  q('#dt').value=edit?edit.date||today():today();q('#nx').value=edit?(edit.next||''):'';q('#nm').value=src?(src.name||''):'';q('#co').value=edit&&edit.cost?edit.cost:'';q('#nt').value=edit?edit.note||'':'';
+  const kds=HKINDS.map(([k,i])=>[k,i+' '+k]);const kg=()=>chipsInto(q('#kd'),kds,k=>st.kind===k,k=>{st.kind=k;kg();nl()});kg();
+  const nl=()=>{q('#hnl').innerHTML=[...new Set(H.he.filter(h=>h.kind===st.kind).map(h=>h.name).filter(Boolean))].map(n=>'<option value="'+esc(n)+'">').join('')};nl();
+  const gi=H.gr.map(g=>[g.id,g.name]);const gg=()=>chipsInto(q('#gg'),gi,k=>st.gid===k,k=>{st.gid=k;gg()});gg();
+  picker(q('#pkb'),alive(),st.sel);
+  const nq=[['30','+30 يوم'],['90','+3 أشهر'],['180','+6 أشهر'],['365','+سنة'],['','بدون']];
+  const ng=()=>chipsInto(q('#nq'),nq,()=>false,k=>{q('#nx').value=k?addDays(q('#dt').value||today(),+k):''});ng();
+  const paint=()=>{q('#tg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===st.t)));q('#tb1').style.display=st.t==='ids'?'block':'none';q('#tb2').style.display=st.t==='group'?'block':'none';q('#pyb').style.display=num(q('#co').value)>0?'block':'none'};
+  q('#tg').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.t=b.dataset.t;paint()});q('#co').oninput=paint;
+  payerPick(q('#py'),st,true);paint();
+  q('#sv').onclick=async()=>{
+    const er=q('#er');er.textContent='';const nm=val(f,'#nm'),cost=num(q('#co').value)||0;
+    if(!nm){er.textContent='اكتب الاسم (مثال: جدري).';return}
+    let target;if(st.t==='ids'){if(!st.sel.size){er.textContent='اختر رأس واحد على الأقل.';return}target={t:'ids',ids:[...st.sel]}}
+    else if(st.t==='group'){if(!st.gid){er.textContent='اختر الحظيرة.';return}target={t:'group',id:st.gid}}else target={t:'all'};
+    if(cost>0&&!st.payer){er.textContent='اختر مين دفع التكلفة.';return}
+    const date=q('#dt').value||today(),now=Date.now(),id=edit?edit.id:nid('h'),ops=[];
+    const rec={date,kind:st.kind,name:nm,target,cost,payer:cost>0?st.payer:'',next:q('#nx').value||'',nextDone:false,note:val(f,'#nt'),createdAt:edit?edit.createdAt||now:now,expIds:[]};
+    if(edit&&edit.expIds)edit.expIds.forEach(e=>ops.push(['expenses',e,null]));
+    if(cost>0){const ps=payerList(st.payer);ps.forEach((p,i)=>{const eid=nid('x')+i;rec.expIds.push(eid);ops.push(['expenses',eid,{date,desc:st.kind+' '+nm+' · '+targetLabel(rec),amount:Math.round(cost/ps.length),payer:p,category:'علاجات وبيطري',createdAt:now+i,src:'herd',healthId:id}])})}
+    ops.push(['health',id,rec]);
+    if(doneOf)ops.push(['health',doneOf.id,{nextDone:true},true]);
+    q('#sv').disabled=true;try{await commit(ops);if(st.payer&&st.payer!=='AN')store('who',st.payer);closeSheet()}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
+  if(edit)q('#dl').onclick=async()=>{if(!confirm('حذف السجل'+(edit.expIds&&edit.expIds.length?' مع مصروفه في المالية':'')+'؟'))return;try{await commit([['health',edit.id,null],...(edit.expIds||[]).map(e=>['expenses',e,null])]);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}};
+  showSheet(f,true);
+}
+function doneHealth(h){openHealth(null,null,h)}
+function healthView(){
+  const v=el('div');
+  const ks=[['all','الكل'],...HKINDS.map(([k,i])=>[k,i+' '+k])];
+  v.append(chipRow(ks,HS.hk,k=>{HS.hk=k;renderHerd()}));
+  const nb=el('button','bigbtn','+ تسجيل تطعيم / علاج');nb.type='button';nb.onclick=()=>openHealth();v.append(nb);
+  const up=H.he.filter(h=>h.next&&!h.nextDone).sort((x,y)=>x.next.localeCompare(y.next));
+  if(up.length){const c=el('section','card2');c.append(el('h2',null,'📅 المواعيد القادمة'));up.slice(0,8).forEach(h=>{const d=dayDiff(today(),h.next);const b=el('button','al');b.type='button';b.innerHTML='<span class="ai"></span><span class="at"><b></b><span></span></span>';b.querySelector('.ai').textContent=HKI[h.kind]||'💉';b.querySelector('b').textContent=(h.name||h.kind)+' · '+targetLabel(h);const s=b.querySelector('.at span');s.textContent=dstr(h.next)+' · '+(d<0?'متأخر '+(-d)+' يوم':d===0?'اليوم':'بعد '+d+' يوم');if(d<0)s.style.color='var(--bad)';b.onclick=()=>doneHealth(h);c.append(b)});v.append(c)}
+  const arr=H.he.filter(h=>HS.hk==='all'||h.kind===HS.hk).sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.createdAt||0)-(x.createdAt||0));
+  if(!arr.length){v.append(el('div','empty','ما فيه سجلات صحية.'));return v}
+  v.append(el('div','grp',arr.length+' سجل · التكلفة '+fmt(arr.reduce((s,h)=>s+(+h.cost||0),0))));
+  arr.forEach(h=>{const r=el('div','row');r.append(el('div','ic',HKI[h.kind]||'💉'));const mn=el('button','main');mn.type='button';mn.append(el('div','d',(h.name||h.kind)),el('div','m',dstr(h.date)+' · '+targetLabel(h)));mn.onclick=()=>openHealth(null,h);r.append(mn);if(h.cost>0)r.append(el('div','a','−'+fmt(h.cost)));v.append(r)});
+  return v;
+}
+
+/* ---------- breeding ---------- */
+function pickOne(box,arr,get,set,extra){
+  box.innerHTML='<div class="pk"></div>';const pk=box.firstChild;
+  const paint=()=>{pk.replaceChildren();[...(extra?[extra]:[]),...arr].forEach(x=>{const l=document.createElement('label');const r=document.createElement('input');r.type='radio';r.checked=get()===x.id;r.onchange=()=>{set(x.id);paint()};l.append(r,document.createTextNode(x.label||((SXI[x.sex]||'')+' '+alabel(x))));if(!x.label)l.append(el('span','sub',x.breed||''));pk.append(l)});if(!arr.length&&!extra)pk.append(el('div','empty','ما فيه خيارات'))};paint();
+}
+function openBreeding(femaleId,edit){
+  const st={f:edit?edit.femaleId:femaleId||'',m:edit?edit.maleId||'':''};
+  const f=mkSheet(edit?'تعديل التزاوج':'تسجيل تزاوج',`<label>الأنثى</label><div id="fb"></div><label>الفحل</label><div id="mb"></div>
+<div class="row2"><div><label for="dt">تاريخ التزاوج</label><input id="dt" type="date"></div><div><label for="ex">الولادة المتوقعة</label><input id="ex" type="date"></div></div>
+<label for="nt">ملاحظة</label><input id="nt" type="text" size="1"><div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>${edit?'<button class="save alt" id="dl" type="button" style="color:var(--bad)">حذف</button>':''}`);
+  const q=x=>f.querySelector(x);q('#dt').value=edit?edit.date:today();q('#ex').value=edit?edit.expected:addDays(today(),GEST);q('#nt').value=edit?edit.note||'':'';
+  q('#dt').onchange=()=>{q('#ex').value=addDays(q('#dt').value||today(),GEST)};
+  const fem=alive().filter(a=>a.sex==='أنثى'&&(!pregOf(a.id)||a.id===st.f)),mal=alive().filter(a=>a.sex==='ذكر');
+  pickOne(q('#fb'),fem,()=>st.f,v=>st.f=v);pickOne(q('#mb'),mal,()=>st.m,v=>st.m=v,{id:'',label:'غير معروف / فحل خارجي'});
+  q('#sv').onclick=async()=>{if(!st.f){q('#er').textContent='اختر الأنثى.';return}
+    const id=edit?edit.id:nid('b');q('#sv').disabled=true;
+    try{await commit([['breeding',id,{femaleId:st.f,maleId:st.m,date:q('#dt').value||today(),expected:q('#ex').value||addDays(q('#dt').value||today(),GEST),status:edit?edit.status:'حامل',note:val(f,'#nt'),createdAt:edit?edit.createdAt||Date.now():Date.now()},true]]);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}q('#sv').disabled=false};
+  if(edit)q('#dl').onclick=async()=>{if(!confirm('حذف سجل التزاوج؟'))return;try{await commit([['breeding',edit.id,null]]);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}};
+  showSheet(f,true);
+}
+function openBirth(b){
+  const mom=aById(b.femaleId),kids=[{sex:'أنثى',tag:'',dead:false}];
+  const f=mkSheet('تسجيل ولادة',`<div class="hint" style="text-align:right;color:var(--ink)">الأم: <b id="mm"></b></div><label for="dt">تاريخ الولادة</label><input id="dt" type="date"><label>المواليد</label><div id="ks"></div>
+<button type="button" class="bigbtn" id="ak">+ مولود</button><div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ الولادة</button>`);
+  const q=x=>f.querySelector(x);q('#mm').textContent=alabel(mom);q('#dt').value=today();
+  const paint=()=>{const ks=q('#ks');ks.replaceChildren();kids.forEach((k,i)=>{const r=el('div','kidr');
+    const s=el('button','chip',k.sex==='أنثى'?'🐑 أنثى':'🐏 ذكر');s.type='button';s.onclick=()=>{k.sex=k.sex==='أنثى'?'ذكر':'أنثى';paint()};
+    const t=document.createElement('input');t.type='text';t.placeholder='الرقم (اختياري)';t.value=k.tag;t.oninput=()=>k.tag=t.value.trim();t.size=1;
+    const d=el('button','chip','نافق');d.type='button';d.setAttribute('aria-pressed',String(k.dead));d.onclick=()=>{k.dead=!k.dead;paint()};
+    const x=el('button','chip','✕');x.type='button';x.onclick=()=>{kids.splice(i,1);paint()};r.append(s,t,d,x);ks.append(r)})};paint();
+  q('#ak').onclick=()=>{kids.push({sex:'أنثى',tag:'',dead:false});paint()};
+  q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';
+    if(!kids.length){er.textContent='أضف مولود واحد على الأقل (أو ارجع واختر "لم تحمل").';return}
+    const tags=kids.map(k=>k.tag).filter(Boolean);if(new Set(tags).size!==tags.length||tags.find(t=>H.an.some(a=>a.tag===t&&a.status==='موجود'))){er.textContent='فيه رقم مكرر أو مسجل قبل.';return}
+    const date=q('#dt').value||today(),now=Date.now(),ops=[],ids=[];
+    kids.forEach((k,i)=>{const id=nid('a')+i;if(!k.dead)ids.push(id);ops.push(['animals',id,{tag:k.tag,sex:k.sex,breed:mom&&mom.breed||'',birth:date,status:k.dead?'نافق':'موجود',endAt:k.dead?date:'',groupId:mom&&mom.groupId||'',src:'ولادة',motherId:b.femaleId,fatherId:b.maleId||'',createdAt:now+i}])});
+    ops.push(['breeding',b.id,{status:'ولدت',birthDate:date,kids:ids,kidsTotal:kids.length},true]);
+    q('#sv').disabled=true;try{await commit(ops);closeSheet()}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
+  showSheet(f,true);
+}
+function openBreedActions(b){
+  const f=mkSheet('تزاوج '+alabel(aById(b.femaleId)),'');
+  const kv=(l,v)=>{const r=el('div','kv');r.append(el('span',null,l),el('strong',null,v));r.querySelector('strong').style.direction='rtl';f.append(r)};
+  kv('الفحل',b.maleId?alabel(aById(b.maleId)):'غير معروف');kv('تاريخ التزاوج',dstr(b.date));kv('الولادة المتوقعة',dstr(b.expected));kv('الحالة',b.status);if(b.birthDate)kv('تاريخ الولادة',dstr(b.birthDate)+' · '+(b.kidsTotal||0)+' مولود');
+  const box=el('div');box.style.marginTop='12px';f.append(box);
+  const act=(t,fn,cls)=>{const x=el('button','act'+(cls?' '+cls:''),t);x.type='button';x.onclick=()=>{closeSheet();setTimeout(fn,30)};f.append(x)};
+  if(b.status==='حامل'){act('🍼 تسجيل ولادة',()=>openBirth(b));
+    act('لم تحمل',()=>commit([['breeding',b.id,{status:'لم تحمل'},true]]).catch(x=>alert(why(x&&x.code))));
+    act('أجهضت',()=>commit([['breeding',b.id,{status:'أجهضت'},true]]).catch(x=>alert(why(x&&x.code))),'danger')}
+  act('✏ تعديل',()=>openBreeding(null,b));
+  showSheet(f);
+}
+function breedView(){
+  const v=el('div');const nb=el('button','bigbtn','+ تسجيل تزاوج');nb.type='button';nb.onclick=()=>openBreeding();v.append(nb);
+  const pr=H.br.filter(b=>b.status==='حامل').sort((x,y)=>x.expected.localeCompare(y.expected)),past=H.br.filter(b=>b.status!=='حامل').sort((x,y)=>(y.date||'').localeCompare(x.date||''));
+  const mk=b=>{const r=el('div','row');r.append(el('div','ic',b.status==='حامل'?'🤰':b.status==='ولدت'?'🍼':'—'));const mn=el('button','main');mn.type='button';mn.append(el('div','d',alabel(aById(b.femaleId))+(b.maleId?' × '+alabel(aById(b.maleId)):'')));
+    const m=el('div','m');if(b.status==='حامل'){const d=dayDiff(today(),b.expected);m.append(el('span','tag '+(d<0?'bad':d<=21?'warn':'ok'),d<0?'متأخرة '+(-d)+' يوم':'بعد '+d+' يوم'),document.createTextNode('الولادة '+dstr(b.expected)))}else m.append(el('span','tag mu',b.status),document.createTextNode(dstr(b.birthDate||b.date)+(b.kidsTotal?' · '+b.kidsTotal+' مولود':'')));mn.append(m);mn.onclick=()=>openBreedActions(b);r.append(mn);return r};
+  if(pr.length){v.append(el('div','grp','حوامل ('+pr.length+')'));pr.forEach(b=>v.append(mk(b)))}
+  if(past.length){v.append(el('div','grp','السجل'));past.forEach(b=>v.append(mk(b)))}
+  if(!pr.length&&!past.length)v.append(el('div','empty','ما فيه تزاوج مسجل.'));
+  return v;
+}
+
+/* ---------- weights ---------- */
+function openWeights(pre){
+  const arr=(pre&&pre.length?pre.map(aById).filter(Boolean):alive()).sort((x,y)=>String(x.tag||'').localeCompare(String(y.tag||''),undefined,{numeric:true}));
+  const lw=lastWeights();
+  const f=mkSheet('تسجيل أوزان',`<label for="dt">التاريخ</label><input id="dt" type="date"><label>الوزن بالكيلو <small>(اترك الفاضي اللي ما انوزن)</small></label><div id="ws"></div><div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ الأوزان</button>`);
+  const q=x=>f.querySelector(x);q('#dt').value=today();
+  if(!arr.length)q('#ws').append(el('div','empty','ما فيه رؤوس.'));
+  const ins=[];arr.forEach(a=>{const r=el('div','wrow');const s=el('span',null,(SXI[a.sex]||'')+' '+alabel(a));const w=lw[a.id];if(w)s.append(el('small',null,' · آخر '+w[w.length-1].kg));const i=document.createElement('input');i.type='text';i.inputMode='decimal';i.placeholder=w?String(w[w.length-1].kg):'كجم';i.size=1;ins.push([a,i]);r.append(s,i);q('#ws').append(r)});
+  q('#sv').onclick=async()=>{const date=q('#dt').value||today(),now=Date.now(),ops=[];let bad=false;
+    ins.forEach(([a,i],k)=>{if(!i.value.trim())return;const kg=num(i.value);if(!(kg>0&&kg<300)){bad=true;return}ops.push(['weights',nid('w')+k,{animalId:a.id,date,kg:Math.round(kg*10)/10,createdAt:now+k}])});
+    if(bad){q('#er').textContent='فيه وزن غير صحيح.';return}if(!ops.length){q('#er').textContent='اكتب وزن واحد على الأقل.';return}
+    q('#sv').disabled=true;try{await commit(ops);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}q('#sv').disabled=false};
+  showSheet(f,true);
+}
+function weightView(){
+  const v=el('div');const nb=el('button','bigbtn','⚖ تسجيل أوزان');nb.type='button';nb.onclick=()=>openWeights();v.append(nb);
+  const lw=lastWeights(),al=alive().sort((x,y)=>String(x.tag||'').localeCompare(String(y.tag||''),undefined,{numeric:true}));
+  const ws=al.map(a=>lw[a.id]).filter(Boolean);
+  if(ws.length){const avg=ws.reduce((s,w)=>s+w[w.length-1].kg,0)/ws.length;const c=el('section','card2');c.append(el('h2',null,'نظرة عامة'));
+    const kv=(l,x)=>{const r=el('div','kv');r.append(el('span',null,l),el('strong',null,x));c.append(r)};kv('رؤوس لها أوزان',ws.length+' من '+al.length);kv('متوسط الوزن',avg.toFixed(1)+' كجم');
+    const gains=ws.filter(w=>w.length>1).map(w=>{const a=w[w.length-2],b=w[w.length-1],d=dayDiff(a.date,b.date);return d>0?(b.kg-a.kg)/d:null}).filter(x=>x!==null);if(gains.length)kv('متوسط النمو اليومي',Math.round(gains.reduce((s,x)=>s+x,0)/gains.length*1000)+' جم/يوم');v.append(c)}
+  if(!al.length){v.append(el('div','empty','ما فيه رؤوس مسجلة.'));return v}
+  v.append(el('div','grp',al.length+' رأس'));
+  al.forEach(a=>{const r=el('div','row');r.append(el('div','ic',SXI[a.sex]||'🐑'));const mn=el('button','main');mn.type='button';mn.append(el('div','d',alabel(a)));const w=lw[a.id];
+    const m=el('div','m');if(w){const l=w[w.length-1];m.append(document.createTextNode(dstr(l.date)));if(w.length>1){const p=w[w.length-2],df=Math.round((l.kg-p.kg)*10)/10;m.append(el('span','tag '+(df>=0?'ok':'bad'),(df>=0?'+':'')+df+' كجم'))}}else m.textContent='ما انوزن';mn.append(m);mn.onclick=()=>openAnimal(a.id);r.append(mn);if(w)r.append(el('div','a',w[w.length-1].kg+' كجم'));v.append(r)});
+  return v;
+}
+
 const FB={apiKey:"AIzaSyA4kW4k76rGHGLuf5lRlBYGVmb-gKJEFuM",authDomain:"maraah.firebaseapp.com",projectId:"maraah",storageBucket:"maraah.firebasestorage.app",messagingSenderId:"149133905005",appId:"1:149133905005:web:79e671cf17e59276260364"};
 const SEED={"expenses": {"b002": {"amount": 5000, "category": "شراء مواشي", "createdAt": 1770000000101, "date": "2026-09-10", "desc": "حلال", "payer": "الصندوق"}, "b003": {"amount": 550, "category": "أعلاف ورواتب", "createdAt": 1770000000102, "date": "2026-10-27", "desc": "برسيم", "payer": "الصندوق"}, "b004": {"amount": 1500, "category": "شراء مواشي", "createdAt": 1770000000103, "date": "2026-10-23", "desc": "حلال", "payer": "الصندوق"}, "b005": {"amount": 2180, "category": "علاجات وبيطري", "createdAt": 1770000000104, "date": "2026-09-26", "desc": "صيدلية اسفنجات", "payer": "الصندوق"}, "s001": {"amount": 300, "category": "علاجات وبيطري", "createdAt": 1760000000000, "date": "", "desc": "علاجات", "payer": "عبدالعزيز"}, "s002": {"amount": 40000, "category": "شراء مواشي", "createdAt": 1760000000001, "date": "", "desc": "مشترى شياه", "payer": "عبدالعزيز"}, "s003": {"amount": 550, "category": "معدات وأجهزة", "createdAt": 1760000000002, "date": "", "desc": "فحص سونار", "payer": "عبدالعزيز"}, "s004": {"amount": 540, "category": "أعلاف ورواتب", "createdAt": 1760000000003, "date": "", "desc": "تبن", "payer": "عبدالعزيز"}, "s005": {"amount": 5600, "category": "شراء مواشي", "createdAt": 1760000000004, "date": "", "desc": "فحول نعيني", "payer": "عبدالعزيز"}, "s006": {"amount": 1488, "category": "أخرى", "createdAt": 1760000000005, "date": "", "desc": "مكعب", "payer": "عبدالعزيز"}, "s007": {"amount": 2195, "category": "معدات وأجهزة", "createdAt": 1760000000006, "date": "", "desc": "جهاز سونار", "payer": "عبدالعزيز"}, "s008": {"amount": 356, "category": "معدات وأجهزة", "createdAt": 1760000000007, "date": "", "desc": "ثلاجة", "payer": "عبدالعزيز"}, "s009": {"amount": 640, "category": "علاجات وبيطري", "createdAt": 1760000000008, "date": "", "desc": "علاجات", "payer": "عبدالعزيز"}, "s010": {"amount": 585, "category": "علاجات وبيطري", "createdAt": 1760000000009, "date": "", "desc": "علاجات", "payer": "عبدالعزيز"}, "s011": {"amount": 300, "category": "أخرى", "createdAt": 1760000000010, "date": "", "desc": "بذور بونيكام وبذور بلربانك", "payer": "عبدالعزيز"}, "s012": {"amount": 300, "category": "معدات وأجهزة", "createdAt": 1760000000011, "date": "", "desc": "ليات ونقاطات", "payer": "عبدالعزيز"}, "s013": {"amount": 30000, "category": "شراء مواشي", "createdAt": 1760000000012, "date": "", "desc": "مشترى شياه", "payer": "ناصر"}, "s014": {"amount": 2195, "category": "معدات وأجهزة", "createdAt": 1760000000013, "date": "", "desc": "جهاز سونار", "payer": "ناصر"}, "s015": {"amount": 299, "category": "معدات وأجهزة", "createdAt": 1760000000014, "date": "", "desc": "مكينه حلاقة صوف", "payer": "ناصر"}, "s016": {"amount": 150, "category": "معدات وأجهزة", "createdAt": 1760000000015, "date": "", "desc": "اشتراك مقاني", "payer": "ناصر"}, "s017": {"amount": 1770, "category": "أعلاف ورواتب", "createdAt": 1760000000016, "date": "2026-03-27", "desc": "اعلاف + راتب عامل", "payer": "عبدالعزيز"}, "s018": {"amount": 200, "category": "أخرى", "createdAt": 1760000000017, "date": "2026-03-27", "desc": "بونص ولادة للعامل", "payer": "عبدالعزيز"}, "s019": {"amount": 1770, "category": "أعلاف ورواتب", "createdAt": 1760000000018, "date": "2026-03-27", "desc": "اعلاف + راتب عامل", "payer": "ناصر"}, "s020": {"amount": 250, "category": "علاجات وبيطري", "createdAt": 1760000000019, "date": "2026-03-30", "desc": "ادويه", "payer": "عبدالعزيز"}, "s021": {"amount": 140, "category": "علاجات وبيطري", "createdAt": 1760000000020, "date": "2026-03-30", "desc": "ادويه", "payer": "عبدالعزيز"}, "s022": {"amount": 75, "category": "علاجات وبيطري", "createdAt": 1760000000021, "date": "2026-04-12", "desc": "ادويه", "payer": "عبدالعزيز"}, "s023": {"amount": 225, "category": "علاجات وبيطري", "createdAt": 1760000000022, "date": "2026-04-17", "desc": "بيطري", "payer": "عبدالعزيز"}, "s024": {"amount": 520, "category": "علاجات وبيطري", "createdAt": 1760000000023, "date": "2026-04-28", "desc": "ادوية", "payer": "عبدالعزيز"}, "s025": {"amount": 205, "category": "علاجات وبيطري", "createdAt": 1760000000024, "date": "2026-05-01", "desc": "ادوية", "payer": "عبدالعزيز"}, "s026": {"amount": 1650, "category": "أعلاف ورواتب", "createdAt": 1760000000025, "date": "2026-05-01", "desc": "اعلاف + راتب عامل", "payer": "عبدالعزيز"}, "s027": {"amount": 1650, "category": "أعلاف ورواتب", "createdAt": 1760000000026, "date": "2026-05-01", "desc": "اعلاف + راتب عامل", "payer": "ناصر"}, "s028": {"amount": 160, "category": "علاجات وبيطري", "createdAt": 1760000000027, "date": "2026-05-07", "desc": "ادوية", "payer": "عبدالعزيز"}, "s029": {"amount": 130, "category": "معدات وأجهزة", "createdAt": 1760000000028, "date": "2026-05-07", "desc": "صيادات باعوض", "payer": "عبدالعزيز"}, "s030": {"amount": 135, "category": "علاجات وبيطري", "createdAt": 1760000000029, "date": "2026-05-10", "desc": "ادوية", "payer": "عبدالعزيز"}, "s031": {"amount": 265, "category": "علاجات وبيطري", "createdAt": 1760000000030, "date": "2026-06-05", "desc": "ادوية", "payer": "عبدالعزيز"}, "s032": {"amount": 2086, "category": "أعلاف ورواتب", "createdAt": 1760000000031, "date": "2026-06-05", "desc": "اعلاف + راتب عامل", "payer": "عبدالعزيز"}, "s033": {"amount": 2086, "category": "أعلاف ورواتب", "createdAt": 1760000000032, "date": "2026-06-05", "desc": "اعلاف + راتب عامل", "payer": "ناصر"}, "s034": {"amount": 1629, "category": "أعلاف ورواتب", "createdAt": 1760000000033, "date": "2026-07-05", "desc": "اعلاف + راتب عامل", "payer": "عبدالعزيز"}, "s035": {"amount": 285, "category": "علاجات وبيطري", "createdAt": 1760000000034, "date": "2026-07-05", "desc": "ادوية", "payer": "عبدالعزيز"}, "s036": {"amount": 1629, "category": "أعلاف ورواتب", "createdAt": 1760000000035, "date": "2026-07-05", "desc": "اعلاف + راتب عامل", "payer": "ناصر"}, "s037": {"amount": 95, "category": "أخرى", "createdAt": 1760000000036, "date": "2026-08-03", "desc": "", "payer": "عبدالعزيز"}, "s038": {"amount": 235, "category": "علاجات وبيطري", "createdAt": 1760000000037, "date": "2026-08-06", "desc": "ادوية", "payer": "عبدالعزيز"}, "s039": {"amount": 1885, "category": "أعلاف ورواتب", "createdAt": 1760000000038, "date": "2026-08-06", "desc": "اعلاف + راتب عامل", "payer": "عبدالعزيز"}, "s040": {"amount": 1885, "category": "أعلاف ورواتب", "createdAt": 1760000000039, "date": "2026-08-06", "desc": "اعلاف + راتب عامل", "payer": "ناصر"}, "s041": {"amount": 322, "category": "علاجات وبيطري", "createdAt": 1760000000040, "date": "2026-08-09", "desc": "تطعيم دموي", "payer": "عبدالعزيز"}, "s042": {"amount": 240, "category": "أخرى", "createdAt": 1760000000041, "date": "2026-08-24", "desc": "", "payer": "عبدالعزيز"}, "s043": {"amount": 2100, "category": "أعلاف ورواتب", "createdAt": 1760000000042, "date": "2026-08-31", "desc": "اعلاف + راتب عامل", "payer": "عبدالعزيز"}, "s044": {"amount": 2100, "category": "أعلاف ورواتب", "createdAt": 1760000000043, "date": "2026-08-31", "desc": "اعلاف + راتب عامل", "payer": "ناصر"}, "s045": {"amount": 65, "category": "علاجات وبيطري", "createdAt": 1760000000044, "date": "2026-09-22", "desc": "ادوية", "payer": "عبدالعزيز"}, "s046": {"amount": 2500, "category": "شراء مواشي", "createdAt": 1760000000045, "date": "2026-09-26", "desc": "سداد قيمة شراء شياه", "payer": "عبدالعزيز"}, "s047": {"amount": 1905, "category": "أعلاف ورواتب", "createdAt": 1760000000046, "date": "2026-10-02", "desc": "اعلاف + راتب عامل", "payer": "عبدالعزيز"}, "s048": {"amount": 1905, "category": "أعلاف ورواتب", "createdAt": 1760000000047, "date": "2026-10-02", "desc": "اعلاف + راتب عامل", "payer": "ناصر"}, "s049": {"amount": 1600, "category": "أعلاف ورواتب", "createdAt": 1760000000048, "date": "2026-11-01", "desc": "اعلاف + راتب عامل", "payer": "عبدالعزيز"}, "s050": {"amount": 1600, "category": "أعلاف ورواتب", "createdAt": 1760000000049, "date": "2026-11-01", "desc": "اعلاف + راتب عامل", "payer": "ناصر"}}, "income": {"b001": {"amount": 700, "createdAt": 1770000000000, "date": "2026-12-04", "desc": "بيع بربر 161", "payer": "الصندوق"}, "b002": {"amount": 700, "createdAt": 1770000000001, "date": "2026-12-04", "desc": "بيع بربر 159", "payer": "الصندوق"}, "b003": {"amount": 700, "createdAt": 1770000000002, "date": "2026-12-04", "desc": "بيع بربر 178", "payer": "الصندوق"}, "b004": {"amount": 700, "createdAt": 1770000000003, "date": "2026-12-04", "desc": "بيع بربر 177", "payer": "الصندوق"}, "b005": {"amount": 700, "createdAt": 1770000000004, "date": "2026-12-04", "desc": "بيع بربر 61", "payer": "الصندوق"}, "b006": {"amount": 700, "createdAt": 1770000000005, "date": "2026-12-04", "desc": "بيع بربر 146", "payer": "الصندوق"}, "b007": {"amount": 700, "createdAt": 1770000000006, "date": "2026-12-04", "desc": "بيع بربر 185", "payer": "الصندوق"}, "b008": {"amount": 700, "createdAt": 1770000000007, "date": "2026-12-04", "desc": "بيع بربر 131", "payer": "الصندوق"}, "b009": {"amount": 700, "createdAt": 1770000000008, "date": "2026-12-04", "desc": "بيع بربر 188", "payer": "الصندوق"}, "b010": {"amount": 700, "createdAt": 1770000000009, "date": "2026-12-04", "desc": "بيع بربر 189", "payer": "الصندوق"}, "b011": {"amount": 700, "createdAt": 1770000000010, "date": "2026-12-04", "desc": "بيع بربر 122", "payer": "الصندوق"}, "b012": {"amount": 1000, "createdAt": 1770000000011, "date": "2026-12-03", "desc": "ذبيحة (ثلاجة - عانية - صدقة)", "payer": "الصندوق"}, "b013": {"amount": 1000, "createdAt": 1770000000012, "date": "2026-12-03", "desc": "ذبيحة (ثلاجة - عانية - صدقة)", "payer": "الصندوق"}, "b014": {"amount": 950, "createdAt": 1770000000013, "date": "2026-11-20", "desc": "ذبيحة (ثلاجة - عانية - صدقة)", "payer": "الصندوق"}, "b015": {"amount": 450, "createdAt": 1770000000014, "date": "2026-11-10", "desc": "بيع بربر 127", "payer": "الصندوق"}, "b016": {"amount": 450, "createdAt": 1770000000015, "date": "2026-11-10", "desc": "بيع بربر 56", "payer": "الصندوق"}, "b017": {"amount": 450, "createdAt": 1770000000016, "date": "2026-11-10", "desc": "بيع بربر 44", "payer": "الصندوق"}, "b018": {"amount": 900, "createdAt": 1770000000017, "date": "2026-07-25", "desc": "ذبيحة (ثلاجة - عانية - صدقة)", "payer": "الصندوق"}, "b019": {"amount": 1050, "createdAt": 1770000000018, "date": "2026-11-04", "desc": "ذبيحة (ثلاجة - عانية - صدقة)", "payer": "الصندوق"}, "b020": {"amount": 600, "createdAt": 1770000000019, "date": "2026-08-29", "desc": "ذبيحة (ثلاجة - عانية - صدقة)", "payer": "الصندوق"}, "b021": {"amount": 600, "createdAt": 1770000000020, "date": "2026-08-29", "desc": "ذبيحة (ثلاجة - عانية - صدقة)", "payer": "الصندوق"}, "b022": {"amount": 1000, "createdAt": 1770000000021, "date": "2026-08-29", "desc": "ذبيحة (ثلاجة - عانية - صدقة)", "payer": "الصندوق"}, "b023": {"amount": 1000, "createdAt": 1770000000022, "date": "2026-08-28", "desc": "ذبيحة (ثلاجة - عانية - صدقة)", "payer": "الصندوق"}, "b024": {"amount": 1000, "createdAt": 1770000000023, "date": "2026-08-28", "desc": "ذبيحة (ثلاجة - عانية - صدقة)", "payer": "الصندوق"}, "b025": {"amount": 900, "createdAt": 1770000000024, "date": "2026-08-13", "desc": "ذبيحة (ثلاجة - عانية - صدقة)", "payer": "الصندوق"}, "b026": {"amount": 900, "createdAt": 1770000000025, "date": "2026-08-13", "desc": "ذبيحة (ثلاجة - عانية - صدقة)", "payer": "الصندوق"}, "b027": {"amount": 1350, "createdAt": 1770000000026, "date": "2026-07-18", "desc": "بيع بربر 109", "payer": "الصندوق"}, "b028": {"amount": 1350, "createdAt": 1770000000027, "date": "2026-07-18", "desc": "بيع بربر 114", "payer": "الصندوق"}, "b029": {"amount": 1350, "createdAt": 1770000000028, "date": "2026-07-18", "desc": "بيع بربر 64", "payer": "الصندوق"}, "b030": {"amount": 1350, "createdAt": 1770000000029, "date": "2026-07-18", "desc": "بيع بربر 76", "payer": "الصندوق"}, "b031": {"amount": 1350, "createdAt": 1770000000030, "date": "2026-07-18", "desc": "بيع بربر 74", "payer": "الصندوق"}, "b032": {"amount": 1350, "createdAt": 1770000000031, "date": "2026-07-18", "desc": "بيع بربر 46", "payer": "الصندوق"}}, "withdrawals": {"w001": {"amount": 8170, "createdAt": 1770000000200, "date": "2026-10-22", "desc": "تسوية (مبيعات أخذها من الصندوق)", "payer": "عبدالعزيز"}}};
 firebase.initializeApp(FB);
+document.body.dataset.sec=store('sec')==='herd'?'herd':'fin';document.querySelectorAll('#bnav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.s===document.body.dataset.sec)));
 const auth=firebase.auth(),fs=firebase.firestore();
 try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 render();
@@ -824,6 +1345,7 @@ function startData(){
   db=fs;$('#status').textContent='';
   const sub=(col,key)=>unsubs.push(fs.collection(col).onSnapshot(s=>{S[key]=s.docs.map(d=>{const o={id:d.id,...d.data()};if((o.payer==='الصندوق'||o.payer==='صندوق الكاش'))o.payer=BOX;return o});S.loaded[key]=true;render()},e=>{S.loaded[key]=true;$('#status').textContent='تعذر قراءة البيانات: '+(e&&e.code||'');render()}));
   sub('expenses','exp');sub('income','inc');sub('withdrawals','wd');
+  Object.keys(HC).forEach(k=>unsubs.push(fs.collection(HC[k]).onSnapshot(sn=>{H[k]=sn.docs.map(d=>({id:d.id,...d.data()}));H.loaded[k]=true;render()},e=>{H.loaded[k]=true;$('#status').textContent=why(e&&e.code)+' (الحلال)';render()})));
 }
 async function seedOnce(){
   try{
@@ -836,7 +1358,7 @@ async function seedOnce(){
   }catch(e){console.warn('seed',e)}
 }
 auth.onAuthStateChanged(async u=>{
-  unsubs.forEach(f=>f());unsubs=[];S.exp=[];S.inc=[];S.wd=[];S.loaded={exp:false,inc:false,wd:false};
+  unsubs.forEach(f=>f());unsubs=[];S.exp=[];S.inc=[];S.wd=[];S.loaded={exp:false,inc:false,wd:false};Object.keys(HC).forEach(k=>{H[k]=[];H.loaded[k]=false});
   if(!u){showLogin(true);render();return}
   showLogin(false);await seedOnce();startData();
 });
