@@ -257,6 +257,33 @@ html{background:var(--hd1)}body::before{content:"";position:fixed;top:0;left:0;r
 .kid{padding:7px 0;border-top:1px dashed var(--line)}.kid:first-child{border-top:0}
 .kid .kt{display:flex;justify-content:space-between;font-weight:600;font-size:14px}
 .kid .ks{color:var(--mute);font-size:12px;margin-top:2px}
+
+/* ===== v3 ===== */
+.logo{width:56px;height:56px;border-radius:19px;background:linear-gradient(150deg,rgba(255,255,255,.3),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.42);box-shadow:0 10px 22px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.5);transform:rotate(-4deg)}
+.bt{min-width:0}
+.kick{display:flex;align-items:center;gap:7px;font-size:11.5px;opacity:.85;letter-spacing:.3px}
+.kick i{width:16px;height:2px;border-radius:2px;background:#ffd27a;flex:none}
+h1{font-size:30px;font-weight:800;letter-spacing:-.4px;line-height:1.1;text-shadow:0 3px 12px rgba(0,0,0,.25)}
+h1 span{font-weight:500;opacity:.92}
+h1 em{font-style:normal;background:linear-gradient(180deg,#fff,#ffd27a);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.cash{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.cash:active{transform:scale(.985)}
+.chint{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:8px;font-size:12px;opacity:.7}
+.chint svg{transition:transform .3s}
+.cash[aria-expanded="true"] .chint svg{transform:rotate(180deg)}
+.cdet{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.cash[aria-expanded="true"] .cdet{grid-template-rows:1fr}
+.cdi{overflow:hidden;min-height:0}
+.cdi .cd-h{font-size:12px;opacity:.75;margin:10px 0 6px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.3)}
+.cdi .cd-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cdi .cd-g div{background:rgba(0,0,0,.18);border-radius:14px;padding:8px 10px;font-size:12px}
+.cdi .cd-g b{display:block;font-size:16px;margin-top:2px;direction:ltr;text-align:right;unicode-bidi:isolate}
+.cdi .cd-r{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.1)}
+.cdi .cd-r:last-child{border:0}
+.cdi .cd-r span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cdi .cd-r small{opacity:.65;font-size:11px}
+.cdi .cd-r b{direction:ltr;unicode-bidi:isolate;font-weight:700}
+.cdi .cd-r b.p{color:#b8f2d3}.cdi .cd-r b.m{color:#ffc9c0}
 </style>
 </head>
 <body>
@@ -270,17 +297,17 @@ html{background:var(--hd1)}body::before{content:"";position:fixed;top:0;left:0;r
   <svg class="hills" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80V44l36-20 34 14 46-30 44 34 38-24 54 34 40-18 48 26 60-22V80Z" fill="rgba(255,255,255,.09)"/><path d="M0 80V58l56-18 48 20 62-30 58 28 64-22 48 18 64-14V80Z" fill="rgba(255,255,255,.14)"/><path d="M0 80V68l70-12 60 14 80-20 70 16 60-8 60 10V80Z" fill="rgba(255,255,255,.2)"/></svg>
   <div class="in">
     <div class="topbar">
-      <div class="brand"><div class="logo" aria-hidden="true">🐑</div><div><div class="kick">شراكة عبدالعزيز وناصر</div><h1>مراح طويق</h1><div class="dt0" id="today"></div></div></div>
+      <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" width="34" height="34"><defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".55"/></linearGradient></defs><path d="M2 40 14 18l7 9 9-17 16 30Z" fill="url(#lg1)"/><path d="M2 40h44" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="35" cy="12" r="4.2" fill="#ffd27a"/></svg></div><div class="bt"><div class="kick"><i></i>شراكة عبدالعزيز وناصر</div><h1><span>مراح</span> <em>طويق</em></h1><div class="dt0" id="today"></div></div></div>
       <div class="acts">
         <button class="gb" id="theme" aria-label="الثيمات"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-5-4-10-9-10Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15.5" cy="7.5" r="1"/></svg></button>
-        <button class="gb" id="xl" aria-label="تنزيل ملف Excel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg><span>Excel</span></button>
+        
 <button class="gb" id="out" aria-label="خروج"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>
       </div>
     </div>
-    <div class="cash" aria-live="polite">
+    <div class="cash" id="cashCard" role="button" tabindex="0" aria-expanded="false" aria-live="polite">
       <div class="l"><span class="ldot"></span>رصيد الكاش</div>
       <div class="v" id="cashV">…</div>
-      <div class="cio2"><div class="cio in"><div class="cl"><i></i>مبيعات<small>تدخل الكاش</small></div><b id="cashIn">+0</b></div><div class="cio out"><div class="cl"><i></i>مدفوعات<small>تخرج من الكاش</small></div><b id="cashOut">−0</b></div></div>
+      <div class="r"><span class="pill up"><i>↑</i>مبيعات <b id="cashIn">+0</b></span><span class="pill dn"><i>↓</i>مدفوعات <b id="cashOut">−0</b></span></div><div class="chint"><span>التفاصيل</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div><div class="cdet" id="cdet"><div class="cdi" id="cdi"></div></div>
     </div>
   </div>
 </header>
@@ -342,11 +369,28 @@ function calc(){
   S.wd.forEach(e=>{const a=+e.amount||0;wt+=a;if(e.payer in W)W[e.payer]+=a});
   return{P,R,W,wt,te,ti,t:((P[A]-P[N])-(W[A]-W[N]))/2,box:R[BOX]-P[BOX]-wt};
 }
+
+function fillCashDet(c){
+  const box=$('#cdi');if(!box)return;box.textContent='';
+  const k=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0');
+  const mv=[];
+  S.inc.forEach(e=>mv.push({d:e.date||'',t:e.createdAt||0,s:+e.amount||0,n:e.desc||'بيع'}));
+  S.exp.filter(e=>e.payer===BOX).forEach(e=>mv.push({d:e.date||'',t:e.createdAt||0,s:-(+e.amount||0),n:e.desc||'شراء'}));
+  S.wd.forEach(e=>mv.push({d:e.date||'',t:e.createdAt||0,s:-(+e.amount||0),n:e.desc||'سحب من الكاش'}));
+  mv.sort((a,b)=>b.d.localeCompare(a.d)||b.t-a.t);
+  const mi=mv.filter(m=>m.d.slice(0,7)===k&&m.s>0).reduce((a,m)=>a+m.s,0),mo=mv.filter(m=>m.d.slice(0,7)===k&&m.s<0).reduce((a,m)=>a-m.s,0);
+  const g=el('div','cd-g');
+  [['دخل الكاش هذا الشهر','+'+fmt(mi)],['خرج هذا الشهر','−'+fmt(mo)],['مشتريات من الكاش',fmt(c.P[BOX])],['سحوبات من الكاش',fmt(c.wt)]].forEach(([a,b])=>{const d=el('div');d.append(a,el('b',null,b));g.append(d)});
+  box.append(el('div','cd-h','تفاصيل الكاش'),g,el('div','cd-h','آخر حركات الكاش'));
+  mv.slice(0,4).forEach(m=>{const r=el('div','cd-r');r.append(el('span',null,m.n),el('small',null,dstr(m.d)),el('b',m.s>0?'p':'m',(m.s>0?'+':'−')+fmt(Math.abs(m.s))));box.append(r)});
+}
+(function(){const cc=$('#cashCard');const tg=()=>{const o=cc.getAttribute('aria-expanded')!=='true';cc.setAttribute('aria-expanded',o)};cc.onclick=tg;cc.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}}})();
 function renderDash(){
   const d=new Date();$('#today').textContent=DAYS[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear();
   if(!S.loaded.exp||!S.loaded.inc||!S.loaded.wd){$('#stl').textContent='جاري التحميل…';return}
   const c=calc(),r=Math.round(c.t);
   $('#cashV').textContent=fmt(c.box);$('#cashIn').textContent='+'+fmt(c.R[BOX]);$('#cashOut').textContent='−'+fmt(c.P[BOX]+c.wt);
+  fillCashDet(c);
   $('#tExp').textContent=fmt(c.te);$('#tExpS').textContent=S.exp.length+' عملية';
   $('#tInc').textContent=fmt(c.ti);$('#tIncS').textContent=S.inc.length+' عملية';
   const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
@@ -492,13 +536,13 @@ async function saveFile(blob,fn){
 }
 function backupCard(){
   const c=el('div','card');c.style.padding='14px';
-  c.innerHTML='<div style="font-weight:700;margin-bottom:4px">النسخ الاحتياطي</div><div style="color:var(--mute);font-size:13px;margin-bottom:12px;line-height:1.6">نزّل نسخة كاملة من بياناتك واحفظها عندك. وإذا صار شي تقدر ترجعها.</div><div style="display:flex;gap:8px"><button id="bk" class="bkb">⬇ نسخة احتياطية</button><button id="rs" class="bkb">⬆ استرجاع</button></div><input type="file" id="rf" accept=".json,application/json" hidden><div id="bkm" style="font-size:13px;margin-top:10px;min-height:16px"></div>';
+  c.innerHTML='<div style="font-weight:700;margin-bottom:4px">النسخ الاحتياطي</div><div style="color:var(--mute);font-size:13px;margin-bottom:12px;line-height:1.6">نزّل نسخة كاملة من بياناتك واحفظها عندك. وإذا صار شي تقدر ترجعها.</div><div style="display:flex;gap:8px"><button id="bk" class="bkb">⬇ نسخة احتياطية</button><button id="rs" class="bkb">⬆ استرجاع</button></div><button id="xl" class="bkb" style="width:100%;margin-top:8px">📊 تنزيل البيانات بالإكسل</button><input type="file" id="rf" accept=".json,application/json" hidden><div id="bkm" style="font-size:13px;margin-top:10px;min-height:16px"></div>';
   const m=c.querySelector('#bkm'),say=(t,bad)=>{window.__bk=[t,bad];m.textContent=t;m.style.color=bad?'var(--bad)':'var(--mute)'};if(window.__bk)say(window.__bk[0],window.__bk[1]);
   c.querySelector('#bk').onclick=async()=>{
     try{const d={app:'maraah',version:1,date:new Date().toISOString(),expenses:S.exp,income:S.inc,withdrawals:S.wd};
       await saveFile(new Blob([JSON.stringify(d)],{type:'application/json'}),'نسخة_مراح_طويق_'+new Date().toISOString().slice(0,10)+'.json');say('تم تجهيز النسخة.')}
     catch(e){if(!(e&&e.name==='AbortError'))say('ما تم الحفظ، حاول مرة ثانية.',1)}};
-  const rf=c.querySelector('#rf');c.querySelector('#rs').onclick=()=>rf.click();
+  c.querySelector('#xl').onclick=doExcel;const rf=c.querySelector('#rf');c.querySelector('#rs').onclick=()=>rf.click();
   rf.onchange=async()=>{
     const f=rf.files[0];rf.value='';if(!f)return;
     try{const d=JSON.parse(await f.text());
@@ -643,7 +687,7 @@ function openForm(type,e){
 $('#add').onclick=()=>openForm(S.tab==='inc'||S.tab==='box'?'inc':'exp');
 
 /* ---- Excel ---- */
-$('#xl').onclick=async()=>{
+const doExcel=async()=>{
   const st=$('#status');
     if(typeof XLSX==='undefined'){st.textContent='تعذر تحميل أداة الإكسل. حدّث الصفحة وحاول مرة ثانية.';return}
   const asc=a=>a.slice().sort((x,y)=>(x.date||'').localeCompare(y.date||'')||(x.createdAt||0)-(y.createdAt||0));
