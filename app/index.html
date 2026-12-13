@@ -642,7 +642,9 @@ body.nofab .fab{display:none}
 .tile .tl{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}
 .tabs button{font-size:min(calc(14.5px*var(--fs,1)),4.1vw)!important}
 
-.mem .nm input.mnm{width:100%;font-weight:700;margin:0 0 4px;padding:8px 10px}
+.mem .nm input.mnm{width:100%;font-weight:700;margin:0 0 4px;padding:8px 10px;text-align:start}
+.emlnk{display:inline-block;margin-top:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--acc);background:transparent;color:var(--acc);font:inherit;font-size:calc(13px*var(--fs,1));font-weight:700}
+.emrow{margin-top:8px;display:flex;flex-direction:column;gap:6px}.mem .emrow input{width:100%;text-align:left;padding:0 10px}.emrow .save{margin:0}
 /* iOS 26: النظام يغبّش أعلى الشاشة في تطبيقات الشاشة الرئيسية، فنخلي المحتوى يبدأ تحت منطقة التغبيش */
 /* الشريط العلوي ثابت والمحتوى يمشي تحته */
 :root{--tbtop:12px;--tbh:72px}
@@ -2862,9 +2864,22 @@ function openFarmSettings(){
     if(own){const ni=el('input','mnm');ni.type='text';ni.value=m.name||'';ni.maxLength=40;ni.placeholder='اسم الشريك';ni.setAttribute('aria-label','اسم '+(m.name||'الشريك'));names[m.id]=ni;nm.append(ni)}
     else nm.append(el('b',null,m.name||'—'));
     nm.append(el('small',null,st+'، '+(m.email||'بدون إيميل')));
+    if(own&&!m.uid&&!m.disabled){const eb=el('button','emlnk',m.email?'✉️ غيّر إيميله':'✉️ أضف إيميله عشان يدخل');eb.type='button';
+      eb.onclick=()=>{if(nm.querySelector('.emrow'))return;eb.remove();const rw=el('div','emrow');const ei=el('input');ei.type='email';ei.inputMode='email';ei.autocomplete='off';ei.autocapitalize='none';ei.placeholder='name@gmail.com';ei.style.direction='ltr';ei.value=m.email||'';
+        const ok=el('button','save','أرسل الدعوة');ok.type='button';const ee=el('div','err');
+        ok.onclick=async()=>{ee.textContent='';const em=lower(ei.value);
+          if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ee.textContent='الإيميل غير صحيح.';return}
+          if(MEM.some(x=>x.id!==m.id&&lower(x.email)===em)){ee.textContent='هذا الإيميل موجود عند شريك ثاني.';return}
+          const args=['members.'+m.id+'.email',em];const old=lower(m.email||'');
+          if(old&&old!==em&&(FARM.pendingInvites||{})[old])args.push(new FP('pendingInvites',old),FV.delete());
+          args.push(new FP('pendingInvites',em),m.id);
+          ok.disabled=true;try{await fref().update(...args);if(old&&old!==em)await fref().update('inviteEmails',FV.arrayRemove(old));await fref().update('inviteEmails',FV.arrayUnion(em));
+            toast('تم ✓');closeSheet();setTimeout(()=>inviteNote(m.name||'الشريك',em),300)}catch(x){ee.textContent=why(x&&x.code)}ok.disabled=false};
+        rw.append(ei,ee,ok);nm.append(rw);ei.focus()};nm.append(eb)}
     const i=el('input');i.type='text';i.inputMode='decimal';i.value=m.share!=null?m.share:'';i.disabled=!own||!!m.disabled;inputs[m.id]=i;r.append(nm,i);
     if(own&&!m.disabled)i.addEventListener('input',()=>rebalance(m.id));
     if(own&&m.role!=='owner'){const x=el('button','chip','✕');x.type='button';x.setAttribute('aria-label','حذف الشريك');x.onclick=()=>removeMember(m);r.append(x)}
+    else if(own){const sp=el('span','chip');sp.style.visibility='hidden';sp.textContent='✕';r.append(sp)}
     list.append(r)});
   const er=el('div','err');
   if(own){
