@@ -1100,6 +1100,33 @@ html,body,button,input,select,textarea,h1,h2,h3,h4,.cash .v,.card2 h2,#ph,.card 
 table{border-collapse:separate;border-spacing:0;width:100%}
 :root:not([data-theme="dark"]):not([data-skin]) th{color:#6E6A63;font-weight:600;background:#FBF8F3}
 :root:not([data-theme="dark"]):not([data-skin]) td,:root:not([data-theme="dark"]):not([data-skin]) th{border-bottom:1px solid #EAE3D7}
+
+/* ================= تخطيط جيمناي ================= */
+/* الشريط العلوي: الأزرار يمين، العنوان بالنص، الرجوع يسار */
+.hd .topbar .acts{margin-inline-start:0!important;order:0}
+.hd .topbar .tbk{order:2;margin-inline-start:auto}
+/* مربعات الرئيسية: الرقم يمين والأيقونة يسار */
+.hcats .cat .ct{flex-direction:row-reverse!important}
+.hcats .cat .cic{justify-content:flex-end!important}
+/* القائمة: صفوف مثل جيمناي */
+.tgrid.sqs{grid-template-columns:1fr!important;gap:10px!important}
+.tg.tlr{display:flex!important;align-items:center;gap:14px;padding:14px 16px!important;border-radius:22px!important;background:var(--card)!important;border:0!important;box-shadow:var(--sh)!important;text-align:right;min-height:0!important;aspect-ratio:auto!important}
+.tlr .tsqn{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:calc(17px*var(--fs,1));font-variant-numeric:tabular-nums}
+.tlr .tlt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tlr .tl1 b{font-size:calc(16px*var(--fs,1));font-weight:800;color:var(--ink)}
+.tlr .tl1 small{font-size:calc(14px*var(--fs,1));color:var(--mute);font-weight:500}
+.tlr .tl2{font-size:calc(13.5px*var(--fs,1));color:var(--mute)}
+.tlr .kst{flex:none}
+.tlr .tch{flex:none;color:var(--mute);display:grid}
+/* صفوف العمليات: كل عملية بطاقة */
+.row{background:var(--card)!important;border:0!important;border-radius:22px!important;padding:14px 14px!important;margin:0 0 10px!important;box-shadow:var(--sh)!important}
+.row .ic{border-radius:16px!important;background:var(--bg)!important}
+
+.tg.tlr .kst{font-size:calc(12px*var(--fs,1));font-weight:700;padding:5px 11px;border-radius:999px;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis;background:color-mix(in srgb,#D98A1F 16%,var(--card));color:#9A5A0C}
+.tg.tlr .kst.bad{background:color-mix(in srgb,var(--bad) 14%,var(--card));color:var(--bad)}
+.tg.tlr .kst.ok{background:color-mix(in srgb,#78B9A8 22%,var(--card));color:#2E7D5B}
+[data-theme=dark] .tg.tlr .kst{color:#F0B45C}[data-theme=dark] .tg.tlr .kst.ok{color:#9AD6C4}
+.tlr .tl1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -2585,6 +2612,7 @@ function homePage(){
 
 /* ================= بطاقة الرأس ================= */
 // شعار الوسم: شكل وسم الأذن ومكتوب عليه الرقم
+function tagInk(col){let h=(col||'#2fb344').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return (0.299*r+0.587*g+0.114*b)/255>.62?'#1d1d1b':'#fff'}
 function earTag(n,col){const lum=(h=>{h=(h||'#2fb344').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return (0.299*r+0.587*g+0.114*b)/255})(col);
   const w=el('div','etag');w.innerHTML='<svg viewBox="0 0 64 76" aria-hidden="true"><path d="M24 2h16a6 6 0 0 1 6 6v8h8a8 8 0 0 1 8 8v42a8 8 0 0 1-8 8H10a8 8 0 0 1-8-8V24a8 8 0 0 1 8-8h8V8a6 6 0 0 1 6-6z" fill="'+(col||'#2fb344')+'"/><path d="M6 66V26" stroke="rgba(255,255,255,.28)" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="10" r="4.2" fill="var(--card)"/><circle cx="32" cy="10" r="4.2" fill="none" stroke="rgba(0,0,0,.18)"/></svg>';
   const t=el('b',null,n||'—');t.style.color=lum>.62?'#1d1d1b':'#fff';if(String(n||'').length>3)t.classList.add('sm');w.append(t);return w}
@@ -2629,9 +2657,12 @@ function tagCard(a,compact){
     const ft=el('div','kf');if(s)ft.append(el('span','kst '+s.c,s.t));else if(a.status!=='موجود')ft.append(el('span','kst bad',a.status));else{const w=weanLeft(a);if(w!==null&&w<=7)ft.append(el('span','kst warn',w<0?'فطام متأخر':'فطام قريب'))}
     if(spList().length>1){const si=el('span','ksp');si.innerHTML=spArt(spOf(a));ft.append(si)}
     if(ft.childNodes.length)b.append(ft)}
-  else if(compact==='sq'){b.classList.remove('tgl');b.classList.add('tsq');
-    b.append(el('b',null,a.tag||'—'),el('small',null,[a.breed,a.sex].filter(Boolean).join('، ')));
-    if(s)b.append(el('span','qd '+s.c,s.c==='bad'?'قريب':s.c==='ok'?'دافع':'مقرّعة'))}
+  else if(compact==='sq'){b.classList.remove('tgl');b.classList.add('tlr');
+    const sq=el('span','tsqn',a.tag||'—');sq.style.background=col;sq.style.color=(typeof tagInk==='function'?tagInk(col):'#fff');
+    const tx=el('span','tlt');const l1=el('span','tl1');l1.append(el('b',null,a.breed||'سلالة غير محددة'));const sub=[a.sex,a.birth?ageClass(amon(a.birth),spOf(a)):''].filter(Boolean).join('، ');if(sub)l1.append(el('small',null,' ('+sub+')'));
+    const g=a.groupId&&H.gr.find(x=>x.id===a.groupId);tx.append(l1,el('span','tl2',g?g.name:'بدون حظيرة'));b.append(sq,tx);
+    let pl=null;if(s)pl=el('span','kst '+s.c,s.t);else if(a.status!=='موجود')pl=el('span','kst bad',a.status);else{const w=weanLeft(a);if(w!==null&&w<=7)pl=el('span','kst warn',w<0?'فطام متأخر':'فطام قريب')}
+    if(pl)b.append(pl);else{const ch=el('span','tch');ch.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6 8.5 12l6 6"/></svg>';b.append(ch)}}
   else{
     const body=el('div','tgb');body.append(el('span','tp','وسم: '+(a.tag||'بدون رقم')),el('b',null,a.breed||(a.name||'سلالة غير محددة')));
     const m=el('span','tm');m.append(el('i','sx'+(a.sex==='ذكر'?' m':a.sex==='أنثى'?'':' u')),document.createTextNode([a.sex||'الجنس غير محدد',ageStr(a.birth)+(a.ageEst&&a.birth?' تقريباً':''),a.birth?ageClass(amon(a.birth),spOf(a)):''].filter(Boolean).join('، ')));body.append(m);
