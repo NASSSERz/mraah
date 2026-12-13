@@ -932,6 +932,54 @@ html,body{background:var(--bg)}
 :root:not([data-theme="dark"]):not([data-skin]) .cash .pill{background:rgba(255,255,255,.5)!important;border:0!important}
 :root:not([data-theme="dark"]):not([data-skin]) .cash .pill.up b,:root:not([data-theme="dark"]):not([data-skin]) .cash .pill.up .sar{color:#17614A!important}
 :root:not([data-theme="dark"]):not([data-skin]) .cash .pill.dn b,:root:not([data-theme="dark"]):not([data-skin]) .cash .pill.dn .sar{color:#A3332A!important}
+
+/* ================= توحيد الشكل على كل الصفحات ================= */
+:root[data-theme="dark"]:not([data-skin]){--acc:#79BEAB;--acc2:#79BEAB;--on:#0F2E24;--bg:#151412;--card:#201E1B;--line:#2F2C28;--glass:#24221F;--pill:#34312C;--soft:#1C1A17}
+/* الشريط العلوي: عنوان صغير بالنص */
+.hd .topbar{display:flex!important;align-items:center;justify-content:flex-start;min-height:44px}
+.hd .topbar .brand{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;display:block!important;text-align:center;pointer-events:none;max-width:52vw}
+.hd .topbar .brand .logo,.hd .topbar .brand .drow{display:none!important}
+.hd .topbar h1{font-size:calc(18px*var(--fs,1))!important;font-weight:700!important;line-height:44px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--ink)!important;text-shadow:none!important;letter-spacing:0!important;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif!important}
+.hd .topbar .acts{margin-inline-start:auto;display:flex;gap:6px}
+.hd .gb{width:40px!important;height:40px!important;min-width:40px!important;border-radius:50%!important;background:var(--card)!important;color:var(--ink)!important;display:grid!important;place-items:center;padding:0!important}
+.hd .gb:active{transform:scale(.92)}
+.tbk{display:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--ink);place-items:center;padding:0}
+body.subpg .tbk{display:grid}
+body.subpg .pgh .bk{display:none!important}
+body.subpg .pgh:not(:has(.pxl)){display:none!important}
+/* مربعات الرئيسية: أيقونات خطية بدون خلفية */
+.hcats .cat{border:0!important;border-radius:22px!important}
+.hcats .cat .cic{background:none!important;width:30px;height:30px;justify-content:flex-start}
+.hcats .cat:not([data-g=loss]){--cc:var(--acc)!important}
+.hcats .cat .cl{font-weight:500!important;font-size:calc(14px*var(--fs,1))!important}
+/* البطاقات والمربعات عموماً */
+.card,.tgk,.apcard,.srch,.abn,.astats,.aidc,.mcard,.box{border-color:transparent!important}
+.card,.apcard,.aidc,.astats{border-radius:22px!important}
+/* تبويبات المالية: كبسولات */
+.tabs{background:var(--pill)!important;border:0!important;border-radius:999px!important;padding:4px!important;gap:2px!important}
+.tabs button{border-radius:999px!important;min-height:38px!important;padding:6px 2px!important;color:var(--ink)!important;font-weight:500!important}
+.tabs button[aria-selected="true"]{background:var(--card)!important;color:var(--ink)!important;font-weight:700!important;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tabs button[aria-selected="true"]::after{display:none!important}
+/* شرائح الفلاتر: المختار أبيض مثل الأقسام */
+.chip[aria-pressed="true"],.chip.on,.fchip.on,.spf button[aria-pressed="true"]{background:var(--card)!important;color:var(--ink)!important;border-color:transparent!important;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+/* الخانات */
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{border-radius:14px!important;border:1px solid color-mix(in srgb,var(--ink) 10%,transparent)!important;background:var(--card)!important;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)!important}
+/* الورقة المنبثقة */
+#sheet{border-radius:28px 28px 0 0!important;background:var(--bg)!important}
+#sheet .shx,#sheet .x,#sheet [aria-label="إغلاق"]{border-radius:50%!important;background:var(--card)!important;border:0!important}
+/* الضغط على أي شي */
+button{-webkit-tap-highlight-color:transparent}
+.cat:active,.tgk:active,.tsq:active,.srow:active,.amt:active,.chip:active{transform:scale(.97);transition:transform .12s}
+
+.hd .topbar .brand{left:72px!important;right:72px!important;transform:none!important;max-width:none!important}
+.hd .topbar .brand>div{width:100%}
+.hd .topbar h1{display:block;width:100%;text-align:center}
+.hsel{background:var(--card)!important;color:var(--ink)!important;border-radius:999px!important}
+.hsel select{background:none!important;border:0!important;box-shadow:none!important;color:var(--acc)!important;font-weight:700}
+
+#theme,#out,#hTheme,#hOut{display:none!important}
+.hd .topbar .brand{left:104px!important;right:104px!important}
 </style>
 </head>
 <body>
@@ -3080,6 +3128,9 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 // منع التكبير بالإصبعين والضغط المزدوج في آيفون
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+
+// زر رجوع في الشريط العلوي للصفحات الفرعية (مثل آيفون)
+(function(){const t=document.getElementById('hTtl');const tb=t&&t.closest('.topbar');if(!tb||tb.querySelector('.tbk'))return;const b=document.createElement('button');b.type='button';b.className='tbk';b.setAttribute('aria-label','رجوع');b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg>';b.onclick=()=>{HS.cat=null;renderHerd()};tb.prepend(b)})();
 </script>
 </body>
 </html>
