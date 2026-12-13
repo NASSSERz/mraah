@@ -1028,7 +1028,7 @@ function render(){
   renderDash();
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab));
   const vw=S.tab==='sum'?summary():S.tab==='box'?boxView():list(S.tab);
-  if(S.tab==='sum')vw.append(backupCard());
+  if(S.tab==='sum')vw.append(backupCard('export'));
   $('#view').replaceChildren(vw);
   if(typeof renderHerd==='function')renderHerd();
 }
@@ -1037,23 +1037,25 @@ async function saveFile(blob,fn){
   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fn})}
   else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 }
-function backupCard(){
+function backupCard(only){
   const c=el('div','card');c.id='backupCard';c.style.padding='14px';
   c.innerHTML='<div style="font-weight:700;margin-bottom:4px">النسخ الاحتياطي</div><div style="color:var(--mute);font-size:calc(13px*var(--fs,1));margin-bottom:12px;line-height:1.6">نزّل نسخة كاملة من بياناتك واحفظها عندك. وإذا صار شي تقدر ترجعها.</div><div style="display:flex;gap:8px"><button id="bk" class="bkb">⬇ نسخة احتياطية</button><button id="rs" class="bkb">⬆ استرجاع</button></div><button id="xl" class="bkb" style="width:100%;margin-top:8px">📊 تنزيل البيانات بالإكسل</button><button id="pdf" class="bkb" style="width:100%;margin-top:8px">📄 تصدير PDF</button><input type="file" id="rf" accept=".json,application/json" hidden><div id="bkm" style="font-size:calc(13px*var(--fs,1));margin-top:10px;min-height:16px"></div>';
   const m=c.querySelector('#bkm'),say=(t,bad)=>{window.__bk=[t,bad];m.textContent=t;m.style.color=bad?'var(--bad)':'var(--mute)'};if(window.__bk)say(window.__bk[0],window.__bk[1]);
   c.querySelector('#bk').onclick=async()=>{
-    try{const d={app:'maraah',version:1,date:new Date().toISOString(),expenses:S.exp,income:S.inc,withdrawals:S.wd,animals:H.an,groups:H.gr,health:H.he,breeding:H.br,weights:H.wt,items:H.it};
+    try{const d={app:'maraah',version:1,date:new Date().toISOString(),expenses:S.exp,income:S.inc,withdrawals:S.wd,animals:H.an,groups:H.gr,health:H.he,breeding:H.br,weights:H.wt,items:H.it,feedlog:H.fl||[]};
       await saveFile(new Blob([JSON.stringify(d)],{type:'application/json'}),'نسخة_'+fnm()+'_'+ymd(new Date())+'.json');say('تم تجهيز النسخة.')}
     catch(e){if(!(e&&e.name==='AbortError'))say('ما انحفظ. تأكد من الاتصال وحاول مرة ثانية.',1)}};
   c.querySelector('#xl').onclick=doExcel;c.querySelector('#pdf').onclick=()=>pdfPicker(say);const rf=c.querySelector('#rf');c.querySelector('#rs').onclick=()=>rf.click();
+  if(only==='export'){c.firstElementChild.textContent='التصدير';c.children[1].textContent='نزّل حساباتك ملف إكسل أو PDF.';['#bk','#rs'].forEach(x=>{const e=c.querySelector(x);if(e)e.style.display='none'})}
+  if(only==='backup'){c.firstElementChild.style.display='none';['#xl','#pdf'].forEach(x=>{const e=c.querySelector(x);if(e)e.style.display='none'});c.style.boxShadow='none';c.style.border='0';c.style.padding='0'}
   rf.onchange=async()=>{
     const f=rf.files[0];rf.value='';if(!f)return;
     try{const d=JSON.parse(await f.text());
       if(d.app!=='maraah'||!Array.isArray(d.expenses)||!Array.isArray(d.income)||!Array.isArray(d.withdrawals))throw 0;
-      const n=d.expenses.length+d.income.length+d.withdrawals.length+['animals','groups','health','breeding','weights','items'].reduce((x,k)=>x+(d[k]||[]).length,0);
+      const n=d.expenses.length+d.income.length+d.withdrawals.length+['animals','groups','health','breeding','weights','items','feedlog'].reduce((x,k)=>x+(d[k]||[]).length,0);
       if(!confirm('استرجاع '+n+' عملية من النسخة؟ \n\nتنبيه: أي عملية موجودة بنفس الرقم بترجع لقيمتها في النسخة، وأي تعديل سويته بعد تاريخ النسخة عليها بيضيع. ما ينحذف شي.'))return;
       say('جارٍ الاسترجاع…');
-      const ops=[];for(const [col,arr] of [['expenses',d.expenses],['income',d.income],['withdrawals',d.withdrawals],['animals',d.animals||[]],['groups',d.groups||[]],['health',d.health||[]],['breeding',d.breeding||[]],['weights',d.weights||[]],['items',d.items||[]]])arr.forEach(o=>{const {id,...rest}=o;if(BOXALIAS.includes(rest.payer))rest.payer=BOX;if(id)ops.push([col,id,rest])});
+      const ops=[];for(const [col,arr] of [['expenses',d.expenses],['income',d.income],['withdrawals',d.withdrawals],['animals',d.animals||[]],['groups',d.groups||[]],['health',d.health||[]],['breeding',d.breeding||[]],['weights',d.weights||[]],['items',d.items||[]],['feedlog',d.feedlog||[]]])arr.forEach(o=>{const {id,...rest}=o;if(BOXALIAS.includes(rest.payer))rest.payer=BOX;if(id)ops.push([col,id,rest])});
       for(let i=0;i<ops.length;i+=400){const b=fs.batch();ops.slice(i,i+400).forEach(([col,id,x])=>b.set(fc(col).doc(id),x));await b.commit()}
       say('تم الاسترجاع ✓')}
     catch(e){say('الملف مو نسخة احتياطية صالحة، فما تم الاسترجاع.',1)}};
@@ -2027,7 +2029,7 @@ function flockPage(){
   fl.append(chipRow([['all','الذكور والإناث'],['ذكر','♂ ذكور'],['أنثى','♀ إناث']],HS.sex,k=>{HS.sex=k;renderHerd()}));
   fl.append(chipRow([['all','كل الحظائر'],...H.gr.map(g=>[g.id,g.name]),['none','بدون حظيرة']],HS.grp,k=>{HS.grp=k;renderHerd()}));
   {const ac=el('div','hfa');const tg=el('label','sw');const ck=document.createElement('input');ck.type='checkbox';ck.checked=!!HS.numOnly;ck.onchange=()=>{HS.numOnly=ck.checked;paint()};tg.append(ck,document.createTextNode(' اعرض أرقام الحلال بس'));
-   const xl=el('button','hxl','تصدير إكسل ونسخة احتياطية');xl.type='button';xl.onclick=()=>{setSec('fin');S.tab='sum';render();setTimeout(()=>{const b=document.querySelector('#backupCard');b&&b.scrollIntoView()},200)};
+   const xl=el('button','hxl','تصدير إكسل ونسخة احتياطية');xl.type='button';xl.onclick=()=>{setSec('fin');S.tab='sum';render();setTimeout(()=>{const b=document.querySelector('#backupCard');b&&b.scrollIntoView()},200)};xl.textContent='تصدير إكسل';
    ac.append(tg,xl);fl.append(ac)}
   fl.classList.add('hfp');
   fb.onclick=()=>{HS.fo=!HS.fo;fl.style.display=HS.fo?'block':'none';fb.classList.toggle('on',HS.fo)};v.append(fl);
@@ -2041,7 +2043,7 @@ function flockPage(){
 function morePage(){
   const v=el('div');
   const ap=el('div','apcard');ap.append(el('div','aplbl','المظهر'),segRow([['light','فاتح'],['dark','غامق']],curMode(),m=>{store('mode',m);applyMode(m)}),el('div','aplbl','حجم الخط'),fsSlider(),el('div','aplbl','التاريخ'),segRow([['0','ميلادي'],['1','هجري']],store('hijri')==='1'?'1':'0',k=>{store('hijri',k);renderHerd();render()}));v.append(ap);
-  const items=[['👥','المراح والشركاء',()=>openFarmSettings()],['📊','التقارير',()=>openCat2('rep')],['💰','الإدارة المالية',()=>setSec('fin')],['🌽','حساب العليقة',()=>openCat2('feed')],['🏪','مستودع الأعلاف',()=>openCat2('store')],['🧰','أصول المراح',()=>{HS.mk='asset';openCat2('more')}],['💊','صيدليتي',()=>{HS.mk='pharm';openCat2('more')}],['📝','ملاحظات المربي',()=>openNotes()],['⚖','الأوزان',()=>openCat('wts')],['🏚','الحظائر',()=>openGroups()],['⏰','التنبيهات',()=>openBell()],['💾','نسخة احتياطية وإكسل',()=>{setSec('fin');S.tab='sum';render()}],['🚪','تسجيل الخروج',()=>{if(confirm('تسجيل الخروج؟'))auth.signOut()}]];
+  const items=[['👥','المراح والشركاء',()=>openFarmSettings()],['📊','التقارير',()=>openCat2('rep')],['💰','الإدارة المالية',()=>setSec('fin')],['🌽','حساب العليقة',()=>openCat2('feed')],['💾','النسخ الاحتياطي',()=>{const f=el('div');f.append(head('النسخ الاحتياطي'));f.append(backupCard('backup'));showSheet(f)}],['🏪','مستودع الأعلاف',()=>openCat2('store')],['🧰','أصول المراح',()=>{HS.mk='asset';openCat2('more')}],['💊','صيدليتي',()=>{HS.mk='pharm';openCat2('more')}],['📝','ملاحظات المربي',()=>openNotes()],['⚖','الأوزان',()=>openCat('wts')],['🏚','الحظائر',()=>openGroups()],['⏰','التنبيهات',()=>openBell()],['💾','نسخة احتياطية وإكسل',()=>{setSec('fin');S.tab='sum';render()}],['🚪','تسجيل الخروج',()=>{if(confirm('تسجيل الخروج؟'))auth.signOut()}]];
   items.forEach(([ic,t,fn])=>{const b=el('button','mrow');b.type='button';b.append(el('i',null,ic),el('span',null,t),el('b',null,'‹'));b.onclick=fn;v.append(b)});
   return v;
 }
