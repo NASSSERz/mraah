@@ -751,6 +751,15 @@ details.bev .bk2{color:var(--mute);font-weight:500;margin-inline-start:auto}deta
 /* صفحة الرأس تفتح صفحة كاملة */
 .sheet[data-full]::before{display:none!important}
 .sheet[data-full]{max-width:none;border-radius:0!important;padding-top:calc(var(--tbtop,12px) + env(safe-area-inset-top,0px))!important;padding-inline:max(16px,calc(50vw - 264px))}
+
+/* عرض الأرقام بس: وسوم أذن */
+.tgrid.num{grid-template-columns:repeat(4,1fr)!important;gap:14px 8px}
+.tg.tnum{position:relative;display:flex!important;justify-content:center;background:none!important;border:0!important;box-shadow:none!important;padding:0}
+.tg.tnum .etag{width:64px;height:76px}
+.tg.tnum .etag b{font-size:calc(20px*var(--fs,1))}.tg.tnum .etag b.sm{font-size:calc(15px*var(--fs,1))}
+.tg.tnum .bdot{position:absolute;top:2px;inset-inline-end:8px;width:10px;height:10px;border-radius:50%;background:#D98A1F;border:2px solid var(--bg)}
+.tg.tnum .bdot.ok{background:#2F8F5B}.tg.tnum .bdot.bad{background:var(--bad)}
+.tg.tnum .rib{display:none}
 </style>
 </head>
 <body>
@@ -2228,7 +2237,7 @@ function earTag(n,col){const lum=(h=>{h=(h||'#2fb344').replace('#','');if(h.leng
 function tagCard(a,compact){
   const col=tcol(a),b=el('button','tg'+(compact===true?'':' tgl'));b.type='button';b.style.setProperty('--tc2',col);
   const s=a.status==='موجود'&&a.sex==='أنثى'?brState(openBr(a.id)):null;
-  if(compact===true){const t=el('div','tgt');t.append(el('span',null,''));b.append(t);const body=el('div','tgb');body.append(el('b',null,a.tag||'—'));if(s)body.append(el('i','bdot '+s.c));b.append(body)}
+  if(compact===true){b.classList.add('tnum');b.append(earTag(a.tag,col));if(s)b.append(el('i','bdot '+s.c))}
   else if(compact==='tag'){b.classList.remove('tgl');b.classList.add('tgk');
     const hd=el('div','kt');hd.append(earTag(a.tag,col));const nm=el('div','kh');nm.append(el('div','kb',a.breed||'سلالة غير محددة'));
     const m=el('div','km');m.append(document.createTextNode([a.sex||'—',a.birth?ageClass(amon(a.birth),spOf(a)):''].filter(Boolean).join('، ')));nm.append(m);hd.append(nm);b.append(hd);
