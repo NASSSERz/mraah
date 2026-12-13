@@ -2231,12 +2231,12 @@ function tagCard(a,compact){
   if(compact===true){const t=el('div','tgt');t.append(el('span',null,''));b.append(t);const body=el('div','tgb');body.append(el('b',null,a.tag||'—'));if(s)body.append(el('i','bdot '+s.c));b.append(body)}
   else if(compact==='tag'){b.classList.remove('tgl');b.classList.add('tgk');
     const hd=el('div','kt');hd.append(earTag(a.tag,col));const nm=el('div','kh');nm.append(el('div','kb',a.breed||'سلالة غير محددة'));
-    const m=el('div','km');m.append(el('i','sx'+(a.sex==='ذكر'?' m':a.sex==='أنثى'?'':' u')),document.createTextNode([a.sex||'—',a.birth?ageClass(amon(a.birth),spOf(a)):''].filter(Boolean).join('، ')));nm.append(m);hd.append(nm);b.append(hd);
+    const m=el('div','km');m.append(document.createTextNode([a.sex||'—',a.birth?ageClass(amon(a.birth),spOf(a)):''].filter(Boolean).join('، ')));nm.append(m);hd.append(nm);b.append(hd);
     const ft=el('div','kf');if(s)ft.append(el('span','kst '+s.c,s.t));else if(a.status!=='موجود')ft.append(el('span','kst bad',a.status));else{const w=weanLeft(a);if(w!==null&&w<=7)ft.append(el('span','kst warn',w<0?'فطام متأخر':'فطام قريب'))}
     if(spList().length>1){const si=el('span','ksp');si.innerHTML=spArt(spOf(a));ft.append(si)}
     if(ft.childNodes.length)b.append(ft)}
   else if(compact==='sq'){b.classList.remove('tgl');b.classList.add('tsq');
-    b.append(el('span','qs '+(a.sex==='ذكر'?'m':a.sex==='أنثى'?'f':'u'),a.sex==='ذكر'?'♂':a.sex==='أنثى'?'♀':'•'),el('b',null,a.tag||'—'),el('small',null,a.breed||''));
+    b.append(el('b',null,a.tag||'—'),el('small',null,[a.breed,a.sex].filter(Boolean).join('، ')));
     if(s)b.append(el('span','qd '+s.c,s.c==='bad'?'قريب':s.c==='ok'?'دافع':'مقرّعة'))}
   else{
     const body=el('div','tgb');body.append(el('span','tp','وسم: '+(a.tag||'بدون رقم')),el('b',null,a.breed||(a.name||'سلالة غير محددة')));
