@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="حلالي">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -644,11 +644,16 @@ body.nofab .fab{display:none}
 /* iOS 26: النظام يغبّش أعلى الشاشة في تطبيقات الشاشة الرئيسية، فنخلي المحتوى يبدأ تحت منطقة التغبيش */
 /* الشريط العلوي ثابت والمحتوى يمشي تحته */
 :root{--tbtop:12px;--tbh:72px}
-@media (display-mode: standalone){:root{--tbtop:28px}}
+@media (display-mode: standalone){:root{--tbtop:42px}}
 .hd .topbar{position:fixed;top:0;left:0;right:0;z-index:30;background:var(--bg);padding:calc(var(--tbtop) + env(safe-area-inset-top,0px)) max(16px,calc(50vw - 264px)) 10px;transition:box-shadow .2s}
 .hd .topbar.scr{box-shadow:0 1px 0 var(--line),0 8px 18px -14px rgba(0,0,0,.35)}
 .hd{padding-top:var(--tbh)!important;z-index:30}
 #sbar{display:none}
+
+/* بدون تكبير: الخانات 16px عشان آيفون ما يكبّر الصفحة لما تضغط عليها، وما فيه تمرير عرضي */
+html,body{overflow-x:hidden;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input,select,textarea{font-size:max(16px,1em)!important}
+*{touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -2327,6 +2332,10 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
   try{const ro=new ResizeObserver(sync);tbs().forEach(t=>ro.observe(t))}catch(e){}
   addEventListener('resize',sync);addEventListener('scroll',scr,{passive:true});addEventListener('load',sync);setTimeout(sync,300);sync();
 })();
+
+// منع التكبير بالإصبعين والضغط المزدوج في آيفون
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 </script>
 </body>
 </html>
