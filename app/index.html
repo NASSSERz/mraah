@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="حلالي">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1317,6 +1317,62 @@ table{border-collapse:separate;border-spacing:0;width:100%}
 .aplbl{font-size:calc(12px*var(--fs,1))!important;font-weight:700!important;color:var(--mute)!important}
 .apcard .fsp,.apcard .fsp *{font-size:calc(12px*var(--fs,1))!important}
 .apcard .fsp b,.apcard .fsp strong{font-size:calc(14px*var(--fs,1))!important}
+
+/* ================= نسخة جيمناي بالضبط ================= */
+html,body,button,input,select,textarea,h1,h2,h3,h4,.cash .v,.card2 h2,#ph,.card h2,.shh h3,.big-in,.dam,.pgh h2,.grp,#bnav button,.hd .topbar h1,.sgl,.card>h2:first-child,.tg *,.row *,.hc *,.srow *{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif!important;letter-spacing:0!important}
+:root:not([data-theme="dark"]):not([data-skin]){--bg:#F6F2EA;--card:#FCFBF7;--pill:#EFECE6;--soft:#EFECE6;--ink:#1F1E1C;--mute:#737373;--line:#EFECE6;--acc:#78B9A8;--sh:0 4px 20px -2px rgba(45,42,38,.04)}
+:root[data-theme="dark"]:not([data-skin]){--bg:#161614;--card:#22221F;--pill:#2C2C28;--soft:#2C2C28;--ink:#F4F1EA;--mute:#A3A3A3;--line:#2C2C28;--acc:#78B9A8;--sh:none}
+body{color:var(--ink)}
+/* البطاقات: بدون حدود، ظل ناعم */
+:is(.card,.card2,.tg.tgk,.tg.tlr,.row,.hcats .cat,.sgrp,.astats,.aidc,.apcard,.mcard,.hc,.tile){border:0!important;box-shadow:var(--sh)!important;background:var(--card)!important}
+/* العناوين */
+.hd .topbar h1{font-size:calc(18px*var(--fs,1))!important;font-weight:700!important;color:var(--ink)!important}
+:root:not([data-theme="dark"]):not([data-skin]) :is(h1,h2,h3,.card h2,.shh h3,.pgh h2,.card>h2:first-child,#ph){color:var(--ink)!important}
+.sgl{font-family:'IBM Plex Sans Arabic',sans-serif!important;font-size:calc(12px*var(--fs,1))!important;font-weight:700!important;color:#737373!important;margin:16px 8px 8px!important}
+.shh h3{font-size:calc(18px*var(--fs,1))!important;font-weight:800!important}
+/* أرقام مربعات الرئيسية */
+:root:not([data-theme="dark"]):not([data-skin]) .hcats .cat .cn{color:var(--ink)!important}
+.hcats .cat .cn.z{color:#D4D4D4!important}
+:root[data-theme="dark"]:not([data-skin]) .hcats .cat .cn.z{color:#525252!important}
+.hcats .cat .cl{color:#525252!important}
+:root[data-theme="dark"]:not([data-skin]) .hcats .cat .cl{color:#D4D4D4!important}
+.hcats .cat .cic{color:var(--acc)!important}
+.hcats .cat[data-g=loss] .cic{color:var(--acc)!important}
+/* شارات الحالة: مينت مثل جيمناي */
+.tg .kst,.tg .kst.ok,.tg .kst.warn,.tg .kst.bad{background:rgba(120,185,168,.2)!important;color:#2E7D5B!important;font-weight:700!important}
+:root[data-theme="dark"]:not([data-skin]) .tg .kst{color:#78B9A8!important}
+.tg .kpill{background:#1F1E1C!important;color:#fff!important}
+/* البطاقات: النص يسار والوسم يمين */
+.tg.tgk .kt{justify-content:space-between!important}
+.tg.tgk .kh{text-align:left!important;margin-inline-start:auto}
+.tg.tgk .kf{justify-content:flex-start!important}
+.tg.tgk .km,.tlr .tl1 small,.tlr .tl2{color:#A3A3A3!important}
+/* التبويبات والتبديل */
+.tabs,.vms,.seg{background:var(--pill)!important}
+.tabs button[aria-selected="true"],.vms .on,.seg button[aria-pressed="true"]{background:var(--card)!important;color:var(--ink)!important;font-weight:700!important;box-shadow:0 1px 2px rgba(0,0,0,.05)!important}
+.tabs button,.vms button,.seg button{color:#737373!important;font-weight:500}
+.vms button{font-size:calc(12px*var(--fs,1))!important;padding:4px 16px!important;border-radius:999px!important}
+/* الشريط السفلي */
+#bnav{background:color-mix(in srgb,var(--card) 95%,transparent)!important;border:1px solid rgba(255,255,255,.6)!important;box-shadow:0 10px 30px -5px rgba(45,42,38,.12)!important}
+:root[data-theme="dark"]:not([data-skin]) #bnav{border-color:#262626!important}
+#bnav .nind{background:var(--pill)!important}
+#bnav button{color:#737373!important;font-weight:500!important}
+#bnav button[aria-current="true"]{color:#5E9E8D!important;font-weight:700!important}
+:root[data-theme="dark"]:not([data-skin]) #bnav button[aria-current="true"]{color:#78B9A8!important}
+#bnav button b svg{fill:none!important;stroke:currentColor!important}
+/* زر + */
+.fab{background:#78B9A8!important;color:#fff!important;box-shadow:0 10px 30px -5px rgba(45,42,38,.12)!important}
+/* الإعدادات */
+.srow i{background:rgba(120,185,168,.15)!important;color:#5E9E8D!important}
+.srow .st small{color:#A3A3A3!important}
+.srow em{color:#A3A3A3!important}
+/* الملخص والعمليات */
+.row .ic{background:var(--bg)!important}
+.row .m{color:#A3A3A3!important}
+.tile .tl{color:#737373!important}.tile .ts{color:#A3A3A3!important}
+
+.tg.tgk .kpill{top:auto!important;bottom:14px!important;inset-inline-end:auto!important;right:14px!important;left:auto!important;font-size:calc(10px*var(--fs,1))!important;padding:2px 10px!important;background:#1F1E1C!important;color:#fff!important}
+.hsgo{width:48px!important;height:48px!important;min-width:48px!important;border-radius:16px!important;background:#78B9A8!important;color:#fff!important;border:0!important;display:grid!important;place-items:center!important;box-shadow:var(--sh)}
 </style>
 </head>
 <body>
@@ -2790,7 +2846,7 @@ function homePage(){
   const dots=el('div','dots');cs.forEach((_,i)=>{const d=el('i',i?'':'on');d.onclick=()=>cs[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});dots.append(d)});
   car.onscroll=()=>{const w=car.firstChild?car.firstChild.offsetWidth+10:1,i=Math.min(cs.length-1,Math.round(Math.abs(car.scrollLeft)/w));[...dots.children].forEach((d,j)=>d.className=j===i?'on':'')};
   wrap.append(car,dots);v.append(wrap);
-  const s=el('div','hsch');const si=document.createElement('input');si.type='search';si.placeholder='ابحث برقم أو كلمة دلالية';si.setAttribute('enterkeyhint','search');const sb=el('button',null,'🔍');sb.type='button';sb.setAttribute('aria-label','بحث');const go=()=>{HS.q=si.value.trim();setSec('flock')};sb.onclick=go;si.onkeydown=e=>{if(e.key==='Enter')go()};s.append(sb,si);v.append(s);
+  const s=el('div','hsch');const si=document.createElement('input');si.type='search';si.placeholder='ابحث برقم أو كلمة دلالية';si.setAttribute('enterkeyhint','search');const sb=el('button','hsgo');sb.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';sb.type='button';sb.setAttribute('aria-label','بحث');const go=()=>{HS.q=si.value.trim();setSec('flock')};sb.onclick=go;si.onkeydown=e=>{if(e.key==='Enter')go()};s.append(sb,si);v.append(s);
   const g=el('div','cats hcats');HCATS.forEach(([k,ic,t,cnt])=>{const b=el('button','cat');b.type='button';b.dataset.g=TGRP[k]||'herd';const n=cnt();const top=el('div','ct');const i=el('span','cic');i.innerHTML=tIcon(k);top.append(i);const c=el('b','cn',n?String(n):'—');if(!n)c.classList.add('z');top.append(c);b.append(top,el('span','cl',t));b.onclick=()=>openCat(k);g.append(b)});v.append(g);
   // تنبيه مختصر فوق الصفحة بدل قائمة التنبيهات تحت (القائمة كاملة في الجرس)
   const al=herdAlerts();if(al.length){const a=al[0],bn=el('button','abn'+(a.d<0&&a.k!=='m'?' late':''));bn.type='button';
