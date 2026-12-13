@@ -1,9 +1,13 @@
-const C='maraah-v2';
+const C='maraah-v3';
 self.addEventListener('install',e=>{self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
   const u=new URL(r.url);
   if(u.origin!==location.origin&&!/gstatic|cdnjs|fonts/.test(u.host))return;
-  e.respondWith(fetch(r).then(res=>{const c=res.clone();caches.open(C).then(k=>k.put(r,c));return res}).catch(()=>caches.match(r)));
+  // الشبكة أولاً، وإذا تأخرت أكثر من 3 ثواني نعرض النسخة المحفوظة
+  const net=fetch(r).then(res=>{if(res&&res.ok){const c=res.clone();caches.open(C).then(k=>k.put(r,c))}return res});
+  net.catch(()=>{});
+  const slow=new Promise(ok=>setTimeout(ok,3000)).then(()=>caches.match(r)).then(m=>m||net);
+  e.respondWith(Promise.race([net,slow]).catch(()=>caches.match(r).then(m=>m||net)));
 });
