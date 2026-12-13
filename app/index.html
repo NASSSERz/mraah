@@ -23,10 +23,10 @@ function wideHunt(){const H=document.documentElement,W=Math.min(screen.width,scr
   const leaf=out.filter(e=>!out.some(o=>o!==e&&e.contains(o)));
   const desc=leaf.slice(0,4).map(e=>{const r=e.getBoundingClientRect();let n=e.tagName.toLowerCase();if(e.id)n+='#'+e.id;if(typeof e.className==='string'&&e.className)n+='.'+e.className.trim().split(/\s+/).join('.');const p=e.parentElement;return n+'<'+(p&&typeof p.className==='string'?p.className.split(' ')[0]:'')+' ['+Math.round(r.left-L0)+','+Math.round(r.right-L0)+'] '+(e.textContent||'').trim().slice(0,12)}).join(' | ');
   H.style.width=old;return (leaf.length?leaf.length+': ':'لا شي ')+desc}
-const APPV='74';
+const APPV='75';
 // إجبار عرض الصفحة = عرض الشاشة (يمنع الآيفون من تصغير التطبيق)
 (function(){const m=document.querySelector('meta[name=viewport]');if(!m)return;const fix=()=>{const w=Math.min(screen.width,screen.height)===screen.width||!/iP(hone|od)/.test(navigator.userAgent)?screen.width:screen.height;m.setAttribute('content','width='+(matchMedia('(orientation:landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height))+', initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no')};fix();addEventListener('orientationchange',()=>setTimeout(fix,200))})();
-try{(function(){var r=document.documentElement,m=localStorage.getItem('mode'),k=localStorage.getItem('skin');if(m!=='light'&&m!=='dark')m=(k==='night'||k==='gold')?'dark':(k?'light':(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));r.setAttribute('data-theme',m);r.style.colorScheme=m;var fv=localStorage.getItem('fs'),f={n:1,l:1.15,xl:1.3}[fv]||parseFloat(fv);if(f>=0.85&&f<=1.6)r.style.setProperty('--fs',f)})()}catch(e){}</script>
+try{(function(){var r=document.documentElement,m=localStorage.getItem('mode'),k=localStorage.getItem('skin');if(m!=='light'&&m!=='dark')m=(k==='night'||k==='gold')?'dark':(k?'light':(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));r.setAttribute('data-theme',m);r.style.colorScheme=m;var fv=localStorage.getItem('fs'),f={n:1,l:1.15,xl:1.3}[fv]||parseFloat(fv);if(f>=0.85&&f<=1.6&&f!==1)r.style.zoom=f})()}catch(e){}</script>
 <style>
 :root{--bg:#eef2ee;--card:#fff;--ink:#16241d;--mute:#5b6d63;--line:#dbe3dd;--acc:#1f6b4f;--acc2:#2f8f6b;--on:#fff;--A:#2c5b8a;--N:#8f5f14;--Abg:#e3edf7;--Nbg:#f6ecd9;--bad:#b3372f;--hd1:#12402f;--hd2:#2a8a63;--sh:0 6px 18px -8px rgba(20,40,30,.28);
 box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -3781,7 +3781,8 @@ ${kind==='in'?'<label for="pr">السعر الإجمالي <small>(اختيار�
 
 /* ================= حجم الخط (شريط) ================= */
 function fsVal(){const v=store('fs');const m={n:1,l:1.15,xl:1.3}[v];if(m)return m;const x=parseFloat(v);return x>=0.85&&x<=1.6?x:1}
-function applyFs(){document.documentElement.style.setProperty('--fs',fsVal())}
+// حجم الخط يكبّر الواجهة كلها (الخط والبطاقات والمسافات) مثل جيمناي
+function applyFs(){const R=document.documentElement,f=fsVal();R.style.removeProperty('--fs');R.style.zoom=f===1?'':String(f);requestAnimationFrame(()=>dispatchEvent(new Event('resize')))}
 function fsSlider(){const w=el('div','fsl');const cur=fsVal();
   const top=el('div','fst');const vb=el('b',null,'×'+cur.toFixed(2));top.append(el('span',null,'أصغر'),vb,el('span',null,'أكبر'));
   const r=document.createElement('input');r.type='range';r.min='0.9';r.max='1.5';r.step='0.05';r.value=String(cur);r.setAttribute('aria-label','حجم الخط');
@@ -4055,7 +4056,7 @@ if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;
 
 // نقيس ارتفاع الشريط العلوي الثابت عشان المحتوى يبدأ تحته، ونضيف ظل خفيف إذا نزلت
 (function(){const R=document.documentElement,tbs=()=>[...document.querySelectorAll('.hd .topbar')];
-  const sync=()=>{const t=tbs().find(x=>x.getBoundingClientRect().height>0);if(t)R.style.setProperty('--tbh',Math.ceil(t.getBoundingClientRect().height)+'px')};
+  const sync=()=>{const t=tbs().find(x=>x.offsetHeight>0);if(t)R.style.setProperty('--tbh',Math.ceil(t.offsetHeight)+'px')};
   const scr=()=>{const y=window.scrollY>4;tbs().forEach(t=>t.classList.toggle('scr',y))};
   try{const ro=new ResizeObserver(sync);tbs().forEach(t=>ro.observe(t))}catch(e){}
   addEventListener('resize',sync);addEventListener('scroll',scr,{passive:true});addEventListener('load',sync);setTimeout(sync,300);sync();
