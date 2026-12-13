@@ -1127,6 +1127,45 @@ table{border-collapse:separate;border-spacing:0;width:100%}
 .tg.tlr .kst.ok{background:color-mix(in srgb,#78B9A8 22%,var(--card));color:#2E7D5B}
 [data-theme=dark] .tg.tlr .kst{color:#F0B45C}[data-theme=dark] .tg.tlr .kst.ok{color:#9AD6C4}
 .tlr .tl1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ================= توحيد مقاسات البطاقات ================= */
+:root{--cr:18px;--cp:16px;--bdg:44px}
+/* كل البطاقات: حد ناعم 1.5px، زاوية 18، حشوة 16 */
+:is(.card,.tg.tgk,.tg.tlr,.row,.hcats .cat,.sgrp,.astats,.aidc,.apcard,.mcard,.amt,#login .lcard){border-radius:var(--cr)!important;box-sizing:border-box}
+:root:not([data-theme="dark"]):not([data-skin]) :is(.card,.tg.tgk,.tg.tlr,.row,.hcats .cat,.sgrp,.astats,.aidc,.apcard,.mcard){border:1.5px solid #EAE3D7!important;box-shadow:none!important}
+[data-theme="dark"] :is(.card,.tg.tgk,.tg.tlr,.row,.hcats .cat,.sgrp,.astats,.aidc,.apcard,.mcard){border:1.5px solid var(--line)!important}
+.card,.aidc,.apcard,.mcard{padding:var(--cp)!important}
+/* الصفوف (قائمة الحلال، العمليات، التنبيهات): ارتفاع موحد */
+.tg.tlr,.row{min-height:76px!important;padding:14px var(--cp)!important;display:flex!important;align-items:center!important;gap:12px!important;justify-content:space-between}
+.row .main{flex:1;min-width:0}
+.row .ic,.tlr .tsqn{width:var(--bdg)!important;height:var(--bdg)!important;min-width:var(--bdg)!important;border-radius:12px!important;display:grid!important;place-items:center!important;flex:none!important}
+.row .ic{font-size:calc(20px*var(--fs,1))}
+.row .ic svg{width:26px;height:26px}
+.row :is(.amt-v,.v,.am,.amount,b.n){flex:none;white-space:nowrap}
+.tg.tlr .kst,.tg.tgk .kst,.idchip,.kpill{font-size:calc(12px*var(--fs,1))!important;font-weight:700!important;padding:4px 10px!important;border-radius:999px!important;white-space:nowrap!important;flex-shrink:0!important}
+/* البطاقات (وضع بطاقات): نفس الارتفاع */
+.tgrid.tags{grid-auto-rows:1fr;gap:12px!important}
+.tg.tgk{padding:var(--cp)!important;min-height:132px;justify-content:space-between}
+.tg.tgk .kt{align-items:flex-start;gap:12px}
+.tg.tgk .kt .etag{width:var(--bdg)!important;height:calc(var(--bdg) * 1.19)!important;flex:none}
+.tg.tgk .kh{flex:1;min-width:0}
+.tg.tgk .kb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* مربعات الرئيسية */
+.hcats{grid-auto-rows:1fr;gap:12px!important}
+.hcats .cat{min-height:112px!important;padding:14px!important}
+.hcats .cat .cic{width:28px!important;height:28px!important}
+/* إعدادات وأزرار الرأس */
+.srow{min-height:68px}
+.srow i{width:var(--bdg)!important;height:var(--bdg)!important;border-radius:12px!important;background:color-mix(in srgb,#78B9A8 14%,transparent)!important}
+.srow i svg{width:24px!important;height:24px!important}
+.srow+.srow::before{right:76px!important}
+.amt{min-height:64px;padding:14px!important}
+/* العناوين بخط الرقعة، والنصوص والأرقام Cairo */
+.hd .topbar h1,.pgh h2,.shh h3,.card>h2:first-child,.card>.ch h2,.sgl,.sec>h2{font-family:'Aref Ruqaa','Cairo',serif!important;font-weight:700!important;letter-spacing:0!important}
+.hd .topbar h1{font-size:calc(22px*var(--fs,1))!important}
+.shh h3{font-size:calc(22px*var(--fs,1))!important}
+:root:not([data-theme="dark"]):not([data-skin]) .hd .topbar h1,:root:not([data-theme="dark"]):not([data-skin]) .shh h3,:root:not([data-theme="dark"]):not([data-skin]) .card>h2:first-child{color:#225145!important}
+.sgl{font-size:calc(16px*var(--fs,1))!important}
 </style>
 </head>
 <body>
