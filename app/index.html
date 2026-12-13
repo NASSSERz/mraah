@@ -651,9 +651,12 @@ body.nofab .fab{display:none}
 #sbar{display:none}
 
 /* بدون تكبير: الخانات 16px عشان آيفون ما يكبّر الصفحة لما تضغط عليها، وما فيه تمرير عرضي */
-html,body{overflow-x:hidden;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input,select,textarea{font-size:max(16px,1em)!important}
 *{touch-action:manipulation}
+body{overflow-x:clip}
+/* لو آيفون خلى فراغ تحت الشريط السفلي نعبيه بنفس لونه */
+#bnav::after{content:'';position:absolute;left:0;right:0;top:100%;height:200px;background:var(--card)}
 
 /* ---- التقريع والدافع، صفحة الرأس، التقارير، الملاحظات ---- */
 .hsels{display:flex;gap:8px;flex-wrap:wrap}.hsels .hsel{flex:1 1 150px}
@@ -1891,7 +1894,7 @@ const isAdultF=a=>a.sex==='أنثى'&&(amon(a.birth)===null||amon(a.birth)>=8);
 const births=()=>H.br.filter(b=>b.status==='ولدت');
 function motherSet(fn){const ids=new Set(births().filter(fn).map(b=>b.femaleId));return alive().filter(a=>ids.has(a.id))}
 const HCATS=[
- ['lamb','🐣','الصغار',()=>alive().filter(a=>inSp(a)&&amon(a.birth)!==null&&amon(a.birth)<6).length,{list:()=>alive().filter(a=>inSp(a)&&amon(a.birth)!==null&&amon(a.birth)<6),note:'الصغار أعمارهم أقل من 6 أشهر.'}],
+ ['lamb','🐣','البهم',()=>alive().filter(a=>inSp(a)&&amon(a.birth)!==null&&amon(a.birth)<6).length,{list:()=>alive().filter(a=>inSp(a)&&amon(a.birth)!==null&&amon(a.birth)<6),note:'البهم: أعمارها أقل من 6 أشهر.'}],
  ['vacc','💉','التطعيم',()=>vaccDue().length,{view:()=>{HS.hk='تطعيم';return healthView()}}],
  ['sick','📋','السجل المرضي',()=>H.he.filter(h=>h.kind==='مرض'&&(h.dstatus||'تحت العلاج')==='تحت العلاج').length,{view:()=>sickView()}],
  ['fem','♀','الإناث',()=>alive().filter(a=>inSp(a)&&a.sex==='أنثى').length,{list:()=>alive().filter(a=>inSp(a)&&a.sex==='أنثى')}],
