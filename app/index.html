@@ -23,7 +23,7 @@ function wideHunt(){const H=document.documentElement,W=Math.min(screen.width,scr
   const leaf=out.filter(e=>!out.some(o=>o!==e&&e.contains(o)));
   const desc=leaf.slice(0,4).map(e=>{const r=e.getBoundingClientRect();let n=e.tagName.toLowerCase();if(e.id)n+='#'+e.id;if(typeof e.className==='string'&&e.className)n+='.'+e.className.trim().split(/\s+/).join('.');const p=e.parentElement;return n+'<'+(p&&typeof p.className==='string'?p.className.split(' ')[0]:'')+' ['+Math.round(r.left-L0)+','+Math.round(r.right-L0)+'] '+(e.textContent||'').trim().slice(0,12)}).join(' | ');
   H.style.width=old;return (leaf.length?leaf.length+': ':'لا شي ')+desc}
-const APPV='78';
+const APPV='79';
 // إجبار عرض الصفحة = عرض الشاشة (يمنع الآيفون من تصغير التطبيق)
 (function(){const m=document.querySelector('meta[name=viewport]');if(!m)return;const fix=()=>{const w=Math.min(screen.width,screen.height)===screen.width||!/iP(hone|od)/.test(navigator.userAgent)?screen.width:screen.height;m.setAttribute('content','width='+(matchMedia('(orientation:landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height))+', initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no')};fix();addEventListener('orientationchange',()=>setTimeout(fix,200))})();
 try{(function(){var r=document.documentElement,m=localStorage.getItem('mode'),k=localStorage.getItem('skin');if(m!=='light'&&m!=='dark')m=(k==='night'||k==='gold')?'dark':(k?'light':(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));r.setAttribute('data-theme',m);r.style.colorScheme=m;var fv=localStorage.getItem('fs'),f={n:1,l:1.15,xl:1.3}[fv]||parseFloat(fv);if(f>=0.7&&f<=1.6&&f!==1)r.style.zoom=Math.min(f,1.25)})()}catch(e){}</script>
@@ -1917,6 +1917,18 @@ select{max-width:100%}
 #login form{padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 20px!important;margin:0 auto!important}
 #login::before,#login::after{width:300px!important;height:300px!important}
 #login{justify-content:flex-start!important;overflow-y:auto!important}
+
+/* كاروسيل الرئيسية: سحب بالتحويل بدل التمرير (يثبت مع تكبير الآيفون) */
+:root:not(#z) .hcar{display:block!important;overflow:hidden!important;position:relative;touch-action:pan-y;transition:height .3s ease;gap:0!important}
+.hcar .hctr{display:flex;align-items:flex-start;transition:transform .38s cubic-bezier(.22,.8,.24,1);will-change:transform}
+:root:not(#z) .hcar .hc{flex:0 0 100%!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:0!important}
+:root:not(#z) .hc .pct{background:none!important;padding:0!important;margin:2px 0 0!important;border-radius:0!important;display:block;text-align:center!important;font-size:calc(30px*var(--fs,1))!important;line-height:1.2!important;font-weight:800!important;color:#5E9E8D!important}
+:root:not(#z) .hc .hlab{margin:12px 0 0!important;text-align:center!important;font-size:calc(14px*var(--fs,1))!important;font-weight:700!important}
+:root:not(#z) .hc .donut{position:relative!important;left:auto!important;bottom:auto!important;width:104px!important;height:104px!important;margin:12px auto 2px!important}
+:root:not(#z) .hc .donut::after{inset:24%!important;background:rgba(246,242,234,1)!important}
+:root:not(#z)[data-theme=dark] .hc .donut::after{background:#252522!important}
+:root:not(#z)[data-theme=dark]{--dz:#3a3a36}
+:root:not(#z) .hc .sr.lgd span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lc);margin-inline-end:8px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -3164,7 +3176,7 @@ function catPage(k){
 }
 
 /* ---- home ---- */
-function donut(parts){const t=parts.reduce((s,p)=>s+p[1],0)||1;let a=0;const st=parts.map(([c,n])=>{const s=a;a+=n/t*100;return c+' '+s+'% '+a+'%'}).join(',');const d=el('div','donut');d.style.background='conic-gradient('+(t?st:'#ddd 0 100%')+')';return d}
+function donut(parts){const t=parts.reduce((s,p)=>s+p[1],0);let a=0;const st=parts.map(([c,n])=>{const s=a;a+=n/t*100;return c+' '+s+'% '+a+'%'}).join(',');const d=el('div','donut');d.style.background=t?'conic-gradient('+st+')':'var(--dz,#e7e2d8)';return d}
 
 /* ---- flock page ---- */
 function flockPage(){
@@ -3363,7 +3375,7 @@ function statCards(){
   const kids=H.an.filter(a=>a.src==='ولادة'&&F(a));
   const cards=[];const row=(l,x,cls)=>{const r=el('div','sr'+(cls?' '+cls:''));r.append(el('span',null,l),el('strong',null,String(x)));return r};
   const card=(ic,t,...ch)=>{const c=el('div','hc');const h=el('div','hch');h.append(el('i',null,ic),el('b',null,t));c.append(h,...ch);cards.push(c);return c};
-  const n=al.length+un,cp=costPerHead(n);
+  const lg=(r,c)=>{r.classList.add('lgd');r.style.setProperty('--lc',c);return r};const n=al.length+un,cp=costPerHead(n);
   card('🐑','إجمالي عدد الحلال',row('رأس',n,'big'),row('ذكور / إناث',al.filter(a=>a.sex==='ذكر').length+' / '+al.filter(a=>a.sex==='أنثى').length),row('تكلفة الرأس',cp?fmt(cp.all)+' ريال':'—'),row('تكلفة الرأس باليوم',cp?cp.day.toFixed(2)+' ريال':'—'),el('div','hint hcn','تكلفة الرأس = كل مصروفات المراح ÷ الرؤوس الموجودة. واليومية من مصروفات آخر 30 يوم.'));
   const tw=bs.filter(b=>(b.kidsTotal||0)>=2).length;
   card('👯','المتاومة',row('عدد الولادات',bs.length),row('ولادات فيها توأم أو أكثر',tw),el('div','hlab','نسبة المتاومة'),el('div','pct',bs.length?(tw/bs.length*100).toFixed(1)+' ٪':'0 ٪'));
@@ -3372,9 +3384,9 @@ function statCards(){
   const y0=addDays(today(),-365),dd=H.an.filter(a=>F(a)&&a.status==='نافق'&&(a.endAt||'')>=y0),dk=kids.filter(a=>a.status==='نافق').length,tot=al.length+dd.length;
   card('🥀','النفوق',row('نفوق آخر 12 شهر',dd.length),row('نسبة النفوق',tot?(dd.length/tot*100).toFixed(1)+' ٪':'0 ٪'),row('عدد المواليد',kids.length),row('نفوق المواليد',dk+(kids.length?' ('+(dk/kids.length*100).toFixed(1)+' ٪)':'')));
   const ab=H.br.filter(b=>b.status==='أجهضت'&&(!aById(b.femaleId)||F(aById(b.femaleId)))).length;
-  const c5=card('🍼','الولادات',row('عدد الولادات',bs.length),row('عدد الإجهاض',ab));c5.append(donut([['var(--acc)',bs.length],['#c4783a',ab]]));
+  const c5=card('🍼','الولادات',lg(row('عدد الولادات',bs.length),'var(--acc)'),lg(row('عدد الإجهاض',ab),'#c4783a'));c5.append(donut([['var(--acc)',bs.length],['#c4783a',ab]]));
   const km=kids.filter(a=>a.sex==='ذكر').length,kf=kids.filter(a=>a.sex==='أنثى').length;
-  const c6=card('🐑','المواليد',row('الإناث',kf),row('الذكور',km));c6.append(donut([['#9dc209',kf],['#c4783a',km]]));
+  const c6=card('🐑','المواليد',lg(row('الإناث',kf),'#9dc209'),lg(row('الذكور',km),'#c4783a'));c6.append(donut([['#9dc209',kf],['#c4783a',km]]));
   const tb={};al.forEach(a=>{const k=a.breed||'غير محدد';(tb[k]=tb[k]||{m:0,f:0})[a.sex==='ذكر'?'m':'f']++});
   const c8=card('⚥','التصنيف');const tbl=el('div','tbl');tbl.append(el('span'),el('span',null,'ذكور'),el('span',null,'إناث'));Object.entries(tb).forEach(([k,x])=>tbl.append(el('span','bn',k),el('span','cl',String(x.m)),el('span','cl',String(x.f))));c8.append(tbl);
   return cards;
@@ -3387,10 +3399,17 @@ function homePage(){
   const sps=spList();if(sps.length>1)sels.append(mkSel('نوع الحلال',[['all','الكل'],...sps.map(k=>[k,k])],HS.hsp,x=>{HS.hsp=x;HS.hb='all';renderHerd()}));
   const brs=[...new Set(H.an.filter(inSp).map(a=>a.breed||'غير محدد'))].sort();
   sels.append(mkSel('السلالة',[['all','الكل'],...brs.map(b=>[b,b])],HS.hb,x=>{HS.hb=x;renderHerd()}));wrap.append(sels);
-  const car=el('div','hcar'),cs=statCards();cs.forEach(c=>car.append(c));
-  {const fit=()=>{const w=car.clientWidth||1;const i=Math.min(cs.length-1,Math.round(Math.abs(car.scrollLeft)/w));const c=cs[i];if(c)car.style.height=c.offsetHeight+'px'};car.addEventListener('scroll',()=>{clearTimeout(car._t);car._t=setTimeout(fit,60)},{passive:true});requestAnimationFrame(()=>requestAnimationFrame(fit))}
-  const dots=el('div','dots');cs.forEach((_,i)=>{const d=el('i',i?'':'on');d.onclick=()=>cs[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});dots.append(d)});
-  car.onscroll=()=>{const w=car.firstChild?car.firstChild.offsetWidth+10:1,i=Math.min(cs.length-1,Math.round(Math.abs(car.scrollLeft)/w));[...dots.children].forEach((d,j)=>d.className=j===i?'on':'')};
+  const car=el('div','hcar'),cs=statCards();
+  const trk=el('div','hctr');cs.forEach(c=>trk.append(c));car.append(trk);
+  const dots=el('div','dots');let ci=0;
+  const goC=(i,anim=true)=>{ci=Math.max(0,Math.min(cs.length-1,i));trk.style.transition=anim?'':'none';trk.style.transform='translateX('+(ci*100)+'%)';const c=cs[ci];if(c)car.style.height=c.offsetHeight+'px';[...dots.children].forEach((d,j)=>d.className=j===ci?'on':'')};
+  cs.forEach((_,i)=>{const d=el('i',i?'':'on');d.onclick=()=>goC(i);dots.append(d)});
+  {let x0=0,y0=0,dx=0,drag=null;
+   car.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;drag=null},{passive:true});
+   car.addEventListener('touchmove',e=>{const t=e.touches[0],ddx=t.clientX-x0,ddy=t.clientY-y0;if(drag===null&&(Math.abs(ddx)>6||Math.abs(ddy)>6))drag=Math.abs(ddx)>Math.abs(ddy);if(!drag)return;if(e.cancelable)e.preventDefault();dx=ddx;const w=car.getBoundingClientRect().width||1;let pc=dx/w*100;if((ci===0&&dx<0)||(ci===cs.length-1&&dx>0))pc/=3;trk.style.transition='none';trk.style.transform='translateX(calc('+(ci*100)+'% + '+pc+'%))'},{passive:false});
+   car.addEventListener('touchend',()=>{if(drag){const w=car.getBoundingClientRect().width||1;goC(Math.abs(dx)>w*.18?ci+(dx>0?1:-1):ci)}drag=null},{passive:true});
+   car.addEventListener('touchcancel',()=>{if(drag)goC(ci);drag=null},{passive:true});
+   requestAnimationFrame(()=>requestAnimationFrame(()=>goC(0,false)));addEventListener('resize',()=>car.isConnected&&goC(ci,false))}
   wrap.append(car,dots);v.append(wrap);
   const s=el('div','hsch');const si=document.createElement('input');si.type='search';si.placeholder='ابحث برقم أو كلمة دلالية';si.setAttribute('enterkeyhint','search');const sb=el('button','hsgo');sb.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';sb.type='button';sb.setAttribute('aria-label','بحث');const go=()=>{HS.q=si.value.trim();setSec('flock')};sb.onclick=go;si.onkeydown=e=>{if(e.key==='Enter')go()};s.append(sb,si);v.append(s);
   const g=el('div','cats hcats');HCATS.forEach(([k,ic,t,cnt])=>{const b=el('button','cat');b.type='button';b.dataset.g=TGRP[k]||'herd';const n=cnt();const top=el('div','ct');const i=el('span','cic');i.innerHTML=tIcon(k);top.append(i);const c=el('b','cn',n?String(n):'—');if(!n)c.classList.add('z');top.append(c);b.append(top,el('span','cl',t));b.onclick=()=>openCat(k);g.append(b)});v.append(g);
