@@ -1996,8 +1996,8 @@ const HCATS=[
  ['lamb','🐣','البهم',()=>alive().filter(a=>inSp(a)&&amon(a.birth)!==null&&amon(a.birth)<6).length,{list:()=>alive().filter(a=>inSp(a)&&amon(a.birth)!==null&&amon(a.birth)<6),note:'البهم: أعمارها أقل من 6 أشهر.'}],
  ['vacc','💉','التطعيم',()=>vaccDue().length,{view:()=>{HS.hk='تطعيم';return healthView()}}],
  ['sick','📋','السجل المرضي',()=>H.he.filter(h=>h.kind==='مرض'&&(h.dstatus||'تحت العلاج')==='تحت العلاج').length,{view:()=>sickView()}],
- ['fem','♀','الإناث',()=>alive().filter(a=>inSp(a)&&a.sex==='أنثى').length,{list:()=>alive().filter(a=>inSp(a)&&a.sex==='أنثى')}],
- ['mal','♂','الذكور',()=>alive().filter(a=>inSp(a)&&a.sex==='ذكر').length,{list:()=>alive().filter(a=>inSp(a)&&a.sex==='ذكر')}],
+ ['fem','♀','الإناث',()=>adults('أنثى').length,{list:()=>adults('أنثى'),note:'الإناث الكبار بس، والبهم لها مربعها.'}],
+ ['mal','♂','الذكور',()=>adults('ذكر').length,{list:()=>adults('ذكر'),note:'الذكور الكبار بس، والبهم لها مربعها.'}],
  ['near','🍼','قريب الولادة',()=>nearList().length,{list:()=>nearList(),note:'الدافع اللي ولادتها المتوقعة خلال 14 يوم.'}],
  ['push','🌱','الدافع',()=>pushList().length,{list:()=>pushList(),note:'الإناث اللي تأكد حملها.'}],
  ['mated','🐏','المقرّعة',()=>mateList().length,{list:()=>mateList(),note:'إناث تقرّعت وما تأكد حملها للحين. افتح الرأس وأكّد الحمل أو سجّلها غير دافع.'}],
@@ -2015,6 +2015,7 @@ const HCATS=[
  ['pens','🏚','الحظائر',()=>H.gr.length,{act:()=>openGroups()}],
  ['reps','📊','التقارير',()=>0,{act:()=>openCat2('rep')}],
 ];
+function adults(sx){return alive().filter(a=>inSp(a)&&a.sex===sx&&!(amon(a.birth)!==null&&amon(a.birth)<6))}
 const CATM=Object.fromEntries(HCATS.map(c=>[c[0],c]));
 function nursList(){return motherSet(b=>b.birthDate&&dayDiff(b.birthDate,today())<=90)}
 function unprodList(){const rec=new Set(births().filter(b=>b.birthDate&&dayDiff(b.birthDate,today())<=365).map(b=>b.femaleId));return alive().filter(a=>isAdultF(a)&&!openBr(a.id)&&!rec.has(a.id))}
