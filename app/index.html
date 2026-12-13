@@ -2542,7 +2542,7 @@ function xlImportView(){
   const out=el('div');v.append(out);
   fi.onchange=async()=>{const fs=[...fi.files];fi.value='';if(!fs.length)return;out.replaceChildren(el('div','hint','جارٍ قراءة الملفات…'));
     try{if(typeof XLSX==='undefined')throw new Error('xlsx');const sheets=[];
-      for(const f of fs){const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});sheets.push({name:f.name,rows:XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:true})})}
+      for(const f of fs){const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});wb.SheetNames.forEach(n=>sheets.push({name:f.name+' / '+n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true})}))}
       xlPreview(out,sheets)}
     catch(e){out.replaceChildren(el('div','err','ما قدرنا نقرأ الملفات. تأكد إنها ملفات إكسل وفيها سطر العناوين بأول صف.'))}};
   return v;
@@ -2586,7 +2586,7 @@ function xlPreview(out,sheets){
         set(a,'breed',br);set(a,'sex',sx==='ذكر'||sx==='أنثى'?sx:'');set(a,'birth',bd);set(a,'color',c);if(C.t2>=0)set(a,'tag2',str(r[C.t2]));
         const pd=C.p>=0?dt(r[C.p]):'';const st0=a.isNew?a.rec.status:a.old.status;
         if(pd&&sx!=='ذكر'&&st0==='موجود'&&!(a.old&&openBr(a.id))&&!a.preg){a.preg=1;brs.push(['breeding',nid('b'),{femaleId:a.id,maleId:'',ramTag:'',date:pd,expected:addDays(pd,GEST),status:'حامل',confirmedAt:pd,note:'من ملف إكسل',createdAt:now+(seq++)}]);st.push++}});
-    }else st.skipped.push('ملف ما عرفناه: '+sh.name)});
+    }else if(sh.rows.some(r=>r.some(x=>str(x))))st.skipped.push('ورقة ما عرفناها: '+sh.name)});
   st.newA=newA.length;const updList=[...idx.values()].filter(x=>!x.isNew&&Object.keys(x.up).length);st.upd=updList.length;
   out.replaceChildren();const sm=el('section','card2');sm.append(el('h2',null,'قبل الاستيراد'));
   const kv=(l,v)=>{const r=el('div','kv');r.append(el('span',null,l),el('strong',null,v));sm.append(r)};
