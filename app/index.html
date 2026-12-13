@@ -2249,7 +2249,6 @@ function homePage(){
   const dots=el('div','dots');cs.forEach((_,i)=>{const d=el('i',i?'':'on');d.onclick=()=>cs[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});dots.append(d)});
   car.onscroll=()=>{const w=car.firstChild?car.firstChild.offsetWidth+10:1,i=Math.min(cs.length-1,Math.round(Math.abs(car.scrollLeft)/w));[...dots.children].forEach((d,j)=>d.className=j===i?'on':'')};
   wrap.append(car,dots);v.append(wrap);
-  const add=el('button','addbig');add.type='button';add.innerHTML='<span class="ap">＋</span><span>إضافة رأس</span>';add.onclick=()=>herdAddMenu();v.append(add);
   const s=el('div','hsch');const si=document.createElement('input');si.type='search';si.placeholder='ابحث برقم أو كلمة دلالية';si.setAttribute('enterkeyhint','search');const sb=el('button',null,'🔍');sb.type='button';sb.setAttribute('aria-label','بحث');const go=()=>{HS.q=si.value.trim();setSec('flock')};sb.onclick=go;si.onkeydown=e=>{if(e.key==='Enter')go()};s.append(sb,si);v.append(s);
   const g=el('div','cats');HCATS.forEach(([k,ic,t,cnt])=>{const b=el('button','cat');b.type='button';const n=cnt();b.append(el('i',null,ic),el('span',null,t));if(n)b.append(el('em',null,String(n)));b.onclick=()=>openCat(k);g.append(b)});v.append(g);
   // تنبيه مختصر فوق الصفحة بدل قائمة التنبيهات تحت (القائمة كاملة في الجرس)
