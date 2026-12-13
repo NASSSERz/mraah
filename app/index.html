@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="حلالي">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&family=Cairo:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1080,6 +1080,26 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 #login::before{top:-6vw;right:-18vw}
 #login::after{bottom:-8vw;left:-22vw;transform:rotate(180deg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300' fill='none' stroke='%23A9D3C6' stroke-width='1.2'%3E%3Cpath d='M-20 0 C 60 80, -10 170, 90 300'/%3E%3Cpath d='M-11 0 C 69 80, -1 170, 99 300'/%3E%3Cpath d='M-2 0 C 78 80, 8 170, 108 300'/%3E%3Cpath d='M7 0 C 87 80, 17 170, 117 300'/%3E%3Cpath d='M16 0 C 96 80, 26 170, 126 300'/%3E%3Cpath d='M25 0 C 105 80, 35 170, 135 300'/%3E%3Cpath d='M34 0 C 114 80, 44 170, 144 300'/%3E%3Cpath d='M43 0 C 123 80, 53 170, 153 300'/%3E%3Cpath d='M52 0 C 132 80, 62 170, 162 300'/%3E%3Cpath d='M61 0 C 141 80, 71 170, 171 300'/%3E%3Cpath d='M70 0 C 150 80, 80 170, 180 300'/%3E%3Cpath d='M79 0 C 159 80, 89 170, 189 300'/%3E%3Cpath d='M88 0 C 168 80, 98 170, 198 300'/%3E%3Cpath d='M97 0 C 177 80, 107 170, 207 300'/%3E%3C/svg%3E")}
 #login form{position:relative;z-index:1}
+
+/* ================= الهوية النهائية: خطوط Cairo/Tajawal ولون #225145 للنصوص ================= */
+html,body,button,input,select,textarea,h1,h2,h3,h4,.cash .v,.card2 h2,#ph,.card h2,.shh h3,.big-in,.dam,.pgh h2,.grp,#bnav button{font-family:'Cairo','Tajawal','IBM Plex Sans Arabic',system-ui,sans-serif!important}
+:root:not([data-theme="dark"]):not([data-skin]){--ink:#225145;--mute:#6E6A63;--tan:#D2975D;--line:#EAE3D7}
+:root[data-theme="dark"]:not([data-skin]){--tan:#D9A56E}
+/* أرقام واضحة */
+.cn,.cash .v,.astats b,.tgk b,.tsq b,.amt,.v,.big-in{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+:root:not([data-theme="dark"]):not([data-skin]) .hcats .cat .cn{color:#225145!important;font-weight:800!important}
+/* العناوين البارزة */
+:root:not([data-theme="dark"]):not([data-skin]) :is(h1,h2,h3,.card h2,.shh h3,.pgh h2){color:#225145!important}
+/* لمسات لون الجمل */
+.sgl{color:var(--tan)!important;font-weight:700!important}
+:root:not([data-theme="dark"]):not([data-skin]) .shh h3::after,:root:not([data-theme="dark"]):not([data-skin]) .sec-dot,:root:not([data-theme="dark"]):not([data-skin]) .dot{background:var(--tan)}
+:root:not([data-theme="dark"]):not([data-skin]) .lnk.sm,:root:not([data-theme="dark"]):not([data-skin]) .linkish{color:#B98F5E}
+:root:not([data-theme="dark"]):not([data-skin]) #bnav button:not([aria-current="true"]){color:#225145!important}
+:root:not([data-theme="dark"]):not([data-skin]) #bnav button[aria-current="true"]{color:#5E9E8D!important}
+/* الجداول */
+table{border-collapse:separate;border-spacing:0;width:100%}
+:root:not([data-theme="dark"]):not([data-skin]) th{color:#6E6A63;font-weight:600;background:#FBF8F3}
+:root:not([data-theme="dark"]):not([data-skin]) td,:root:not([data-theme="dark"]):not([data-skin]) th{border-bottom:1px solid #EAE3D7}
 </style>
 </head>
 <body>
