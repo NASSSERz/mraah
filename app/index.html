@@ -1038,6 +1038,37 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)!important;box-sh
 .fab{background:var(--acc)!important;color:#fff!important;box-shadow:0 8px 20px -6px rgba(120,185,168,.6)!important}
 #bnav button[aria-current="true"] b{color:var(--acc)}
 :root:not([data-theme="dark"]):not([data-skin]) .cash .pill,:root:not([data-theme="dark"]):not([data-skin]) .cash .pill *{color:#6E6A63}
+
+/* ================= تفاصيل من تصميم جيمناي ================= */
+:root:not([data-theme="dark"]):not([data-skin]){--ink:#1F1E1C;--pill:#EFECE6;--sh:0 4px 20px -2px rgba(45,42,38,.04)}
+:root[data-theme="dark"]:not([data-skin]){--bg:#161614;--card:#22221F;--pill:#2C2C28;--soft:#2C2C28;--line:#2C2C28;--glass:#22221F}
+/* بطاقات بدون حدود، ظل ناعم */
+:root:not([data-theme="dark"]):not([data-skin]) :is(.card,.tgk,.apcard,.aidc,.astats,.sgrp,.hcats .cat,.mcard,.box){border:0!important;box-shadow:var(--sh)!important}
+.card,.apcard,.aidc,.astats{border-radius:26px!important}
+/* رصيد الصندوق: تدرج مينت ونص غامق */
+:root:not([data-theme="dark"]):not([data-skin]) .cash{background:linear-gradient(135deg,#98CEBF 0%,#6FB3A1 100%)!important;color:#132A24!important;box-shadow:var(--sh)!important;border-radius:28px!important}
+:root:not([data-theme="dark"]):not([data-skin]) .cash .pill{background:rgba(255,255,255,.35)!important}
+:root:not([data-theme="dark"]):not([data-skin]) .cash .pill,:root:not([data-theme="dark"]):not([data-skin]) .cash .pill *{color:#0F3D31}
+:root:not([data-theme="dark"]):not([data-skin]) .cash .pill.dn,:root:not([data-theme="dark"]):not([data-skin]) .cash .pill.dn *{color:#B3261E!important}
+:root:not([data-theme="dark"]):not([data-skin]) .cash .pill.up,:root:not([data-theme="dark"]):not([data-skin]) .cash .pill.up *{color:#0F3D31!important}
+/* فلاتر الشركاء والأنواع: المختار أسود */
+.chip[aria-pressed="true"],.chip.on{background:#1F1E1C!important;color:#fff!important;font-weight:700}
+[data-theme="dark"] .chip[aria-pressed="true"],[data-theme="dark"] .chip.on{background:var(--acc)!important;color:#1F1E1C!important}
+.chip{border:0!important;box-shadow:var(--sh)}
+/* تبويبات صفحة الرأس: المختار مينت بنص أبيض */
+.apg .atab[aria-pressed="true"]{background:var(--acc)!important;color:#fff!important;font-weight:700}
+.apg .atab{background:var(--card)!important;color:var(--ink)!important;opacity:1!important;border:0!important}
+/* الشريط السفلي: المختار نص مينت غامق */
+#bnav button[aria-current="true"]{color:#5E9E8D!important;font-weight:700!important}
+[data-theme="dark"] #bnav button[aria-current="true"]{color:var(--acc)!important}
+#bnav{border:1px solid rgba(255,255,255,.6)!important;box-shadow:0 10px 30px -5px rgba(45,42,38,.12)!important}
+/* الورقة المنبثقة */
+#sheet{border-radius:32px 32px 0 0!important;background:var(--card)!important}
+#sheet input:not([type=checkbox]):not([type=radio]):not([type=range]),#sheet select,#sheet textarea{background:var(--bg)!important;border-color:transparent!important;border-radius:16px!important}
+/* شريط حجم الخط */
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:#78B9A8;border-radius:999px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);margin-top:-8px}
 </style>
 </head>
 <body>
