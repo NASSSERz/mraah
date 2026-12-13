@@ -2485,7 +2485,10 @@ function openAnimalPage(id,tab){
         if(b.status==='ولدت'){const ks=H.an.filter(k=>k.birthId===b.id||(b.kids||[]).includes(k.id));kv('عدد الوفيات',String(b.kidsDead!=null?b.kidsDead:ks.filter(k=>k.status==='نافق'&&k.endAt===b.birthDate).length));
           if(ks.length){const g=el('div','tgrid');ks.forEach(k=>{const c=tagCard(k);c.onclick=()=>{closeSheet();setTimeout(()=>openAnimalPage(k.id),90)};g.append(c)});d.append(g)}}
         const eb=el('button','bed','تفاصيل الولادة');eb.type='button';eb.onclick=()=>{closeSheet();setTimeout(()=>openBreedActions(b),30)};d.append(eb);body.append(d)})}
-    else if(tab==='prod'){if(kids.length){const nt=kids.filter(k=>!k.tag&&k.status==='موجود').length;body.append(el('div','hint',nHd(kids.length)+(nt?'، منها '+nt+' بدون رقم':'')))}rowsOf(kids.slice().sort((x,y)=>(y.birth||'').localeCompare(x.birth||'')),kidRow,'ما فيه إنتاج مسجل')}
+    else if(tab==='prod'){const ub=fem?H.br.filter(b=>b.femaleId===id&&b.status==='ولدت').map(b=>{const ln=H.an.filter(k=>k.birthId===b.id||(b.kids||[]).includes(k.id)||(k.motherId===id&&k.birth&&k.birth===b.birthDate)).length;return{b,n:Math.max(0,(b.kidsTotal||0)-ln)}}).filter(x=>x.n>0):[];const un=ub.reduce((s,x)=>s+x.n,0);const tot=kids.length+un;
+      if(tot){const nt=kids.filter(k=>!k.tag&&k.status==='موجود').length+un;body.append(el('div','hint',nHd(tot)+(nt?'، منها '+nt+' بدون رقم':'')))}
+      if(kids.length||!un)rowsOf(kids.slice().sort((x,y)=>(y.birth||'').localeCompare(x.birth||'')),kidRow,'ما فيه إنتاج مسجل');
+      ub.sort((x,y)=>(y.b.birthDate||'').localeCompare(x.b.birthDate||'')).forEach(({b,n})=>{const r=el('div','arow kid');const t=el('span',null,'📅 '+dstr(b.birthDate)+'، '+nHd(n)+' بدون رقم'+((b.kidsTotal||0)>=2?' (متاومة)':''));r.append(t);r.onclick=()=>{closeSheet();setTimeout(()=>openBreedActions(b),30)};body.append(r)})}
   };
   tabs.forEach(([k,t])=>{const b=el('button','atab',t);b.type='button';b.dataset.t=k;b.onclick=()=>{tab=k;paint()};tb.append(b)});
   f.append(tb,body);paint();showSheet(f,true);
