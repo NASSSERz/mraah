@@ -1339,7 +1339,7 @@ function arN(n,one,two,few,many){n=+n;if(n===1)return one;if(n===2)return two;re
 function nMon(m){return arN(m,'شهر','شهرين','أشهر','شهر')}
 function nYr(y){return arN(y,'سنة','سنتين','سنوات','سنة')}
 function nDay(d){return arN(d,'يوم','يومين','أيام','يوم')}
-function ageStr(b){if(!b)return 'العمر غير معروف';const d=dayDiff(b,today());if(d<0)return 'غير معروف';if(d===0)return 'مولود اليوم';if(d<45)return nDay(d);const m=Math.floor(d/30.4);if(m<24)return nMon(m);const y=Math.floor(m/12),r=m%12;return nYr(y)+(r?' و'+nMon(r):'')}
+function ageStr(b){if(!b)return 'العمر غير معروف';const d=dayDiff(b,today());if(d<0)return 'غير معروف';if(d===0)return 'مولود اليوم';if(d<30)return nDay(d);const m=Math.floor(d/30.4);if(m<24)return nMon(m);const y=Math.floor(m/12),r=m%12;return nYr(y)+(r?' و'+nMon(r):'')}
 const aById=id=>H.an.find(a=>a.id===id);
 const gById=id=>H.gr.find(g=>g.id===id);
 const alabel=a=>a?((a.tag?'#'+a.tag+(a.color?' '+a.color:''):'بدون رقم')+(a.name?'، '+a.name:'')):'غير معروف';
