@@ -1441,6 +1441,53 @@ body{color:var(--ink)}
 .tile{padding:16px 12px!important}
 .tile .tl{font-size:calc(12px*var(--fs,1))!important}.tile .tv{font-size:calc(17px*var(--fs,1))!important}.tile .ts{font-size:calc(11px*var(--fs,1))!important}
 .srow{padding:18px!important}
+
+/* المالية بنفس أبعاد جيمناي: هوامش 20 وارتفاعات ثابتة */
+.in,.wrap{padding-left:20px!important;padding-right:20px!important;box-sizing:border-box}
+.cash{margin-left:0!important;margin-right:0!important;min-height:140px!important;box-sizing:border-box;display:flex!important;flex-direction:column;justify-content:center;align-items:center}
+.cash .l{line-height:16px!important}
+.cash .v{line-height:36px!important;margin:8px 0!important}
+.cash .r{margin-top:4px!important}
+.tile{min-height:82px!important;box-sizing:border-box;line-height:1.35}
+.tabs{min-height:40px!important}
+.card2{box-sizing:border-box}
+
+/* ارتفاع شريط الإجمالي يتبع البطاقة الظاهرة */
+.hcar{transition:height .25s ease;align-items:flex-start!important}
+/* رجوع لأحجام جيمناي بالضبط (بدون تمطيط) */
+.tg.tgk{padding:14px!important;min-height:76px!important;gap:8px!important}
+.gtag{width:44px!important;height:48px!important;font-size:calc(14px*var(--fs,1))!important;border-radius:10px 10px 14px 14px!important}
+.gtag::before{width:18px!important;height:8px!important;top:-6px!important}
+.gtag::after{width:5px!important;height:5px!important;top:-3px!important}
+.tg.tgk .kt{min-height:54px!important}
+.tg.tgk .kb{font-size:calc(14px*var(--fs,1))!important}
+.tg.tgk .km{font-size:calc(11px*var(--fs,1))!important}
+.tg.tgk .kst,.tg.tgk .kpill{font-size:calc(10px*var(--fs,1))!important;padding:2px 10px!important}
+.tg.tgk .kpill{left:14px!important;bottom:14px!important}
+.hcats .cat{height:96px!important;min-height:96px!important;padding:14px!important}
+.hcats .cat .cn{font-size:calc(20px*var(--fs,1))!important}
+.hcats .cat .cl{font-size:calc(12px*var(--fs,1))!important}
+.hcats .cat .cic,.hcats .cat .cic svg{width:16px!important;height:16px!important}
+.tg.tlr{padding:12px!important;gap:12px!important}
+.row{padding:14px!important;gap:12px!important}
+.tlr .tsqn{width:40px!important;height:40px!important;min-width:40px!important;border-radius:12px!important;font-size:calc(14px*var(--fs,1))!important}
+.row .ic{width:44px!important;height:44px!important;min-width:44px!important;border-radius:16px!important}
+.tlr .tl1 b,.row .d{font-size:calc(14px*var(--fs,1))!important}
+.tlr .tl1 small{font-size:calc(12px*var(--fs,1))!important}
+.tlr .tl2,.row .m{font-size:calc(11px*var(--fs,1))!important}
+.row .a{font-size:calc(14px*var(--fs,1))!important}
+.tg.tlr .kst{font-size:calc(10px*var(--fs,1))!important;padding:4px 10px!important}
+.tile{padding:12px!important}
+.tile .tl{font-size:calc(11px*var(--fs,1))!important}.tile .tv{font-size:calc(14px*var(--fs,1))!important}.tile .ts{font-size:calc(10px*var(--fs,1))!important}
+.srow{padding:16px!important}
+.tgrid.tags{gap:12px!important}.hcats{gap:10px!important}.tgrid.sqs{gap:10px!important}.row{margin-bottom:10px!important}.tiles{gap:10px!important}
+.tg.tgk{border-radius:24px!important}.hcats .cat{border-radius:22px!important}.tg.tlr{border-radius:20px!important}.row{border-radius:22px!important}.tile{border-radius:20px!important}.card,.card2{border-radius:26px!important}.cash{border-radius:28px!important}
+
+.hwrap .dots{width:auto!important;height:auto!important;display:flex!important;justify-content:center;gap:6px;margin:12px 0 0!important;padding:0!important}
+.hwrap .dots i{width:7px!important;height:7px!important;border-radius:999px;background:#E2DCD1!important;transition:width .2s}
+.hwrap .dots i.on{width:18px!important;background:#78B9A8!important}
+.hwrap .hsels{margin-bottom:12px!important}
+.hwrap .hsels{padding:0!important;min-height:0!important}.hwrap .hsels>*{margin:0!important;padding-top:0!important;padding-bottom:0!important;min-height:36px}
 </style>
 </head>
 <body>
@@ -2911,6 +2958,7 @@ function homePage(){
   const brs=[...new Set(H.an.filter(inSp).map(a=>a.breed||'غير محدد'))].sort();
   sels.append(mkSel('السلالة',[['all','الكل'],...brs.map(b=>[b,b])],HS.hb,x=>{HS.hb=x;renderHerd()}));wrap.append(sels);
   const car=el('div','hcar'),cs=statCards();cs.forEach(c=>car.append(c));
+  {const fit=()=>{const w=car.clientWidth||1;const i=Math.min(cs.length-1,Math.round(Math.abs(car.scrollLeft)/w));const c=cs[i];if(c)car.style.height=c.offsetHeight+'px'};car.addEventListener('scroll',()=>{clearTimeout(car._t);car._t=setTimeout(fit,60)},{passive:true});requestAnimationFrame(()=>requestAnimationFrame(fit))}
   const dots=el('div','dots');cs.forEach((_,i)=>{const d=el('i',i?'':'on');d.onclick=()=>cs[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});dots.append(d)});
   car.onscroll=()=>{const w=car.firstChild?car.firstChild.offsetWidth+10:1,i=Math.min(cs.length-1,Math.round(Math.abs(car.scrollLeft)/w));[...dots.children].forEach((d,j)=>d.className=j===i?'on':'')};
   wrap.append(car,dots);v.append(wrap);
