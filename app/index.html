@@ -775,6 +775,16 @@ details.bev .bk2{color:var(--mute);font-weight:500;margin-inline-start:auto}deta
 .rcats .cat[data-k=nop]{--rc:#8C877C}
 .rcats .cat[data-k=twin]{--rc:#2C7A86}
 .rcats .cat[data-k=sold]{--rc:#B08A1E}
+
+/* شريط التنبيه في الرئيسية */
+.abn{width:100%;display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border:0;border-radius:18px;font:inherit;text-align:right;color:var(--ink);background:color-mix(in srgb,#D98A1F 13%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,#D98A1F 30%,transparent)}
+.abn.late{background:color-mix(in srgb,var(--bad) 10%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 28%,transparent)}
+.abn .abi{width:38px;height:38px;flex:none;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:calc(19px*var(--fs,1))}
+.abn .abt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.abn .abt b{font-size:calc(14.5px*var(--fs,1));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abn .abt small{font-size:calc(12.5px*var(--fs,1));color:#9A5A0C;font-weight:600}.abn.late .abt small{color:var(--bad)}
+.abn .abc{flex:none;font-size:calc(12px*var(--fs,1));font-weight:800;padding:3px 8px;border-radius:999px;background:var(--card);color:var(--ink)}
+.abn .abch{flex:none;color:var(--mute);font-size:calc(20px*var(--fs,1))}
 </style>
 </head>
 <body>
@@ -2242,7 +2252,11 @@ function homePage(){
   const add=el('button','addbig');add.type='button';add.innerHTML='<span class="ap">＋</span><span>إضافة رأس</span>';add.onclick=()=>herdAddMenu();v.append(add);
   const s=el('div','hsch');const si=document.createElement('input');si.type='search';si.placeholder='ابحث برقم أو كلمة دلالية';si.setAttribute('enterkeyhint','search');const sb=el('button',null,'🔍');sb.type='button';sb.setAttribute('aria-label','بحث');const go=()=>{HS.q=si.value.trim();setSec('flock')};sb.onclick=go;si.onkeydown=e=>{if(e.key==='Enter')go()};s.append(sb,si);v.append(s);
   const g=el('div','cats');HCATS.forEach(([k,ic,t,cnt])=>{const b=el('button','cat');b.type='button';const n=cnt();b.append(el('i',null,ic),el('span',null,t));if(n)b.append(el('em',null,String(n)));b.onclick=()=>openCat(k);g.append(b)});v.append(g);
-  const al=herdAlerts();if(al.length){const c=el('section','card2');c.append(el('h2',null,'⏰ تنبيهات ('+al.length+')'));al.slice(0,6).forEach(a=>c.append(alertRow(a)));v.append(c)}
+  // تنبيه مختصر فوق الصفحة بدل قائمة التنبيهات تحت (القائمة كاملة في الجرس)
+  const al=herdAlerts();if(al.length){const a=al[0],bn=el('button','abn'+(a.d<0&&a.k!=='m'?' late':''));bn.type='button';
+    const tx=el('span','abt');tx.append(el('b',null,a.t),el('small',null,a.s));bn.append(el('span','abi',a.ic),tx);
+    if(al.length>1)bn.append(el('span','abc','+'+(al.length-1)));bn.append(el('span','abch','‹'));
+    bn.onclick=()=>al.length>1?openBell():alertRow(a).click();v.prepend(bn)}
   return v;
 }
 
