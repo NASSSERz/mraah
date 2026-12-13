@@ -2533,50 +2533,72 @@ function reportView(){
 
 
 /* ================= استيراد الحلال من إكسل (مقاني وغيره) ================= */
+// يقبل أكثر من ملف مرة وحدة: التقرير الشامل (الحلال + الدافع)، الولادات (الأمهات والمواليد)، النفوق
 function xlImportView(){
   const v=el('div');const c=el('section','card2');v.append(c);
-  c.append(el('h2',null,'استيراد الحلال من ملف إكسل'));
-  c.append(el('p','hint','صدّر حلالك من مقاني أو أي تطبيق (زر XLS)، وارفع الملف هنا. نقرأ: رقم الرأس، اللون، السلالة (التصنيف)، الجنس، تاريخ الولادة، السن، وتاريخ الدافع. الرؤوس الموجودة عندك بنفس الرقم واللون ما تتكرر.'));
-  const lb=el('label','bigbtn','📂 اختر ملف الإكسل');const fi=document.createElement('input');fi.type='file';fi.accept='.xlsx,.xls,.csv';fi.hidden=true;lb.append(fi);c.append(lb);
+  c.append(el('h2',null,'استيراد الحلال من ملفات إكسل'));
+  c.append(el('p','hint','صدّر من مقاني (أو أي تطبيق) وارفع الملفات هنا مرة وحدة. نفهم: التقرير الشامل (الحلال وتاريخ الدافع)، تقرير الولادات (الأمهات والمواليد)، وتقرير النفوق. الرؤوس الموجودة بنفس الرقم واللون ما تتكرر.'));
+  const lb=el('label','bigbtn','📂 اختر الملفات');const fi=document.createElement('input');fi.type='file';fi.multiple=true;fi.accept='.xlsx,.xls,.csv';fi.hidden=true;lb.append(fi);c.append(lb);
   const out=el('div');v.append(out);
-  fi.onchange=async()=>{const f=fi.files[0];fi.value='';if(!f)return;out.replaceChildren(el('div','hint','جارٍ قراءة الملف…'));
-    try{if(typeof XLSX==='undefined')throw new Error('xlsx');const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
-      const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:true});xlPreview(out,rows)}
-    catch(e){out.replaceChildren(el('div','err','ما قدرنا نقرأ الملف. تأكد إنه ملف إكسل وفيه سطر العناوين بأول صف.'))}};
+  fi.onchange=async()=>{const fs=[...fi.files];fi.value='';if(!fs.length)return;out.replaceChildren(el('div','hint','جارٍ قراءة الملفات…'));
+    try{if(typeof XLSX==='undefined')throw new Error('xlsx');const sheets=[];
+      for(const f of fs){const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});sheets.push({name:f.name,rows:XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:true})})}
+      xlPreview(out,sheets)}
+    catch(e){out.replaceChildren(el('div','err','ما قدرنا نقرأ الملفات. تأكد إنها ملفات إكسل وفيها سطر العناوين بأول صف.'))}};
   return v;
 }
-function xlPreview(out,rows){
+function xlPreview(out,sheets){
   const norm=x=>String(x==null?'':x).replace(/[ـ\s]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
-  const hd=(rows[0]||[]).map(norm);const col=(...ks)=>hd.findIndex(h=>ks.some(k=>h===norm(k)||h.includes(norm(k))));
-  const C={tag:col('رقم الرأس','رقم الوسم','الرقم','الوسم'),color:col('اللون'),breed:col('التصنيف','السلالة'),sex:col('الجنس'),birth:col('تاريخ الولادة','تاريخ الولاده'),cls:hd.findIndex(h=>h===norm('العمر')||h===norm('الفئة')),push:col('تاريخ الدافع','تاريخ التقريع'),pen:col('الحظيرة'),tag2:col('الرقم الثانوي')};
-  if(C.tag<0){out.replaceChildren(el('div','err','ما لقينا عمود "رقم الرأس" في الملف.'));return}
-  const dt=v=>{if(v instanceof Date&&!isNaN(v))return ymd(v);const t=String(v||'').trim();if(/^\d{4}-\d\d-\d\d/.test(t))return t.slice(0,10);if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(t)){const [d,m,y]=t.split('/');return y+'-'+pad2(+m)+'-'+pad2(+d)}if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return ymd(d)}return ''};
-  const g=(r,k)=>C[k]>=0?r[C[k]]:'';const sp0=(farmSp()[0])||'غنم';
-  const items=[];rows.slice(1).forEach(r=>{const tag=String(g(r,'tag')).trim();const sex=String(g(r,'sex')).trim();const breed=String(g(r,'breed')).trim();
-    if(!tag||(!sex&&!breed))return; // سطر مجموع أو فاضي
-    items.push({tag,color:String(g(r,'color')).trim(),breed,sex:sex==='ذكر'||sex==='أنثى'?sex:'',birth:dt(g(r,'birth')),cls:String(g(r,'cls')).trim(),push:dt(g(r,'push')),pen:String(g(r,'pen')).trim(),tag2:String(g(r,'tag2')).trim()})});
-  const same=(a,b)=>norm(a)===norm(b);
-  const match=it=>H.an.filter(a=>a.status==='موجود'&&String(a.tag||'')===it.tag).find(a=>!a.color||!it.color||same(a.color,it.color));
-  let nNew=0,nUpd=0,nPush=0;const plan=items.map(it=>{const a=match(it);const up={};
-    if(a){if(!a.breed&&it.breed)up.breed=it.breed;if(!a.birth&&it.birth)up.birth=it.birth;if(!a.color&&it.color)up.color=it.color;if(!a.sex&&it.sex)up.sex=it.sex;if(!a.tag2&&it.tag2)up.tag2=it.tag2;if(Object.keys(up).length)nUpd++}else nNew++;
-    const pg=it.push&&it.sex!=='ذكر'&&!(a&&openBr(a.id));if(pg)nPush++;return {it,a,up,pg}});
+  const dt=v=>{if(v instanceof Date&&!isNaN(v))return ymd(v);const t=String(v||'').trim();if(/^\d{4}-\d\d-\d\d/.test(t))return t.slice(0,10);if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(t)){const [d,m,y]=t.split('/');return y+'-'+pad2(+m)+'-'+pad2(+d)}if(typeof v==='number'&&v>20000&&v<80000)return ymd(new Date(Math.round((v-25569)*864e5)));return ''};
+  const str=v=>String(v==null?'':v).trim();const sp0=(farmSp()[0])||'غنم';
+  // فهرس الرؤوس: الموجودة + الجديدة من الملفات
+  const key=(t,c)=>String(t).trim()+'|'+norm(c);const idx=new Map(),byTag=new Map();
+  const reg=(a)=>{idx.set(key(a.tag,a.color),a);if(!byTag.has(String(a.tag)))byTag.set(String(a.tag),[]);byTag.get(String(a.tag)).push(a)};
+  H.an.forEach(a=>{if(a.tag)reg({id:a.id,tag:String(a.tag),color:a.color||'',old:a,up:{},isNew:false})});
+  const find=(t,c)=>{t=str(t);if(!t)return null;const k=idx.get(key(t,c));if(k)return k;const l=byTag.get(t)||[];if(!c)return l.length===1?l[0]:(l.find(x=>x.old&&x.old.status==='موجود')||l[0]||null);return l.find(x=>!x.color)||null};
+  const now=Date.now();let seq=0;const newA=[];
+  const mk=(t,c,data)=>{const r={id:nid('a'),tag:str(t),color:str(c),isNew:true,rec:{tag:str(t),color:str(c),tag2:'',species:sp0,sex:'',breed:'',birth:'',status:'موجود',groupId:'',src:'سابق',buyIds:[],buyPrice:0,boughtAt:'',note:'من ملف إكسل',createdAt:now+(seq++),...data},up:{}};reg(r);newA.push(r);return r};
+  const set=(r,k,v)=>{if(v===''||v==null)return;if(r.isNew){if(!r.rec[k])r.rec[k]=v}else if(!r.old[k]&&r.up[k]===undefined)r.up[k]=v};
+  const st={files:[],newA:0,upd:0,push:0,births:0,links:0,dead:0,skipped:[]};const brs=[];
+  const kind=sh=>{const h=(sh.rows[0]||[]).map(norm);return h.includes(norm('تاريخ النفوق'))?1:h.includes(norm('رقم الام'))?2:0};
+  sheets=sheets.slice().sort((x,y)=>kind(x)-kind(y)); // الحلال أول، بعدين النفوق، بعدين الولادات
+  sheets.forEach(sh=>{const hd=(sh.rows[0]||[]).map(norm);const col=(...ks)=>hd.findIndex(h=>ks.some(k=>h===norm(k)));const has=k=>col(k)>=0;
+    const body=sh.rows.slice(1).filter(r=>r.some(x=>str(x))&&!/مجموع/.test(str(r[0])+str(r[1])));
+    if(has('رقم الام')&&(has('عدد الاولاد')||has('المواليد'))&&has('تاريخ الولاده')){ // الولادات
+      st.files.push('الولادات');const C={d:col('تاريخ الولاده'),mt:col('رقم الام'),mc:col('لون الام'),ft:col('رقم الاب'),fc:col('لون الاب'),n:col('عدد الاولاد'),dd:col('عدد الوفيات من المواليد'),k:col('المواليد')};
+      body.forEach(r=>{const d=dt(r[C.d]);const mo=find(r[C.mt],C.mc>=0?r[C.mc]:'');if(!d||!mo){st.skipped.push('ولادة '+str(r[C.mt]));return}
+        const fa=C.ft>=0&&str(r[C.ft])?find(r[C.ft],C.fc>=0?r[C.fc]:''):null;const alive=+str(r[C.n])||0,dead=C.dd>=0?(+str(r[C.dd])||0):0;
+        const bid=nid('b');const kids=[];
+        if(C.k>=0&&str(r[C.k]))str(r[C.k]).split(/[،,]/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const m=x.match(/^(\D*?)\s*(\d+)$/)||x.match(/^(\d+)\s*(\D*)$/);if(!m)return;const tg=/^\d+$/.test(m[1])?m[1]:m[2],cl=/^\d+$/.test(m[1])?m[2]:m[1];
+          let k=find(tg,cl);if(!k){st.gone=(st.gone||0)+1;return} // مولود مو موجود (مباع أو مذبوح)
+          kids.push(k.id);
+          set(k,'motherId',mo.id);if(fa)set(k,'fatherId',fa.id);set(k,'birth',d);set(k,'birthId',bid);if(k.isNew){k.rec.src='ولادة';k.rec.breed=(mo.isNew?mo.rec.breed:mo.old.breed)||''}st.links++});
+        brs.push(['breeding',bid,{femaleId:mo.id,maleId:fa?fa.id:'',ramTag:'',date:addDays(d,-GEST),expected:d,status:'ولدت',birthDate:d,kids,kidsTotal:alive+dead,kidsDead:dead,note:'من ملف إكسل',createdAt:now+(seq++)}]);st.births++});
+    }else if(has('تاريخ النفوق')){ // النفوق
+      st.files.push('النفوق');const C={t:col('رقم الراس'),c:col('اللون'),d:col('تاريخ النفوق'),w:col('سبب النفوق')};
+      body.forEach(r=>{const t=str(r[C.t]);if(!t)return;let a=find(t,C.c>=0?r[C.c]:'');if(!a)a=mk(t,C.c>=0?r[C.c]:'',{});
+        const d=dt(r[C.d]),why0=C.w>=0?str(r[C.w]):'';if(a.isNew){a.rec.status='نافق';a.rec.endAt=d;a.rec.endNote=why0}else if(a.old.status==='موجود'){a.up.status='نافق';a.up.endAt=d;if(why0)a.up.endNote=why0}st.dead++});
+    }else if(has('رقم الراس')&&(has('الجنس')||has('التصنيف'))){ // التقرير الشامل
+      st.files.push('الحلال');const C={t:col('رقم الراس'),c:col('اللون'),b:col('التصنيف','السلاله'),s:col('الجنس'),bd:col('تاريخ الولاده'),cls:col('العمر'),p:col('تاريخ الدافع'),t2:col('الرقم الثانوي')};
+      body.forEach(r=>{const t=str(r[C.t]),sx=str(r[C.s]),br=C.b>=0?str(r[C.b]):'';if(!t||(!sx&&!br))return;const c=C.c>=0?str(r[C.c]):'';let a=find(t,c);
+        const bd=C.bd>=0?dt(r[C.bd]):'',cls=C.cls>=0?str(r[C.cls]):'';
+        if(!a){a=mk(t,c,{});if(!bd&&cls){const m=agMid(sp0,cls);if(m!==null){a.rec.birth=addDays(today(),-Math.round(m*30.4));a.rec.ageEst=true;a.rec.ageClass=cls}}}
+        set(a,'breed',br);set(a,'sex',sx==='ذكر'||sx==='أنثى'?sx:'');set(a,'birth',bd);set(a,'color',c);if(C.t2>=0)set(a,'tag2',str(r[C.t2]));
+        const pd=C.p>=0?dt(r[C.p]):'';const st0=a.isNew?a.rec.status:a.old.status;
+        if(pd&&sx!=='ذكر'&&st0==='موجود'&&!(a.old&&openBr(a.id))&&!a.preg){a.preg=1;brs.push(['breeding',nid('b'),{femaleId:a.id,maleId:'',ramTag:'',date:pd,expected:addDays(pd,GEST),status:'حامل',confirmedAt:pd,note:'من ملف إكسل',createdAt:now+(seq++)}]);st.push++}});
+    }else st.skipped.push('ملف ما عرفناه: '+sh.name)});
+  st.newA=newA.length;const updList=[...idx.values()].filter(x=>!x.isNew&&Object.keys(x.up).length);st.upd=updList.length;
   out.replaceChildren();const sm=el('section','card2');sm.append(el('h2',null,'قبل الاستيراد'));
   const kv=(l,v)=>{const r=el('div','kv');r.append(el('span',null,l),el('strong',null,v));sm.append(r)};
-  kv('رؤوس في الملف',nHd(items.length));kv('جديدة بتنضاف',nHd(nNew));kv('موجودة عندك',nHd(items.length-nNew)+(nUpd?'، نكمل بيانات '+nHd(nUpd):''));kv('حالات دافع بتنسجل',nHd(nPush));
-  sm.append(el('div','hint','الملف ما فيه الأمهات ولا الفحول، فتقدر تضيفهم بعدين من صفحة كل رأس.'));
-  const lst=el('div','xlp');plan.slice(0,40).forEach(p=>{const r=el('div','xlr');r.append(earTag(p.it.tag,TCOL[p.it.color]||'#9a9a9a'));const t=el('div');t.append(el('b',null,(p.it.breed||'—')+'، '+(p.it.sex||'—')),el('small',null,[p.it.cls,p.it.birth?dstr(p.it.birth):'',p.pg?'دافع من '+dstr(p.it.push):''].filter(Boolean).join('، ')));r.append(t,el('span','xs '+(p.a?'old':'new'),p.a?(Object.keys(p.up).length?'يتحدّث':'موجود'):'جديد'));lst.append(r)});
-  sm.append(lst);if(plan.length>40)sm.append(el('div','hint','و'+nHd(plan.length-40)+' غيرها.'));
+  kv('الملفات',st.files.join('، ')||'—');kv('رؤوس جديدة',nHd(st.newA));kv('رؤوس نكمل بياناتها',nHd(st.upd));kv('حالات دافع',nHd(st.push));kv('ولادات بأمهاتها',nHd(st.births));kv('مواليد انربطت بأمهاتها',nHd(st.links));if(st.gone)kv('مواليد مو موجودين (مباعة أو مذبوحة)',nHd(st.gone));kv('نفوق',nHd(st.dead));
+  if(st.skipped.length)sm.append(el('div','hint','ما انقرأ: '+st.skipped.slice(0,6).join('، ')+(st.skipped.length>6?'…':'')));
+  sm.append(el('div','hint','المبيعات والمصاريف ما نستوردها هنا عشان ما تتكرر مع حساباتك في المالية.'));
   const er=el('div','err');const b=el('button','save','📥 استورد الحين');b.type='button';
-  if(!nNew&&!nUpd&&!nPush){b.disabled=true;b.textContent='ما فيه شي جديد للاستيراد'}
-  b.onclick=async()=>{b.disabled=true;b.textContent='جارٍ الاستيراد…';er.textContent='';
-    try{const ops=[],now=Date.now();let i=0;
-      for(const p of plan){let id=p.a&&p.a.id;
-        if(!p.a){id=nid('a');const sp=sp0;let birth=p.it.birth,est=false;if(!birth&&p.it.cls){const m=agMid(sp,p.it.cls);if(m!==null){birth=addDays(today(),-Math.round(m*30.4));est=true}}
-          ops.push(['animals',id,{tag:p.it.tag,color:p.it.color,tag2:p.it.tag2,species:sp,sex:p.it.sex,breed:p.it.breed,birth,...(est?{ageEst:true,ageClass:p.it.cls}:{}),status:'موجود',groupId:'',src:'سابق',buyIds:[],buyPrice:0,boughtAt:'',note:'من ملف إكسل',createdAt:now+(i++)}])}
-        else if(Object.keys(p.up).length)ops.push(['animals',id,p.up,true]);
-        if(p.pg){const g=(p.a?spOf(p.a):sp0)==='إبل'?390:GEST;ops.push(['breeding',nid('b'),{femaleId:id,maleId:'',ramTag:'',date:p.it.push,expected:addDays(p.it.push,g),status:'حامل',confirmedAt:p.it.push,note:'من ملف إكسل',createdAt:now+(i++)}])}}
+  const total=st.newA+st.upd+st.push+st.births;if(!total){b.disabled=true;b.textContent='ما فيه شي جديد للاستيراد'}
+  b.onclick=async()=>{if(!confirm('نستورد الحين؟ ما ينحذف شي من بياناتك.'))return;b.disabled=true;b.textContent='جارٍ الاستيراد…';er.textContent='';
+    try{const ops=[...newA.map(r=>['animals',r.id,r.rec]),...updList.map(r=>['animals',r.id,r.up,true]),...brs];
       for(let k=0;k<ops.length;k+=400)await commit(ops.slice(k,k+400));
-      toast('تم الاستيراد ✓');out.replaceChildren(el('div','card2',''));out.firstChild.append(el('h2',null,'تم الاستيراد'),el('p','hint','انضاف '+nHd(nNew)+'، واكتملت بيانات '+nHd(nUpd)+'، وانسجلت '+nHd(nPush)+' دافع.'))}
+      toast('تم الاستيراد ✓');out.replaceChildren();const d=el('section','card2');d.append(el('h2',null,'تم الاستيراد'),el('p','hint','انضاف '+nHd(st.newA)+'، واكتملت بيانات '+nHd(st.upd)+'، وانسجلت '+nHd(st.births)+' ولادة و'+nHd(st.push)+' دافع.'));out.append(d)}
     catch(x){er.textContent=why(x&&x.code);b.disabled=false;b.textContent='📥 استورد الحين'}};
   sm.append(er,b);out.append(sm);
 }
