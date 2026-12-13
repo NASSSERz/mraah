@@ -851,6 +851,12 @@ body{min-height:100vh;min-height:100dvh}
 .amt{display:flex;align-items:center;gap:12px;padding:14px;border:0;border-radius:18px;font:inherit;font-weight:700;font-size:calc(15px*var(--fs,1));text-align:right;color:var(--ink);background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
 .amt .ai{width:40px;height:40px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--card);color:var(--acc)}
 .amt.danger{color:var(--bad)}.amt.danger .ai{color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+
+.xlp{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.xlr{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:14px;background:var(--bg)}
+.xlr .etag{width:36px;height:43px;flex:none}.xlr .etag b{font-size:calc(13px*var(--fs,1));top:15px}
+.xlr>div:not(.etag){flex:1;min-width:0;display:flex;flex-direction:column}.xlr>div:not(.etag) b{font-size:calc(14px*var(--fs,1))}.xlr small{color:var(--mute);font-size:calc(12px*var(--fs,1))}
+.xlr .xs{font-size:calc(11.5px*var(--fs,1));font-weight:700;padding:3px 9px;border-radius:999px}.xlr .xs.new{background:color-mix(in srgb,#2F8F5B 14%,var(--card));color:#1F6B43}.xlr .xs.old{background:var(--card);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
 </style>
 </head>
 <body>
@@ -2126,11 +2132,11 @@ function flockPage(){
 function morePage(){
   const v=el('div');
   const ap=el('div','apcard');ap.append(el('div','aplbl','المظهر'),segRow([['light','فاتح'],['dark','غامق']],curMode(),m=>{store('mode',m);applyMode(m)}),el('div','aplbl','حجم الخط'),fsSlider(),el('div','aplbl','التاريخ'),segRow([['0','ميلادي'],['1','هجري']],store('hijri')==='1'?'1':'0',k=>{store('hijri',k);renderHerd();render()}));v.append(ap);
-  const items=[['👥','المراح والشركاء',()=>openFarmSettings()],['📊','التقارير',()=>openCat2('rep')],['💰','الإدارة المالية',()=>openCat2('fsum')],['🌽','حساب العليقة',()=>openCat2('feed')],['💾','النسخ الاحتياطي',()=>{const f=el('div');f.append(head('النسخ الاحتياطي'));f.append(backupCard('backup'));showSheet(f)}],['🏪','مستودع الأعلاف',()=>openCat2('store')],['🧰','أصول المراح',()=>{HS.mk='asset';openCat2('more')}],['💊','صيدليتي',()=>{HS.mk='pharm';openCat2('more')}],['📝','ملاحظات المربي',()=>openNotes()],['⚖','الأوزان',()=>openCat('wts')],['🏚','الحظائر',()=>openGroups()],['⏰','التنبيهات',()=>openBell()],['💾','نسخة احتياطية وإكسل',()=>{setSec('fin');S.tab='sum';render()}],['🚪','تسجيل الخروج',()=>{if(confirm('تسجيل الخروج؟'))auth.signOut()}]];
+  const items=[['👥','المراح والشركاء',()=>openFarmSettings()],['📊','التقارير',()=>openCat2('rep')],['💰','الإدارة المالية',()=>openCat2('fsum')],['🌽','حساب العليقة',()=>openCat2('feed')],['📥','استيراد الحلال من إكسل',()=>openCat2('xlimp')],['💾','النسخ الاحتياطي',()=>{const f=el('div');f.append(head('النسخ الاحتياطي'));f.append(backupCard('backup'));showSheet(f)}],['🏪','مستودع الأعلاف',()=>openCat2('store')],['🧰','أصول المراح',()=>{HS.mk='asset';openCat2('more')}],['💊','صيدليتي',()=>{HS.mk='pharm';openCat2('more')}],['📝','ملاحظات المربي',()=>openNotes()],['⚖','الأوزان',()=>openCat('wts')],['🏚','الحظائر',()=>openGroups()],['⏰','التنبيهات',()=>openBell()],['💾','نسخة احتياطية وإكسل',()=>{setSec('fin');S.tab='sum';render()}],['🚪','تسجيل الخروج',()=>{if(confirm('تسجيل الخروج؟'))auth.signOut()}]];
   items.forEach(([ic,t,fn])=>{const b=el('button','mrow');b.type='button';b.append(el('i',null,ic),el('span',null,t),el('b',null,'‹'));b.onclick=()=>{window.__fullSheet=true;try{fn()}finally{setTimeout(()=>{window.__fullSheet=false},0)}};v.append(b)});
   return v;
 }
-const EXTRA={fsum:['الإدارة المالية',()=>{const v=summary();v.append(backupCard('export'));return v}],rep:['التقارير',()=>reportView()],store:['مستودع الأعلاف',()=>storeView()],feed:['حساب العليقة',()=>feedView()],more:['الصيدلية والأصول والملاحظات',()=>moreView()]};
+const EXTRA={xlimp:['استيراد من إكسل',()=>xlImportView()],fsum:['الإدارة المالية',()=>{const v=summary();v.append(backupCard('export'));return v}],rep:['التقارير',()=>reportView()],store:['مستودع الأعلاف',()=>storeView()],feed:['حساب العليقة',()=>feedView()],more:['الصيدلية والأصول والملاحظات',()=>moreView()]};
 function openCat2(k){HS.cat='x:'+k;window.scrollTo(0,0);renderHerd()}
 function openBell(){const f=mkSheet('التنبيهات','');const al=herdAlerts();if(!al.length)f.append(el('div','empty','ما فيه تنبيهات 👍'));al.forEach(a=>{const r=alertRow(a);const o=r.onclick;r.onclick=()=>{closeSheet();setTimeout(o,30)};f.append(r)});showSheet(f)}
 
@@ -2523,6 +2529,56 @@ function reportView(){
     v.append(sec)}
   v.append(el('div','grp','ملخص عام'));v.append(summaryReport());
   return v;
+}
+
+
+/* ================= استيراد الحلال من إكسل (مقاني وغيره) ================= */
+function xlImportView(){
+  const v=el('div');const c=el('section','card2');v.append(c);
+  c.append(el('h2',null,'استيراد الحلال من ملف إكسل'));
+  c.append(el('p','hint','صدّر حلالك من مقاني أو أي تطبيق (زر XLS)، وارفع الملف هنا. نقرأ: رقم الرأس، اللون، السلالة (التصنيف)، الجنس، تاريخ الولادة، السن، وتاريخ الدافع. الرؤوس الموجودة عندك بنفس الرقم واللون ما تتكرر.'));
+  const lb=el('label','bigbtn','📂 اختر ملف الإكسل');const fi=document.createElement('input');fi.type='file';fi.accept='.xlsx,.xls,.csv';fi.hidden=true;lb.append(fi);c.append(lb);
+  const out=el('div');v.append(out);
+  fi.onchange=async()=>{const f=fi.files[0];fi.value='';if(!f)return;out.replaceChildren(el('div','hint','جارٍ قراءة الملف…'));
+    try{if(typeof XLSX==='undefined')throw new Error('xlsx');const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
+      const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:true});xlPreview(out,rows)}
+    catch(e){out.replaceChildren(el('div','err','ما قدرنا نقرأ الملف. تأكد إنه ملف إكسل وفيه سطر العناوين بأول صف.'))}};
+  return v;
+}
+function xlPreview(out,rows){
+  const norm=x=>String(x==null?'':x).replace(/[ـ\s]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+  const hd=(rows[0]||[]).map(norm);const col=(...ks)=>hd.findIndex(h=>ks.some(k=>h===norm(k)||h.includes(norm(k))));
+  const C={tag:col('رقم الرأس','رقم الوسم','الرقم','الوسم'),color:col('اللون'),breed:col('التصنيف','السلالة'),sex:col('الجنس'),birth:col('تاريخ الولادة','تاريخ الولاده'),cls:hd.findIndex(h=>h===norm('العمر')||h===norm('الفئة')),push:col('تاريخ الدافع','تاريخ التقريع'),pen:col('الحظيرة'),tag2:col('الرقم الثانوي')};
+  if(C.tag<0){out.replaceChildren(el('div','err','ما لقينا عمود "رقم الرأس" في الملف.'));return}
+  const dt=v=>{if(v instanceof Date&&!isNaN(v))return ymd(v);const t=String(v||'').trim();if(/^\d{4}-\d\d-\d\d/.test(t))return t.slice(0,10);if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(t)){const [d,m,y]=t.split('/');return y+'-'+pad2(+m)+'-'+pad2(+d)}if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return ymd(d)}return ''};
+  const g=(r,k)=>C[k]>=0?r[C[k]]:'';const sp0=(farmSp()[0])||'غنم';
+  const items=[];rows.slice(1).forEach(r=>{const tag=String(g(r,'tag')).trim();const sex=String(g(r,'sex')).trim();const breed=String(g(r,'breed')).trim();
+    if(!tag||(!sex&&!breed))return; // سطر مجموع أو فاضي
+    items.push({tag,color:String(g(r,'color')).trim(),breed,sex:sex==='ذكر'||sex==='أنثى'?sex:'',birth:dt(g(r,'birth')),cls:String(g(r,'cls')).trim(),push:dt(g(r,'push')),pen:String(g(r,'pen')).trim(),tag2:String(g(r,'tag2')).trim()})});
+  const same=(a,b)=>norm(a)===norm(b);
+  const match=it=>H.an.filter(a=>a.status==='موجود'&&String(a.tag||'')===it.tag).find(a=>!a.color||!it.color||same(a.color,it.color));
+  let nNew=0,nUpd=0,nPush=0;const plan=items.map(it=>{const a=match(it);const up={};
+    if(a){if(!a.breed&&it.breed)up.breed=it.breed;if(!a.birth&&it.birth)up.birth=it.birth;if(!a.color&&it.color)up.color=it.color;if(!a.sex&&it.sex)up.sex=it.sex;if(!a.tag2&&it.tag2)up.tag2=it.tag2;if(Object.keys(up).length)nUpd++}else nNew++;
+    const pg=it.push&&it.sex!=='ذكر'&&!(a&&openBr(a.id));if(pg)nPush++;return {it,a,up,pg}});
+  out.replaceChildren();const sm=el('section','card2');sm.append(el('h2',null,'قبل الاستيراد'));
+  const kv=(l,v)=>{const r=el('div','kv');r.append(el('span',null,l),el('strong',null,v));sm.append(r)};
+  kv('رؤوس في الملف',nHd(items.length));kv('جديدة بتنضاف',nHd(nNew));kv('موجودة عندك',nHd(items.length-nNew)+(nUpd?'، نكمل بيانات '+nHd(nUpd):''));kv('حالات دافع بتنسجل',nHd(nPush));
+  sm.append(el('div','hint','الملف ما فيه الأمهات ولا الفحول، فتقدر تضيفهم بعدين من صفحة كل رأس.'));
+  const lst=el('div','xlp');plan.slice(0,40).forEach(p=>{const r=el('div','xlr');r.append(earTag(p.it.tag,TCOL[p.it.color]||'#9a9a9a'));const t=el('div');t.append(el('b',null,(p.it.breed||'—')+'، '+(p.it.sex||'—')),el('small',null,[p.it.cls,p.it.birth?dstr(p.it.birth):'',p.pg?'دافع من '+dstr(p.it.push):''].filter(Boolean).join('، ')));r.append(t,el('span','xs '+(p.a?'old':'new'),p.a?(Object.keys(p.up).length?'يتحدّث':'موجود'):'جديد'));lst.append(r)});
+  sm.append(lst);if(plan.length>40)sm.append(el('div','hint','و'+nHd(plan.length-40)+' غيرها.'));
+  const er=el('div','err');const b=el('button','save','📥 استورد الحين');b.type='button';
+  if(!nNew&&!nUpd&&!nPush){b.disabled=true;b.textContent='ما فيه شي جديد للاستيراد'}
+  b.onclick=async()=>{b.disabled=true;b.textContent='جارٍ الاستيراد…';er.textContent='';
+    try{const ops=[],now=Date.now();let i=0;
+      for(const p of plan){let id=p.a&&p.a.id;
+        if(!p.a){id=nid('a');const sp=sp0;let birth=p.it.birth,est=false;if(!birth&&p.it.cls){const m=agMid(sp,p.it.cls);if(m!==null){birth=addDays(today(),-Math.round(m*30.4));est=true}}
+          ops.push(['animals',id,{tag:p.it.tag,color:p.it.color,tag2:p.it.tag2,species:sp,sex:p.it.sex,breed:p.it.breed,birth,...(est?{ageEst:true,ageClass:p.it.cls}:{}),status:'موجود',groupId:'',src:'سابق',buyIds:[],buyPrice:0,boughtAt:'',note:'من ملف إكسل',createdAt:now+(i++)}])}
+        else if(Object.keys(p.up).length)ops.push(['animals',id,p.up,true]);
+        if(p.pg){const g=(p.a?spOf(p.a):sp0)==='إبل'?390:GEST;ops.push(['breeding',nid('b'),{femaleId:id,maleId:'',ramTag:'',date:p.it.push,expected:addDays(p.it.push,g),status:'حامل',confirmedAt:p.it.push,note:'من ملف إكسل',createdAt:now+(i++)}])}}
+      for(let k=0;k<ops.length;k+=400)await commit(ops.slice(k,k+400));
+      toast('تم الاستيراد ✓');out.replaceChildren(el('div','card2',''));out.firstChild.append(el('h2',null,'تم الاستيراد'),el('p','hint','انضاف '+nHd(nNew)+'، واكتملت بيانات '+nHd(nUpd)+'، وانسجلت '+nHd(nPush)+' دافع.'))}
+    catch(x){er.textContent=why(x&&x.code);b.disabled=false;b.textContent='📥 استورد الحين'}};
+  sm.append(er,b);out.append(sm);
 }
 
 /* ================= ملاحظات المربي ================= */
