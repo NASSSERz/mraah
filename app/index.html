@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="حلالي">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
-<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1884,6 +1884,14 @@ body{color:var(--ink)}
 :root:not(#z) .hd .topbar .brand{top:auto!important;bottom:18px!important;height:28px!important}
 :root:not(#z) body[data-pg=home]:not(.subpg) #herd .topbar::after{top:auto!important;bottom:18px!important}
 :root:not(#z) .hd.hh,:root:not(#z) body[data-pg=more] .hd.hh{padding-top:calc(var(--tbh,72px) + 8px)!important}
+
+/* منع أي عنصر يوسّع الصفحة (كان آيفون يصغّر التطبيق كله) */
+#login::before,#login::after{position:absolute!important;max-width:100%!important}
+#login::before{right:0!important;top:0!important;width:min(70vw,420px)!important;height:min(70vw,420px)!important;transform:translate(25%,-15%)!important}
+#login::after{left:0!important;bottom:0!important;width:min(70vw,420px)!important;height:min(70vw,420px)!important;transform:translate(-25%,15%) rotate(180deg)!important}
+#login{overflow-x:hidden!important}
+html{overflow-x:clip}
+select{max-width:100%}
 </style>
 </head>
 <body>
