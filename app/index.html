@@ -644,7 +644,7 @@ body.nofab .fab{display:none}
 /* iOS 26: النظام يغبّش أعلى الشاشة في تطبيقات الشاشة الرئيسية، فنخلي المحتوى يبدأ تحت منطقة التغبيش */
 /* الشريط العلوي ثابت والمحتوى يمشي تحته */
 :root{--tbtop:12px;--tbh:72px}
-@media (display-mode: standalone){:root{--tbtop:42px}}
+@media (display-mode: standalone){:root{--tbtop:62px}}
 .hd .topbar{position:fixed;top:0;left:0;right:0;z-index:30;background:var(--bg);padding:calc(var(--tbtop) + env(safe-area-inset-top,0px)) max(16px,calc(50vw - 264px)) 10px;transition:box-shadow .2s}
 .hd .topbar.scr{box-shadow:0 1px 0 var(--line),0 8px 18px -14px rgba(0,0,0,.35)}
 .hd{padding-top:var(--tbh)!important;z-index:30}
