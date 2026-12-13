@@ -23,7 +23,7 @@ function wideHunt(){const H=document.documentElement,W=Math.min(screen.width,scr
   const leaf=out.filter(e=>!out.some(o=>o!==e&&e.contains(o)));
   const desc=leaf.slice(0,4).map(e=>{const r=e.getBoundingClientRect();let n=e.tagName.toLowerCase();if(e.id)n+='#'+e.id;if(typeof e.className==='string'&&e.className)n+='.'+e.className.trim().split(/\s+/).join('.');const p=e.parentElement;return n+'<'+(p&&typeof p.className==='string'?p.className.split(' ')[0]:'')+' ['+Math.round(r.left-L0)+','+Math.round(r.right-L0)+'] '+(e.textContent||'').trim().slice(0,12)}).join(' | ');
   H.style.width=old;return (leaf.length?leaf.length+': ':'لا شي ')+desc}
-const APPV='80';
+const APPV='81';
 // إجبار عرض الصفحة = عرض الشاشة (يمنع الآيفون من تصغير التطبيق)
 (function(){const m=document.querySelector('meta[name=viewport]');if(!m)return;const fix=()=>{const w=Math.min(screen.width,screen.height)===screen.width||!/iP(hone|od)/.test(navigator.userAgent)?screen.width:screen.height;m.setAttribute('content','width='+(matchMedia('(orientation:landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height))+', initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no')};fix();addEventListener('orientationchange',()=>setTimeout(fix,200))})();
 try{(function(){var r=document.documentElement,m=localStorage.getItem('mode'),k=localStorage.getItem('skin');if(m!=='light'&&m!=='dark')m=(k==='night'||k==='gold')?'dark':(k?'light':(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));r.setAttribute('data-theme',m);r.style.colorScheme=m;var fv=localStorage.getItem('fs'),f={n:1,l:1.15,xl:1.3}[fv]||parseFloat(fv);if(f>=0.7&&f<=1.6&&f!==1)r.style.zoom=Math.min(f,1.25)})()}catch(e){}</script>
@@ -1929,6 +1929,12 @@ select{max-width:100%}
 :root:not(#z)[data-theme=dark] .hc .donut::after{background:#252522!important}
 :root:not(#z)[data-theme=dark]{--dz:#3a3a36}
 :root:not(#z) .hc .sr.lgd span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lc);margin-inline-end:8px;vertical-align:middle}
+
+/* مع تكبير الواجهة: الطبقات الثابتة تاخذ مقاس الشاشة الفعلي */
+:root:not(#z) :is(.ov,#login,#boot){bottom:auto!important;right:auto!important;left:0!important;width:var(--zw,100%)!important;height:var(--zh,100%)}
+:root:not(#z) .ov:not([style*="height"]){height:var(--zh,100%)!important}
+:root:not(#z) .sheet{max-height:calc(var(--zh,100dvh)*.9)}
+:root:not(#z) body{min-height:var(--zh,100dvh)}
 </style>
 </head>
 <body>
@@ -2234,7 +2240,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.data
 
 /* ---- sheets ---- */
 const ov=$('#ov'),sheet=$('#sheet');
-function fitSheet(){const v=window.visualViewport;if(!v)return;ov.style.top=v.offsetTop+'px';ov.style.height=v.height+'px';ov.style.bottom='auto';const it=($('#sbar')&&$('#sbar').offsetHeight)||0;const mh=Math.round(Math.min(v.height*.94,v.height-it-10));sheet.style.maxHeight=mh+'px';sheet.style.height=sheet.dataset.fixed?Math.min(620,mh)+'px':'';if(sheet.dataset.full){sheet.style.maxHeight=v.height+'px';sheet.style.height=v.height+'px'}}
+function fitSheet(){const v=window.visualViewport;if(!v)return;const z=parseFloat(document.documentElement.style.zoom)||1,vh=v.height/z;ov.style.top=(v.offsetTop/z)+'px';ov.style.height=vh+'px';ov.style.bottom='auto';const it=($('#sbar')&&$('#sbar').offsetHeight)||0;const mh=Math.round(Math.min(vh*.94,vh-it-10));sheet.style.maxHeight=mh+'px';sheet.style.height=sheet.dataset.fixed?Math.min(620,mh)+'px':'';if(sheet.dataset.full){sheet.style.maxHeight=vh+'px';sheet.style.height=vh+'px'}}
 function showSheet(n,fixed){if(fixed)sheet.dataset.fixed='1';else delete sheet.dataset.fixed;if(n&&n.classList&&(n.classList.contains('apg')||window.__fullSheet))sheet.dataset.full='1';else delete sheet.dataset.full;sheet.replaceChildren(n);if(sheet.dataset.full&&!n.classList.contains('apg')){const x=sheet.querySelector('.shh .x');if(x){x.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';x.setAttribute('aria-label','رجوع');x.parentNode.prepend(x);x.parentNode.style.justifyContent='flex-start';x.parentNode.style.gap='12px'}}ov.classList.add('on');document.documentElement.classList.add('lock');fitSheet();sheet.scrollTop=0}
 function closeSheet(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();ov.classList.remove('on');document.documentElement.classList.remove('lock');ov.style.top=ov.style.height=ov.style.bottom='';sheet.style.maxHeight='';sheet.style.height='';delete sheet.dataset.fixed;delete sheet.dataset.full;sheet.replaceChildren();
   // إذا كنا في خيار من صفحة رأس، نرجع لصفحته بعد ما يتسكر
@@ -3811,7 +3817,7 @@ ${kind==='in'?'<label for="pr">السعر الإجمالي <small>(اختيار�
 function fsVal(){const v=store('fs');const m={n:1,l:1.15,xl:1.3}[v];if(m)return m;const x=parseFloat(v);return x>=0.7&&x<=1.6?Math.min(x,1.25):1}
 // حجم الخط يكبّر الواجهة كلها (الخط والبطاقات والمسافات) مثل جيمناي
 function vpComp(){const sw=Math.min(screen.width,screen.height),iw=innerWidth;return (/iP(hone|od|ad)/.test(navigator.userAgent)||navigator.maxTouchPoints>1)&&iw>sw+4&&!matchMedia('(orientation:landscape)').matches?iw/sw:1}
-function applyFs(){const R=document.documentElement,z=fsVal()*vpComp();R.style.removeProperty('--fs');R.style.zoom=Math.abs(z-1)<.01?'':z.toFixed(4);try{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){let sa=0;const pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';(document.body||R).append(pr);sa=parseFloat(getComputedStyle(pr).paddingTop)||0;pr.remove();R.style.setProperty('--tbtop',Math.max(6,58/z-sa).toFixed(1)+'px')}else R.style.removeProperty('--tbtop')}catch(e){}}
+function applyFs(){const R=document.documentElement,z=fsVal()*vpComp();R.style.removeProperty('--fs');R.style.zoom=Math.abs(z-1)<.01?'':z.toFixed(4);const zz=Math.abs(z-1)<.01?1:+z.toFixed(4);if(zz!==1){R.style.setProperty('--zh',(innerHeight/zz)+'px');R.style.setProperty('--zw',(innerWidth/zz)+'px')}else{R.style.removeProperty('--zh');R.style.removeProperty('--zw')}try{if(typeof ov!=='undefined'&&ov.classList.contains('on'))fitSheet()}catch(e){}try{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){let sa=0;const pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';(document.body||R).append(pr);sa=parseFloat(getComputedStyle(pr).paddingTop)||0;pr.remove();R.style.setProperty('--tbtop',Math.max(6,58/z-sa).toFixed(1)+'px')}else R.style.removeProperty('--tbtop')}catch(e){}}
 addEventListener('resize',()=>{clearTimeout(applyFs._t);applyFs._t=setTimeout(applyFs,150)});addEventListener('pageshow',applyFs);
 function fsSlider(){const w=el('div','fsl');const cur=fsVal();
   const top=el('div','fst');const vb=el('b',null,'×'+cur.toFixed(2));top.append(el('span',null,'أصغر'),vb,el('span',null,'أكبر'));
