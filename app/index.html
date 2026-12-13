@@ -1385,6 +1385,21 @@ body{color:var(--ink)}
 :root:not([data-theme="dark"]):not([data-skin]) #bnav button:not([aria-current="true"]),:root[data-theme="dark"]:not([data-skin]) #bnav button:not([aria-current="true"]){color:#737373!important}
 :root:not([data-theme="dark"]):not([data-skin]) #bnav button[aria-current="true"],:root:not([data-theme="dark"]):not([data-skin]) #bnav button[aria-current="true"] b{color:#5E9E8D!important}
 :root[data-theme="dark"]:not([data-skin]) #bnav button[aria-current="true"],:root[data-theme="dark"]:not([data-skin]) #bnav button[aria-current="true"] b{color:#78B9A8!important}
+
+/* وسم الأذن مثل جيمناي */
+.gtag{position:relative;flex:none;width:44px;height:48px;margin-top:6px;border-radius:10px 10px 14px 14px;display:grid;place-items:center;padding-top:4px;box-sizing:border-box;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif!important;font-weight:800;font-size:calc(15px*var(--fs,1));line-height:1;box-shadow:0 4px 10px rgba(0,0,0,.08);font-variant-numeric:tabular-nums}
+.gtag.sm{font-size:calc(12px*var(--fs,1))}
+.gtag::before{content:'';position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:18px;height:8px;background:inherit;border-radius:6px 6px 0 0}
+.gtag::after{content:'';position:absolute;top:-3px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--card)}
+/* البطاقة: ارتفاعها مثل جيمناي */
+.tg.tgk{min-height:84px!important;padding:14px!important;justify-content:flex-start!important}
+.tg.tgk .kt{min-height:54px}
+.tg.tgk .kb{font-size:calc(15px*var(--fs,1))!important}
+.tg.tgk .km{font-size:calc(12px*var(--fs,1))!important}
+.tg.tgk .kf{margin-top:auto!important}
+
+.tg.tgk .ksp{display:none!important}
+.tg.tgk .kpill{right:auto!important;left:14px!important;bottom:14px!important}
 </style>
 </head>
 <body>
@@ -2910,7 +2925,7 @@ function tagCard(a,compact){
   const s=a.status==='موجود'&&a.sex==='أنثى'?brState(openBr(a.id)):null;
   if(compact===true){b.classList.add('tnum');b.append(earTag(a.tag,col));if(s)b.append(el('i','bdot '+s.c))}
   else if(compact==='tag'){b.classList.remove('tgl');b.classList.add('tgk');
-    const hd=el('div','kt');hd.append(earTag(a.tag,col));const nm=el('div','kh');nm.append(el('div','kb',a.breed||'سلالة غير محددة'));
+    const hd=el('div','kt');{const g=el('div','gtag',a.tag||'—');g.style.background=col;g.style.color=tagInk(col);if(String(a.tag||'').length>3)g.classList.add('sm');hd.append(g)}const nm=el('div','kh');nm.append(el('div','kb',a.breed||'سلالة غير محددة'));
     const m=el('div','km');m.append(document.createTextNode([a.sex||'—',a.birth?ageClass(amon(a.birth),spOf(a)):''].filter(Boolean).join('، ')));nm.append(m);hd.append(nm);b.append(hd);
     const ft=el('div','kf');if(s)ft.append(el('span','kst '+s.c,s.t));else if(a.status!=='موجود')ft.append(el('span','kst bad',a.status));else{const w=weanLeft(a);if(w!==null&&w<=7)ft.append(el('span','kst warn',w<0?'فطام متأخر':'فطام قريب'))}
     if(spList().length>1){const si=el('span','ksp');si.innerHTML=spArt(spOf(a));ft.append(si)}
