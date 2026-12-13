@@ -642,10 +642,13 @@ body.nofab .fab{display:none}
 
 .mem .nm input.mnm{width:100%;font-weight:700;margin:0 0 4px;padding:8px 10px}
 /* iOS 26: النظام يغبّش أعلى الشاشة في تطبيقات الشاشة الرئيسية، فنخلي المحتوى يبدأ تحت منطقة التغبيش */
-@media (display-mode: standalone){
-  .hd{padding-top:calc(44px + env(safe-area-inset-top,0px))!important}
-  #sbar{height:calc(30px + env(safe-area-inset-top,0px))}
-}
+/* الشريط العلوي ثابت والمحتوى يمشي تحته */
+:root{--tbtop:12px;--tbh:72px}
+@media (display-mode: standalone){:root{--tbtop:28px}}
+.hd .topbar{position:fixed;top:0;left:0;right:0;z-index:30;background:var(--bg);padding:calc(var(--tbtop) + env(safe-area-inset-top,0px)) max(16px,calc(50vw - 264px)) 10px;transition:box-shadow .2s}
+.hd .topbar.scr{box-shadow:0 1px 0 var(--line),0 8px 18px -14px rgba(0,0,0,.35)}
+.hd{padding-top:var(--tbh)!important;z-index:30}
+#sbar{display:none}
 </style>
 </head>
 <body>
@@ -2316,6 +2319,14 @@ auth.onAuthStateChanged(u=>{
 });
 $('#out').onclick=()=>{if(confirm('تسجيل الخروج؟'))auth.signOut()};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// نقيس ارتفاع الشريط العلوي الثابت عشان المحتوى يبدأ تحته، ونضيف ظل خفيف إذا نزلت
+(function(){const R=document.documentElement,tbs=()=>[...document.querySelectorAll('.hd .topbar')];
+  const sync=()=>{const t=tbs().find(x=>x.getBoundingClientRect().height>0);if(t)R.style.setProperty('--tbh',Math.ceil(t.getBoundingClientRect().height)+'px')};
+  const scr=()=>{const y=window.scrollY>4;tbs().forEach(t=>t.classList.toggle('scr',y))};
+  try{const ro=new ResizeObserver(sync);tbs().forEach(t=>ro.observe(t))}catch(e){}
+  addEventListener('resize',sync);addEventListener('scroll',scr,{passive:true});addEventListener('load',sync);setTimeout(sync,300);sync();
+})();
 </script>
 </body>
 </html>
