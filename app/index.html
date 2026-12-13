@@ -728,6 +728,10 @@ details.bev .bk2{color:var(--mute);font-weight:500;margin-inline-start:auto}deta
 .vms{display:inline-flex;gap:4px;background:var(--line);border-radius:12px;padding:3px;margin:0 0 12px}
 .vms button{border:0;background:none;font:inherit;font-size:calc(13.5px*var(--fs,1));padding:7px 16px;border-radius:9px;color:var(--mute);min-height:36px}
 .vms button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 3px #0002}
+
+/* صفحة الرأس تفتح صفحة كاملة */
+.sheet[data-full]::before{display:none!important}
+.sheet[data-full]{max-width:none;border-radius:0!important;padding-top:calc(var(--tbtop,12px) + env(safe-area-inset-top,0px))!important;padding-inline:max(16px,calc(50vw - 264px))}
 </style>
 </head>
 <body>
@@ -1031,9 +1035,9 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.data
 
 /* ---- sheets ---- */
 const ov=$('#ov'),sheet=$('#sheet');
-function fitSheet(){const v=window.visualViewport;if(!v)return;ov.style.top=v.offsetTop+'px';ov.style.height=v.height+'px';ov.style.bottom='auto';const it=($('#sbar')&&$('#sbar').offsetHeight)||0;const mh=Math.round(Math.min(v.height*.94,v.height-it-10));sheet.style.maxHeight=mh+'px';sheet.style.height=sheet.dataset.fixed?Math.min(620,mh)+'px':''}
-function showSheet(n,fixed){if(fixed)sheet.dataset.fixed='1';else delete sheet.dataset.fixed;sheet.replaceChildren(n);ov.classList.add('on');document.documentElement.classList.add('lock');fitSheet();sheet.scrollTop=0}
-function closeSheet(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();ov.classList.remove('on');document.documentElement.classList.remove('lock');ov.style.top=ov.style.height=ov.style.bottom='';sheet.style.maxHeight='';sheet.style.height='';delete sheet.dataset.fixed;sheet.replaceChildren()}
+function fitSheet(){const v=window.visualViewport;if(!v)return;ov.style.top=v.offsetTop+'px';ov.style.height=v.height+'px';ov.style.bottom='auto';const it=($('#sbar')&&$('#sbar').offsetHeight)||0;const mh=Math.round(Math.min(v.height*.94,v.height-it-10));sheet.style.maxHeight=mh+'px';sheet.style.height=sheet.dataset.fixed?Math.min(620,mh)+'px':'';if(sheet.dataset.full){sheet.style.maxHeight=v.height+'px';sheet.style.height=v.height+'px'}}
+function showSheet(n,fixed){if(fixed)sheet.dataset.fixed='1';else delete sheet.dataset.fixed;if(n&&n.classList&&n.classList.contains('apg'))sheet.dataset.full='1';else delete sheet.dataset.full;sheet.replaceChildren(n);ov.classList.add('on');document.documentElement.classList.add('lock');fitSheet();sheet.scrollTop=0}
+function closeSheet(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();ov.classList.remove('on');document.documentElement.classList.remove('lock');ov.style.top=ov.style.height=ov.style.bottom='';sheet.style.maxHeight='';sheet.style.height='';delete sheet.dataset.fixed;delete sheet.dataset.full;sheet.replaceChildren()}
 if(window.visualViewport){visualViewport.addEventListener('resize',()=>{if(ov.classList.contains('on'))fitSheet()});visualViewport.addEventListener('scroll',()=>{if(ov.classList.contains('on'))fitSheet()})}
 const isField=t=>t&&t.closest&&t.closest('input,textarea,select');
 sheet.addEventListener('pointerdown',e=>{const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName)&&!isField(e.target))a.blur()});
@@ -2234,7 +2238,7 @@ function openAnimalPage(id,tab){
   const m=amon(a.birth),lw=lastWeights()[id];
   const info=el('div','ainfo');const bx=(l,v,cls)=>{const x=el('div','ib'+(cls?' '+cls:''));x.append(el('small',null,l),el('b',null,v));info.append(x);return x};
   bx('تاريخ الولادة',a.birth?(a.ageEst?'تقريبي، '+dstr(a.birth):dstr(a.birth)):'—');
-  {const x=bx('العمر',m===null?'—':(m<24?nMon(m):nYr(Math.floor(m/12))+(m%12?' و'+nMon(m%12):'')));x.append(el('em','acls',ageClass(m,sp)+(a.ageEst?' (تقريبي)':'')))}
+  {const x=bx('العمر',m===null?'—':ageStr(a.birth));x.append(el('em','acls',ageClass(m,sp)+(a.ageEst?' (تقريبي)':'')))}
   bx('الحظيرة',gname(a.groupId));bx('النوع',sp);
   if(lw)bx('آخر وزن',lw[lw.length-1].kg+' كجم');
   if(a.status!=='موجود')bx('الحالة',a.status);else{const s=brState(ob);if(s)bx('الحالة',s.t,'st '+s.c)}
