@@ -843,6 +843,14 @@ body{min-height:100vh;min-height:100dvh}
 .apg .atabs::-webkit-scrollbar{display:none}
 .apg .atabs button{flex:none;border-radius:999px!important;padding:9px 16px!important;background:var(--card)!important;color:var(--mute)!important;box-shadow:inset 0 0 0 1px var(--line)!important;font-weight:700}
 .apg .atabs button[aria-pressed=true]{background:var(--acc,#1F5A3A)!important;color:#fff!important;box-shadow:none!important}
+
+/* قائمة خيارات الرأس */
+.amh{display:flex;align-items:center;gap:14px;padding:4px 2px 16px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.amh .etag{width:52px;height:62px}.amh>div:not(.etag)>b{display:block;font-size:calc(19px*var(--fs,1));font-weight:800}.amh>div>small{color:var(--mute);font-size:calc(13px*var(--fs,1))}
+.amg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.amt{display:flex;align-items:center;gap:12px;padding:14px;border:0;border-radius:18px;font:inherit;font-weight:700;font-size:calc(15px*var(--fs,1));text-align:right;color:var(--ink);background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.amt .ai{width:40px;height:40px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--card);color:var(--acc)}
+.amt.danger{color:var(--bad)}.amt.danger .ai{color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
 </style>
 </head>
 <body>
@@ -1150,7 +1158,9 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.data
 const ov=$('#ov'),sheet=$('#sheet');
 function fitSheet(){const v=window.visualViewport;if(!v)return;ov.style.top=v.offsetTop+'px';ov.style.height=v.height+'px';ov.style.bottom='auto';const it=($('#sbar')&&$('#sbar').offsetHeight)||0;const mh=Math.round(Math.min(v.height*.94,v.height-it-10));sheet.style.maxHeight=mh+'px';sheet.style.height=sheet.dataset.fixed?Math.min(620,mh)+'px':'';if(sheet.dataset.full){sheet.style.maxHeight=v.height+'px';sheet.style.height=v.height+'px'}}
 function showSheet(n,fixed){if(fixed)sheet.dataset.fixed='1';else delete sheet.dataset.fixed;if(n&&n.classList&&(n.classList.contains('apg')||window.__fullSheet))sheet.dataset.full='1';else delete sheet.dataset.full;sheet.replaceChildren(n);if(sheet.dataset.full&&!n.classList.contains('apg')){const x=sheet.querySelector('.shh .x');if(x){x.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';x.setAttribute('aria-label','رجوع');x.parentNode.prepend(x);x.parentNode.style.justifyContent='flex-start';x.parentNode.style.gap='12px'}}ov.classList.add('on');document.documentElement.classList.add('lock');fitSheet();sheet.scrollTop=0}
-function closeSheet(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();ov.classList.remove('on');document.documentElement.classList.remove('lock');ov.style.top=ov.style.height=ov.style.bottom='';sheet.style.maxHeight='';sheet.style.height='';delete sheet.dataset.fixed;delete sheet.dataset.full;sheet.replaceChildren()}
+function closeSheet(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();ov.classList.remove('on');document.documentElement.classList.remove('lock');ov.style.top=ov.style.height=ov.style.bottom='';sheet.style.maxHeight='';sheet.style.height='';delete sheet.dataset.fixed;delete sheet.dataset.full;sheet.replaceChildren();
+  // إذا كنا في خيار من صفحة رأس، نرجع لصفحته بعد ما يتسكر
+  if(window.__retAnimal){const r=window.__retAnimal;setTimeout(()=>{if(window.__retAnimal!==r)return;window.__retAnimal=null;if(!ov.classList.contains('on')&&typeof openAnimalPage==='function')openAnimalPage(r)},160)}}
 if(window.visualViewport){visualViewport.addEventListener('resize',()=>{if(ov.classList.contains('on'))fitSheet()});visualViewport.addEventListener('scroll',()=>{if(ov.classList.contains('on'))fitSheet()})}
 const isField=t=>t&&t.closest&&t.closest('input,textarea,select');
 sheet.addEventListener('pointerdown',e=>{const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName)&&!isField(e.target))a.blur()});
@@ -1677,22 +1687,11 @@ function animalCost(a){
 }
 function openAnimal(id){
   const a=aById(id);if(!a)return;
-  const f=mkSheet(alabel(a),'');
-  const kv=(l,v)=>{const r=el('div','kv');r.append(el('span',null,l),el('strong',null,v));r.querySelector('strong').style.direction='rtl';f.append(r)};
-  kv('النوع',spOf(a));kv('الجنس',a.sex||'—');kv('السلالة',a.breed||'—');kv('العمر',ageStr(a.birth)+(a.birth?' ('+dstr(a.birth)+')':''));kv('الحظيرة',gname(a.groupId));
-  kv('الحالة',a.status+(a.status==='موجود'&&openBr(a.id)?'، '+brState(openBr(a.id)).t:''));
-  if(a.src==='ولادة'){const m=aById(a.motherId),fa=aById(a.fatherId);kv('الأم',m?alabel(m):'—');if(a.fatherId)kv('الأب',fa?alabel(fa):'—')}
-  else if(a.src==='شراء')kv('الشراء',dstr(a.boughtAt)+'، '+fmt(a.buyPrice||0));
-  const w=lastWeights()[a.id];if(w){const l=w[w.length-1];kv('آخر وزن',l.kg+' كجم، '+dstr(l.date));if(w.length>1){const p=w[w.length-2],d=dayDiff(p.date,l.date);if(d>0)kv('النمو اليومي',Math.round((l.kg-p.kg)/d*1000)+' جم/يوم')}}
-  const pr=openBr(a.id);if(pr)kv('الولادة المتوقعة',dstr(pr.expected));if(a.tag2)kv('الرقم الثانوي',a.tag2);
-  const kids=H.an.filter(x=>x.motherId===a.id||x.fatherId===a.id).length;if(kids)kv('المواليد',nHd(kids));
-  const cost=animalCost(a);if(cost)kv('التكلفة (شراء + علاج)',fmt(cost));
-  if(a.status==='مباع'){kv('البيع',dstr(a.soldAt)+'، '+fmt(a.salePrice||0));if(cost)kv('الربح',fmt((a.salePrice||0)-cost))}
-  if(a.note)kv('ملاحظة',a.note);
-  const hs=H.he.filter(h=>h.target&&(h.target.t==='all'||(h.target.t==='ids'&&(h.target.ids||[]).includes(a.id))||(h.target.t==='group'&&h.target.id===a.groupId))).sort((x,y)=>(y.date||'').localeCompare(x.date||'')).slice(0,4);
-  if(hs.length){f.append(el('div','grp','آخر العلاجات والتطعيمات'));hs.forEach(h=>{const r=el('div','kv');r.append(el('span',null,(HKI[h.kind]||'')+' '+(h.name||h.kind)),el('strong',null,dstr(h.date)));r.querySelector('strong').style.direction='rtl';f.append(r)})}
-  const act=(t,fn,cls)=>{const b=el('button','act'+(cls?' '+cls:''),t);b.type='button';b.onclick=()=>{closeSheet();setTimeout(fn,30)};f.append(b)};
-  const box=el('div');box.style.marginTop='12px';f.append(box);
+  const f=mkSheet('خيارات الرأس','');
+  {const hd=el('div','amh');hd.append(earTag(a.tag,tcol(a)));const t=el('div');t.append(el('b',null,(a.breed||spOf(a))),el('small',null,[a.sex,a.birth?ageClass(amon(a.birth),spOf(a)):'',a.status!=='موجود'?a.status:''].filter(Boolean).join('، ')));hd.append(t);f.append(hd)}
+  const grid=el('div','amg');f.append(grid);
+  const AIC={'⚖':'scale','💉':'syringe','🐏':'rings','💰':'coin','🔪':'knife','🕊':'broken','✏':'edit','🗑':'trash'};
+  const act=(t,fn,cls)=>{const k=t.split(' ')[0],lbl=t.slice(k.length).trim();const b=el('button','amt'+(cls?' '+cls:''));b.type='button';const i=el('span','ai');i.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(TI[AIC[k]]||TI.sheep)+'</svg>';b.append(i,el('span',null,lbl));b.onclick=()=>{closeSheet();window.__retAnimal=a.id;setTimeout(()=>{window.__fullSheet=true;try{fn()}finally{window.__fullSheet=false}},30)};grid.append(b)};
   if(a.status==='موجود'){
     act('⚖ تسجيل وزن',()=>openWeights([a.id]));act('💉 تطعيم / علاج',()=>openHealth([a.id]));
     if(a.sex==='أنثى'&&!openBr(a.id))act('🐏 تسجيل تقريع',()=>openBreeding(a.id));
@@ -2346,7 +2345,11 @@ const TI={
  steth:'<path d="M6 3v6a5 5 0 0 0 10 0V3"/><path d="M11 14v2.5a4 4 0 0 0 8 0V14"/><circle cx="19" cy="12" r="2"/>',
  scale:'<path d="M12 4v16M6 20h12M5 7.5h14"/><path d="m7 7.5-3 6.5h6zM17 7.5l-3 6.5h6z"/>',
  barn:'<path d="M3.5 11 12 4l8.5 7v9.5h-17z"/><path d="M9 20.5v-6h6v6M9 14.5l6 6M15 14.5l-6 6"/>',
- chart:'<path d="M4 20.5h16M6.5 17v-6M11 17V6M15.5 17v-8M20 17v-4"/>'
+ chart:'<path d="M4 20.5h16M6.5 17v-6M11 17V6M15.5 17v-8M20 17v-4"/>',
+ edit:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+ coin:'<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.9 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5V8M12 16v1.5"/>',
+ knife:'<path d="M14 3 4 13l3 3 10-10c1.5-1.5 1.5-3.5 0-5z"/><path d="m7 16 2 5 3-1-2-4"/>'
 };
 const TMAP={lamb:'sheep',vacc:'syringe',sick:'clip',fem:'fem',mal:'male',near:'cal',push:'heart',mated:'rings',mate:'book',nopush:'minus',nop:'minus',wean:'bottle',nurs:'drop',twin:'twins',unp:'slash',dead:'broken',prev:'shield',chk:'steth',fat:'scale',wts:'scale',pens:'barn',reps:'chart',birth:'bottle',abort:'broken',sold:'chart'};
 const TGRP={push:'br',mated:'br',mate:'br',near:'br',nopush:'br',twin:'br',nurs:'br',wean:'herd',lamb:'herd',fem:'herd',mal:'herd',vacc:'hl',sick:'hl',prev:'hl',chk:'hl',dead:'loss',unp:'loss',fat:'tool',wts:'tool',pens:'tool',reps:'tool'};
