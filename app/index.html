@@ -23,7 +23,7 @@ function wideHunt(){const H=document.documentElement,W=Math.min(screen.width,scr
   const leaf=out.filter(e=>!out.some(o=>o!==e&&e.contains(o)));
   const desc=leaf.slice(0,4).map(e=>{const r=e.getBoundingClientRect();let n=e.tagName.toLowerCase();if(e.id)n+='#'+e.id;if(typeof e.className==='string'&&e.className)n+='.'+e.className.trim().split(/\s+/).join('.');const p=e.parentElement;return n+'<'+(p&&typeof p.className==='string'?p.className.split(' ')[0]:'')+' ['+Math.round(r.left-L0)+','+Math.round(r.right-L0)+'] '+(e.textContent||'').trim().slice(0,12)}).join(' | ');
   H.style.width=old;return (leaf.length?leaf.length+': ':'لا شي ')+desc}
-const APPV='104';
+const APPV='105';
 // إجبار عرض الصفحة = عرض الشاشة (يمنع الآيفون من تصغير التطبيق)
 (function(){const m=document.querySelector('meta[name=viewport]');if(!m)return;const fix=()=>{const w=Math.min(screen.width,screen.height)===screen.width||!/iP(hone|od)/.test(navigator.userAgent)?screen.width:screen.height;m.setAttribute('content','width='+(matchMedia('(orientation:landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height))+', initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no')};fix();addEventListener('orientationchange',()=>setTimeout(fix,200))})();
 try{(function(){var r=document.documentElement,m=localStorage.getItem('mode'),k=localStorage.getItem('skin');if(m!=='light'&&m!=='dark')m=(k==='night'||k==='gold')?'dark':(k?'light':(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));r.setAttribute('data-theme',m);r.style.colorScheme=m;var fv=localStorage.getItem('fs'),f={n:1,l:1.15,xl:1.3}[fv]||parseFloat(fv);if(f>=0.7&&f<=1.6&&f!==1)r.style.zoom=Math.min(f,1.25)})()}catch(e){}</script>
@@ -2050,6 +2050,23 @@ select{max-width:100%}
 .sheet input+input,.sheet .chips+input,.sheet .chips+select,.sheet input+.chips{margin-top:10px!important}
 
 :root:not(#z):not(#zz):not(#zzz) .sheet .fgrp input+input,:root:not(#z):not(#zz):not(#zzz) .sheet .fgrp .chips+input,:root:not(#z):not(#zz):not(#zzz) .sheet .fgrp input+select,:root:not(#z):not(#zz):not(#zzz) .sheet .fgrp select+input,:root:not(#z):not(#zz):not(#zzz) .sheet input+input{margin-top:10px!important}
+
+/* زر البحث في الرئيسية: نفس ارتفاع وشكل خانة البحث */
+:root:not(#z):not(#zz):not(#zzz) #hView .hsch:not(.gsr){height:44px!important;min-height:44px!important;gap:10px!important;align-items:center!important}
+:root:not(#z):not(#zz):not(#zzz) #hView .hsch:not(.gsr) input{height:44px!important;min-height:44px!important;border-radius:999px!important;box-sizing:border-box!important}
+:root:not(#z):not(#zz):not(#zzz) .hsgo{width:44px!important;height:44px!important;min-width:44px!important;border-radius:999px!important;flex:none!important}
+/* الشريط السفلي أقرب لطرف الشاشة */
+:root:not(#z):not(#zz):not(#zzz) #bnav{bottom:max(10px,calc(env(safe-area-inset-bottom,0px) - 8px))!important}
+/* لوحة الفلاتر: أزرار بنفس المقاس وبدون خلفيات باهتة */
+:root:not(#z):not(#zz):not(#zzz) .hfp .hs{-webkit-mask-image:none!important;mask-image:none!important;background:none!important;gap:8px!important;padding:0!important;margin:0 0 10px!important;flex-wrap:wrap!important}
+:root:not(#z):not(#zz):not(#zzz) .hfp .hs::before,:root:not(#z):not(#zz):not(#zzz) .hfp .hs::after{display:none!important}
+:root:not(#z):not(#zz):not(#zzz) #hView .hfp .hs .chip,:root:not(#z):not(#zz):not(#zzz) .hfp .hs .chip{height:36px!important;min-height:36px!important;padding:0 14px!important;font-size:calc(13px*var(--fs,1))!important;background:#EFECE6!important;color:#1F1E1C!important;box-shadow:none!important;border:0!important;display:inline-flex!important;align-items:center!important}
+:root:not(#z):not(#zz):not(#zzz)[data-theme=dark] .hfp .hs .chip{background:#2C2C28!important;color:#F4F1EA!important}
+:root:not(#z):not(#zz):not(#zzz) .hfp .hs .chip.on,:root:not(#z):not(#zz):not(#zzz) .hfp .hs .chip[aria-pressed=true]{background:#225145!important;color:#fff!important}
+:root:not(#z):not(#zz):not(#zzz)[data-theme=dark] .hfp .hs .chip.on,:root:not(#z):not(#zz):not(#zzz)[data-theme=dark] .hfp .hs .chip[aria-pressed=true]{background:#78B9A8!important;color:#10251F!important}
+:root:not(#z):not(#zz):not(#zzz) .hfp .hxl{width:100%!important;height:44px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;border-radius:999px!important;border:0!important;background:color-mix(in srgb,#78B9A8 16%,transparent)!important;color:#3E7F6E!important;font-size:calc(14px*var(--fs,1))!important;font-weight:700!important;padding:0 16px!important}
+:root:not(#z):not(#zz):not(#zzz)[data-theme=dark] .hfp .hxl{color:#9FD3C5!important}
+:root:not(#z):not(#zz):not(#zzz) .hfp .hfa{border-top:1px solid var(--line);padding-top:12px!important;margin-top:4px!important}
 </style>
 </head>
 <body>
@@ -3331,7 +3348,7 @@ function flockPage(){
   fl.append(chipRow([['all','الذكور والإناث'],['ذكر','♂ ذكور'],['أنثى','♀ إناث']],HS.sex,k=>{HS.sex=k;renderHerd()}));
   fl.append(chipRow([['all','كل الحظائر'],...H.gr.map(g=>[g.id,g.name]),['none','بدون حظيرة']],HS.grp,k=>{HS.grp=k;renderHerd()}));
   {const ac=el('div','hfa');
-   const xl=el('button','hxl','تصدير إكسل ونسخة احتياطية');xl.type='button';xl.onclick=()=>{setSec('fin');S.tab='sum';render();setTimeout(()=>{const b=document.querySelector('#backupCard');b&&b.scrollIntoView()},200)};xl.textContent='تصدير إكسل';
+   const xl=el('button','hxl');xl.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>تصدير إكسل ونسخة احتياطية</span>';xl.type='button';xl.onclick=()=>{setSec('fin');S.tab='sum';render();setTimeout(()=>{const b=document.querySelector('#backupCard');b&&b.scrollIntoView()},200)};xl.textContent='تصدير إكسل';
    ac.append(xl);fl.append(ac)}
   fl.classList.add('hfp');
   fb.onclick=()=>{HS.fo=!HS.fo;fl.style.display=HS.fo?'block':'none';fb.classList.toggle('on',HS.fo)};{const w=el('div','gsrow');bar.replaceWith(w);w.append(bar,fb);fb.classList.add('gfb');fb.insertAdjacentHTML('beforeend','<span>الفلاتر</span>')}v.append(fl);
