@@ -23,7 +23,7 @@ function wideHunt(){const H=document.documentElement,W=Math.min(screen.width,scr
   const leaf=out.filter(e=>!out.some(o=>o!==e&&e.contains(o)));
   const desc=leaf.slice(0,4).map(e=>{const r=e.getBoundingClientRect();let n=e.tagName.toLowerCase();if(e.id)n+='#'+e.id;if(typeof e.className==='string'&&e.className)n+='.'+e.className.trim().split(/\s+/).join('.');const p=e.parentElement;return n+'<'+(p&&typeof p.className==='string'?p.className.split(' ')[0]:'')+' ['+Math.round(r.left-L0)+','+Math.round(r.right-L0)+'] '+(e.textContent||'').trim().slice(0,12)}).join(' | ');
   H.style.width=old;return (leaf.length?leaf.length+': ':'لا شي ')+desc}
-const APPV='115';
+const APPV='116';
 // إجبار عرض الصفحة = عرض الشاشة (يمنع الآيفون من تصغير التطبيق)
 (function(){const m=document.querySelector('meta[name=viewport]');if(!m)return;const fix=()=>{const w=Math.min(screen.width,screen.height)===screen.width||!/iP(hone|od)/.test(navigator.userAgent)?screen.width:screen.height;m.setAttribute('content','width='+(matchMedia('(orientation:landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height))+', initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no')};fix();addEventListener('orientationchange',()=>setTimeout(fix,200))})();
 try{(function(){var r=document.documentElement,m=localStorage.getItem('mode'),k=localStorage.getItem('skin');if(m!=='light'&&m!=='dark')m=(k==='night'||k==='gold')?'dark':(k?'light':(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));r.setAttribute('data-theme',m);r.style.colorScheme=m;var fv=localStorage.getItem('fs'),f={n:1,l:1.15,xl:1.3}[fv]||parseFloat(fv);if(f>=0.7&&f<=1.6&&f!==1)r.style.zoom=Math.min(f,1.25)})()}catch(e){}</script>
@@ -2129,6 +2129,13 @@ select{max-width:100%}
 :root:not(#z):not(#zz) .kadd{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;height:46px!important;min-height:0!important;margin:10px 0 0!important;border:0!important;border-radius:999px!important;background:#E3EFEA!important;color:#225145!important;font-weight:700!important;font-size:calc(15px*var(--fs,1))!important;box-shadow:none!important}
 :root:not(#z):not(#zz)[data-theme=dark] .kadd{background:#24352F!important;color:#9FD3C2!important}
 :root:not(#z):not(#zz):not(#zzz):not([data-theme=dark]) .sheet .fgrp .krow input:not([type=checkbox]){background:#F4F1EB!important;border-color:transparent!important}
+
+/* صفحة الراس اللي لها صورة: الصورة أكبر وتطلع تحت شريط الحالة */
+:root:not(#z) .apg .ahero.hasph{min-height:min(calc(var(--vw1,1vw)*112),470px)!important}
+:root:not(#z) .apg .ahero.hasph .astb{opacity:0;transition:opacity .2s}
+:root:not(#z) .apg .ahero.hasph .astb.on{opacity:1}
+:root:not(#z) .apg .ahero.hasph::after{background:linear-gradient(180deg,rgba(0,0,0,.4) 0%,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 70%,rgba(0,0,0,.25) 100%)!important;z-index:1}
+:root:not(#z) .apg .ahero.hasph .hbar,:root:not(#z) .apg .ahero.hasph .hfoot{z-index:2;position:relative}
 </style>
 </head>
 <body>
@@ -3737,7 +3744,8 @@ function openAnimalPage(id,tab){
   // ===== رأس الصفحة: صورة/وسم بعرض كامل مع أزرار زجاجية =====
   const ic=n=>'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+n+'</svg>';
   const hero=el('div','ahero');hero.style.setProperty('--tc2',col);{const sb=el('div','astb');sb.style.background=col;hero.append(sb)}
-  if(a.photo){const im=new Image();im.src=a.photo;im.alt='صورة الرأس';im.className='hph';hero.append(im);hero.classList.add('hasph')}
+  if(a.photo){const im=new Image();im.src=a.photo;im.alt='صورة الرأس';im.className='hph';hero.append(im);hero.classList.add('hasph');
+    {const sb=hero.querySelector('.astb');const fn=e=>{if(!hero.isConnected){document.removeEventListener('scroll',fn,true);return}const t=e.target;if(!t||!t.contains||!t.contains(hero))return;const st=t===document?window.scrollY:t.scrollTop;sb.classList.toggle('on',st>hero.offsetHeight-90)};document.addEventListener('scroll',fn,true)}}
   else{const art=el('div','hart');art.innerHTML=spArt(sp);hero.append(art);const et=earTag(a.tag,col);et.classList.add('hetag');hero.append(et)}
   const hb=el('div','hbar');const cl=el('button','glass');cl.type='button';cl.setAttribute('aria-label','رجوع');cl.innerHTML=ic('<path d="M5 12h14M13 6l6 6-6 6"/>');cl.onclick=closeSheet;
   const more=el('button','glass');more.type='button';more.setAttribute('aria-label','خيارات الرأس');more.innerHTML=ic('<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>');more.onclick=()=>{closeSheet();setTimeout(()=>openAnimal(id),30)};
