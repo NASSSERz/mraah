@@ -23,7 +23,7 @@ function wideHunt(){const H=document.documentElement,W=Math.min(screen.width,scr
   const leaf=out.filter(e=>!out.some(o=>o!==e&&e.contains(o)));
   const desc=leaf.slice(0,4).map(e=>{const r=e.getBoundingClientRect();let n=e.tagName.toLowerCase();if(e.id)n+='#'+e.id;if(typeof e.className==='string'&&e.className)n+='.'+e.className.trim().split(/\s+/).join('.');const p=e.parentElement;return n+'<'+(p&&typeof p.className==='string'?p.className.split(' ')[0]:'')+' ['+Math.round(r.left-L0)+','+Math.round(r.right-L0)+'] '+(e.textContent||'').trim().slice(0,12)}).join(' | ');
   H.style.width=old;return (leaf.length?leaf.length+': ':'لا شي ')+desc}
-const APPV='97';
+const APPV='98';
 // إجبار عرض الصفحة = عرض الشاشة (يمنع الآيفون من تصغير التطبيق)
 (function(){const m=document.querySelector('meta[name=viewport]');if(!m)return;const fix=()=>{const w=Math.min(screen.width,screen.height)===screen.width||!/iP(hone|od)/.test(navigator.userAgent)?screen.width:screen.height;m.setAttribute('content','width='+(matchMedia('(orientation:landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height))+', initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no')};fix();addEventListener('orientationchange',()=>setTimeout(fix,200))})();
 try{(function(){var r=document.documentElement,m=localStorage.getItem('mode'),k=localStorage.getItem('skin');if(m!=='light'&&m!=='dark')m=(k==='night'||k==='gold')?'dark':(k?'light':(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));r.setAttribute('data-theme',m);r.style.colorScheme=m;var fv=localStorage.getItem('fs'),f={n:1,l:1.15,xl:1.3}[fv]||parseFloat(fv);if(f>=0.7&&f<=1.6&&f!==1)r.style.zoom=Math.min(f,1.25)})()}catch(e){}</script>
@@ -3161,7 +3161,7 @@ const TCOL={'احمر':'#e03131','أحمر':'#e03131','برتقالي':'#f5821f'
 const tcol=a=>TCOL[a.color]||breedColor(a.breed);
 function breedColor(b){b=b||'';const bs=[...new Set(H.an.map(a=>a.breed||'').filter(Boolean))].sort();const i=bs.indexOf(b);return i<0?PALETTE[9]:PALETTE[i%9]}
 function amon(b){if(!b)return null;const d=dayDiff(b,today());return d<0?null:Math.floor(d/30.44)}
-const isAdultF=a=>a.sex==='أنثى'&&(amon(a.birth)===null||amon(a.birth)>=8);
+const isAdultF=a=>a.sex==='أنثى'&&(amon(a.birth)===null||amon(a.birth)>=8),notLambF=a=>a.sex==='أنثى'&&(amon(a.birth)===null||amon(a.birth)>=6);
 const births=()=>H.br.filter(b=>b.status==='ولدت');
 function motherSet(fn){const ids=new Set(births().filter(fn).map(b=>b.femaleId));return alive().filter(a=>ids.has(a.id))}
 const HCATS=[
@@ -3174,7 +3174,7 @@ const HCATS=[
  ['push','🌱','الدافع',()=>pushList().length,{list:()=>pushList(),note:'الإناث اللي تأكد حملها.'}],
  ['mated','🐏','المقرّعة',()=>mateList().length,{list:()=>mateList(),note:'إناث تقرّعت وما تأكد حملها للحين. افتح الرأس وأكّد الحمل أو سجّلها غير دافع.'}],
  ['mate','📒','سجل التقريع',()=>0,{view:()=>breedView()}],
- ['nopush','⭕','غير دافع',()=>alive().filter(a=>inSp(a)&&isAdultF(a)&&!openBr(a.id)).length,{list:()=>alive().filter(a=>inSp(a)&&isAdultF(a)&&!openBr(a.id)),note:'إناث بالغة ما هي مقرّعة ولا دافع.'}],
+ ['nopush','⭕','غير دافع',()=>alive().filter(a=>inSp(a)&&notLambF(a)&&!openBr(a.id)).length,{list:()=>alive().filter(a=>inSp(a)&&notLambF(a)&&!openBr(a.id)),note:'الإناث اللي أعمارها 6 أشهر وفوق (غير البهم) وما هي مقرّعة ولا دافع.'}],
  ['wean','🍼','الفطام',()=>weanList().filter(inSp).length,{list:()=>weanList().filter(inSp),note:'البهم اللي موعد فطامها خلال أسبوع أو فات. افتح الرأس وسجّل الفطام.'}],
  ['nurs','🍼','المرضعات',()=>nursList().filter(inSp).length,{list:()=>nursList().filter(inSp),note:'إناث ولدت خلال آخر 90 يوم.'}],
  ['twin','🐑🐑','المتاومة',()=>motherSet(b=>(b.kidsTotal||0)>=2).filter(inSp).length,{list:()=>motherSet(b=>(b.kidsTotal||0)>=2).filter(inSp),note:'إناث ولدت توأم أو أكثر.'}],
