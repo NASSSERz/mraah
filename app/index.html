@@ -23,7 +23,7 @@ function wideHunt(){const H=document.documentElement,W=Math.min(screen.width,scr
   const leaf=out.filter(e=>!out.some(o=>o!==e&&e.contains(o)));
   const desc=leaf.slice(0,4).map(e=>{const r=e.getBoundingClientRect();let n=e.tagName.toLowerCase();if(e.id)n+='#'+e.id;if(typeof e.className==='string'&&e.className)n+='.'+e.className.trim().split(/\s+/).join('.');const p=e.parentElement;return n+'<'+(p&&typeof p.className==='string'?p.className.split(' ')[0]:'')+' ['+Math.round(r.left-L0)+','+Math.round(r.right-L0)+'] '+(e.textContent||'').trim().slice(0,12)}).join(' | ');
   H.style.width=old;return (leaf.length?leaf.length+': ':'لا شي ')+desc}
-const APPV='96';
+const APPV='97';
 // إجبار عرض الصفحة = عرض الشاشة (يمنع الآيفون من تصغير التطبيق)
 (function(){const m=document.querySelector('meta[name=viewport]');if(!m)return;const fix=()=>{const w=Math.min(screen.width,screen.height)===screen.width||!/iP(hone|od)/.test(navigator.userAgent)?screen.width:screen.height;m.setAttribute('content','width='+(matchMedia('(orientation:landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height))+', initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no')};fix();addEventListener('orientationchange',()=>setTimeout(fix,200))})();
 try{(function(){var r=document.documentElement,m=localStorage.getItem('mode'),k=localStorage.getItem('skin');if(m!=='light'&&m!=='dark')m=(k==='night'||k==='gold')?'dark':(k?'light':(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));r.setAttribute('data-theme',m);r.style.colorScheme=m;var fv=localStorage.getItem('fs'),f={n:1,l:1.15,xl:1.3}[fv]||parseFloat(fv);if(f>=0.7&&f<=1.6&&f!==1)r.style.zoom=Math.min(f,1.25)})()}catch(e){}</script>
@@ -1977,6 +1977,15 @@ select{max-width:100%}
 :root:not(#z) .hd~* .gsrow,:root:not(#z) div.gsrow{height:auto!important;min-height:44px!important;overflow:visible!important}
 :root:not(#z) div.gsrow>.hsch.gsr{height:44px!important;min-height:44px!important;max-height:none!important;flex:1!important;box-sizing:border-box!important}
 :root:not(#z) div.gsrow>.gfb{margin:0!important;align-self:center!important}
+
+/* شارة العدد */
+:root:not(#z) .gbar>.gcnt{display:inline-flex!important;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 6px 0 14px;border-radius:999px;background:var(--card);box-shadow:0 4px 20px -2px rgba(45,42,38,.05)}
+:root:not(#z)[data-theme=dark] .gbar>.gcnt{background:#22221F;box-shadow:none}
+.gcnt .gci{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,#78B9A8 18%,transparent);color:#5E9E8D;font-style:normal}
+.gcnt .gct{display:flex;flex-direction:column;line-height:1.05}
+.gcnt .gct small{font-size:calc(10.5px*var(--fs,1));color:var(--mute);font-weight:600}
+:root:not(#z) .gcnt .gct b.cnt{font-size:calc(18px*var(--fs,1))!important;font-weight:800!important;color:var(--ink)!important;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif}
+.gcnt em{font-style:normal;font-size:calc(12.5px*var(--fs,1));color:var(--mute);font-weight:600;align-self:flex-end;padding-bottom:7px}
 </style>
 </head>
 <body>
@@ -3204,7 +3213,7 @@ function gridCls(){const v=vmode();return 'tgrid'+(HS.numOnly?' num':(v==='list'
 function gridInto(box,list,note,noTg){
   box.replaceChildren();
   if(note){const d=el('div','cdef');d.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';d.append(el('span',null,note));box.append(d)}
-  const bar=el('div','gbar');{const sp=el('span',null,'العدد: ');sp.append(el('b','cnt',nHd(list.length)));bar.append(sp)}
+  const bar=el('div','gbar');{const n=list.length,sp=el('span','gcnt');const ic=el('i','gci');ic.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>';const tx=el('span','gct');tx.append(el('small',null,'العدد'),el('b','cnt',String(n)));sp.append(ic,tx,el('em',null,n===2?'رأسين':n>=3&&n<=10?'رؤوس':'رأس'));bar.append(sp)}
   box.append(bar);bar.append(vmSwitch(()=>gridInto(box,list,note,noTg)));
   if(!list.length){box.append(emptyArt('fence','ما فيه رؤوس هنا'));return}
   const g=el('div',gridCls());list.slice().sort((x,y)=>(y.createdAt||0)-(x.createdAt||0)).forEach(a=>g.append(tagCard(a,tgMode())));box.append(g);
