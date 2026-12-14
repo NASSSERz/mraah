@@ -23,7 +23,7 @@ function wideHunt(){const H=document.documentElement,W=Math.min(screen.width,scr
   const leaf=out.filter(e=>!out.some(o=>o!==e&&e.contains(o)));
   const desc=leaf.slice(0,4).map(e=>{const r=e.getBoundingClientRect();let n=e.tagName.toLowerCase();if(e.id)n+='#'+e.id;if(typeof e.className==='string'&&e.className)n+='.'+e.className.trim().split(/\s+/).join('.');const p=e.parentElement;return n+'<'+(p&&typeof p.className==='string'?p.className.split(' ')[0]:'')+' ['+Math.round(r.left-L0)+','+Math.round(r.right-L0)+'] '+(e.textContent||'').trim().slice(0,12)}).join(' | ');
   H.style.width=old;return (leaf.length?leaf.length+': ':'لا شي ')+desc}
-const APPV='114';
+const APPV='115';
 // إجبار عرض الصفحة = عرض الشاشة (يمنع الآيفون من تصغير التطبيق)
 (function(){const m=document.querySelector('meta[name=viewport]');if(!m)return;const fix=()=>{const w=Math.min(screen.width,screen.height)===screen.width||!/iP(hone|od)/.test(navigator.userAgent)?screen.width:screen.height;m.setAttribute('content','width='+(matchMedia('(orientation:landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height))+', initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no')};fix();addEventListener('orientationchange',()=>setTimeout(fix,200))})();
 try{(function(){var r=document.documentElement,m=localStorage.getItem('mode'),k=localStorage.getItem('skin');if(m!=='light'&&m!=='dark')m=(k==='night'||k==='gold')?'dark':(k?'light':(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));r.setAttribute('data-theme',m);r.style.colorScheme=m;var fv=localStorage.getItem('fs'),f={n:1,l:1.15,xl:1.3}[fv]||parseFloat(fv);if(f>=0.7&&f<=1.6&&f!==1)r.style.zoom=Math.min(f,1.25)})()}catch(e){}</script>
@@ -2109,6 +2109,26 @@ select{max-width:100%}
 :root:not(#z) #login form{margin:auto!important;animation:none!important}
 :root:not(#z) #login #fl2{width:100%}
 :root:not(#z):not(#zz):not(#zzz) .hsgo{padding:0!important}
+
+/* بطاقات المواليد في تسجيل الولادة */
+#ks{display:flex;flex-direction:column;gap:10px}
+:root:not(#z) .kcard{background:var(--card);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 10px rgba(45,42,38,.05)}
+:root:not(#z)[data-theme=dark] .kcard{background:#22221F;box-shadow:none}
+.khd{display:flex;align-items:center;justify-content:space-between;min-height:28px}
+.khd b{font-size:calc(15px*var(--fs,1));font-weight:700;color:var(--ink)}
+:root:not(#z) .kx{width:32px!important;height:32px!important;min-height:0!important;padding:0!important;border-radius:50%!important;border:0!important;background:rgba(179,55,47,.1)!important;color:#B3372F!important;display:grid!important;place-items:center!important;margin:0!important}
+.kseg{display:flex;padding:4px;border-radius:999px;background:#EFECE6;gap:0}
+[data-theme=dark] .kseg{background:#2C2C28}
+:root:not(#z) .kseg button{flex:1;height:38px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--mute)!important;font-weight:600!important;font-size:calc(15px*var(--fs,1))!important;box-shadow:none!important}
+:root:not(#z) .kseg button[aria-pressed=true]{background:#fff!important;color:#225145!important;box-shadow:0 2px 6px rgba(0,0,0,.08)!important}
+:root:not(#z)[data-theme=dark] .kseg button[aria-pressed=true]{background:#3A3A35!important;color:#E7EFE9!important}
+.krow{display:flex;gap:8px;align-items:stretch}
+:root:not(#z):not(#zz) .krow input{flex:1;min-width:0;margin:0!important;height:46px!important}
+:root:not(#z):not(#zz) .kdead{flex:none;height:46px!important;min-height:0!important;margin:0!important;padding:0 16px!important;border-radius:14px!important;border:1px solid var(--line)!important;background:transparent!important;color:var(--mute)!important;font-weight:600!important;box-shadow:none!important}
+:root:not(#z):not(#zz) .kdead[aria-pressed=true]{background:rgba(179,55,47,.12)!important;border-color:transparent!important;color:#B3372F!important}
+:root:not(#z):not(#zz) .kadd{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;height:46px!important;min-height:0!important;margin:10px 0 0!important;border:0!important;border-radius:999px!important;background:#E3EFEA!important;color:#225145!important;font-weight:700!important;font-size:calc(15px*var(--fs,1))!important;box-shadow:none!important}
+:root:not(#z):not(#zz)[data-theme=dark] .kadd{background:#24352F!important;color:#9FD3C2!important}
+:root:not(#z):not(#zz):not(#zzz):not([data-theme=dark]) .sheet .fgrp .krow input:not([type=checkbox]){background:#F4F1EB!important;border-color:transparent!important}
 </style>
 </head>
 <body>
@@ -3513,14 +3533,16 @@ function brSet(b,status,done){const msg={'حامل':'تأكيد: الحمل مؤ
   commit([['breeding',b.id,x,true]]).then(()=>{toast(status==='حامل'?'صارت دافع ✓':'تم ✓');done&&done()}).catch(e=>alert(why(e&&e.code)))}
 function openBirth(b){
   const mom=aById(b.femaleId),kids=[{sex:'أنثى',tag:'',dead:false}];
-  const f=mkSheet('تسجيل ولادة',`<div class="hint" style="text-align:right;color:var(--ink)">الأم: <b id="mm"></b><br>الفحل: <b id="fm"></b></div><label for="dt">تاريخ الولادة</label><input id="dt" type="date"><label>المواليد <small>(اضغط على الجنس عشان تغيره)</small></label><div id="ks"></div>
-<button type="button" class="bigbtn" id="ak">+ مولود</button><label>لون الوسم</label><div id="kcl"></div><div class="hint">المواليد ينضافون للحلال مربوطين بأمهم وأبوهم. الرقم اختياري، وتقدر تخصص لهم رقم بعدين.</div><div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ الولادة</button>`);
+  const f=mkSheet('تسجيل ولادة',`<div class="hint" style="text-align:right;color:var(--ink)">الأم: <b id="mm"></b><br>الفحل: <b id="fm"></b></div><label for="dt">تاريخ الولادة</label><input id="dt" type="date"><label>المواليد</label><div id="ks"></div>
+<button type="button" class="kadd" id="ak"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>إضافة مولود</button><label>لون الوسم</label><div id="kcl"></div><div class="hint">المواليد ينضافون للحلال مربوطين بأمهم وأبوهم. الرقم اختياري، وتقدر تخصص لهم رقم بعدين.</div><div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ الولادة</button>`);
   const q=x=>f.querySelector(x);q('#mm').textContent=alabel(mom);q('#fm').textContent=ramName(b);q('#dt').value=today();
-  const paint=()=>{const ks=q('#ks');ks.replaceChildren();kids.forEach((k,i)=>{const r=el('div','kidr');
-    const s=el('button','chip',k.sex==='أنثى'?'♀ أنثى':'♂ ذكر');s.type='button';s.onclick=()=>{k.sex=k.sex==='أنثى'?'ذكر':'أنثى';paint()};
-    const t=document.createElement('input');t.type='text';t.placeholder='الرقم (اختياري)';t.value=k.tag;t.oninput=()=>k.tag=t.value.trim();t.size=1;
-    const d=el('button','chip','نافق');d.type='button';d.setAttribute('aria-pressed',String(k.dead));d.onclick=()=>{k.dead=!k.dead;paint()};
-    const x=el('button','chip','✕');x.type='button';x.setAttribute('aria-label','حذف المولود');x.onclick=()=>{kids.splice(i,1);paint()};r.append(s,t,d,x);ks.append(r)})};paint();
+  const paint=()=>{const ks=q('#ks');ks.replaceChildren();kids.forEach((k,i)=>{const r=el('div','kcard');
+    const hd=el('div','khd');hd.append(el('b','',kids.length>1?'المولود '+(i+1):'المولود'));
+    if(kids.length>1){const x=el('button','kx');x.type='button';x.setAttribute('aria-label','حذف المولود');x.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';x.onclick=()=>{kids.splice(i,1);paint()};hd.append(x)}
+    const sg=el('div','kseg');[['أنثى','♀ أنثى'],['ذكر','♂ ذكر']].forEach(([v,t])=>{const o=el('button','',t);o.type='button';o.setAttribute('aria-pressed',String(k.sex===v));o.onclick=()=>{k.sex=v;paint()};sg.append(o)});
+    const rw=el('div','krow');const t=document.createElement('input');t.type='text';t.inputMode='numeric';t.placeholder='رقم الوسم (اختياري)';t.value=k.tag;t.oninput=()=>k.tag=t.value.trim();
+    const d=el('button','kdead','نافق');d.type='button';d.setAttribute('aria-pressed',String(k.dead));d.onclick=()=>{k.dead=!k.dead;paint()};rw.append(t,d);
+    r.append(hd,sg,rw);ks.append(r)})};paint();
   const kst={color:''};colorChips(q('#kcl'),kst);
   q('#ak').onclick=()=>{kids.push({sex:'أنثى',tag:'',dead:false});paint()};
   q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';
