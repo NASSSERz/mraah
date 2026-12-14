@@ -23,7 +23,7 @@ function wideHunt(){const H=document.documentElement,W=Math.min(screen.width,scr
   const leaf=out.filter(e=>!out.some(o=>o!==e&&e.contains(o)));
   const desc=leaf.slice(0,4).map(e=>{const r=e.getBoundingClientRect();let n=e.tagName.toLowerCase();if(e.id)n+='#'+e.id;if(typeof e.className==='string'&&e.className)n+='.'+e.className.trim().split(/\s+/).join('.');const p=e.parentElement;return n+'<'+(p&&typeof p.className==='string'?p.className.split(' ')[0]:'')+' ['+Math.round(r.left-L0)+','+Math.round(r.right-L0)+'] '+(e.textContent||'').trim().slice(0,12)}).join(' | ');
   H.style.width=old;return (leaf.length?leaf.length+': ':'لا شي ')+desc}
-const APPV='110';
+const APPV='111';
 // إجبار عرض الصفحة = عرض الشاشة (يمنع الآيفون من تصغير التطبيق)
 (function(){const m=document.querySelector('meta[name=viewport]');if(!m)return;const fix=()=>{const w=Math.min(screen.width,screen.height)===screen.width||!/iP(hone|od)/.test(navigator.userAgent)?screen.width:screen.height;m.setAttribute('content','width='+(matchMedia('(orientation:landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height))+', initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no')};fix();addEventListener('orientationchange',()=>setTimeout(fix,200))})();
 try{(function(){var r=document.documentElement,m=localStorage.getItem('mode'),k=localStorage.getItem('skin');if(m!=='light'&&m!=='dark')m=(k==='night'||k==='gold')?'dark':(k?'light':(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));r.setAttribute('data-theme',m);r.style.colorScheme=m;var fv=localStorage.getItem('fs'),f={n:1,l:1.15,xl:1.3}[fv]||parseFloat(fv);if(f>=0.7&&f<=1.6&&f!==1)r.style.zoom=Math.min(f,1.25)})()}catch(e){}</script>
@@ -2081,12 +2081,20 @@ select{max-width:100%}
 .rcr:last-of-type{border-bottom:0}
 .rcb{border:0;border-radius:999px;height:34px;padding:0 14px;background:color-mix(in srgb,#78B9A8 18%,transparent);color:#3E7F6E;font:inherit;font-weight:700;font-size:calc(12.5px*var(--fs,1));flex:none}
 :root[data-theme=dark] .rcb{color:#9FD3C5}
+
+/* شاشة الفتح والتحميل بهوية حلالي */
+#login .ldp{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 0!important;color:var(--lmu,#6E7471)!important;font-size:calc(15px*var(--fs,1))!important}
+#login .spn{width:18px;height:18px;border-radius:50%;border:2.5px solid #D8E8E2;border-top-color:var(--lac,#78B9A8);animation:spn .8s linear infinite;flex:none}
+@keyframes spn{to{transform:rotate(360deg)}}
+:root:not(#z) #login .emb.sm{width:112px!important;height:112px!important;margin:0 auto 12px!important}
+#login form:has(.ldp){animation:none!important;background:transparent!important;box-shadow:none!important;border:0!important}
+#login:has(.ldp){justify-content:center!important;padding-bottom:8vh!important}
 </style>
 </head>
 <body>
 <div id="sbar" aria-hidden="true"></div>
-<div id="boot">🐑</div>
-<div id="login"><div class="scene"><img src="hero.jpg" alt="" decoding="async"></div><form id="lf" autocomplete="on"></form></div>
+<div id="boot" style="display:none"></div>
+<div id="login" class="on"><div class="scene"></div><form id="lf" autocomplete="on" class="ldg"><div class="emb"><img src="emblem.png" alt="" decoding="async"></div><h2 class="wm wimg"><img src="wordmark.png" alt="حلالي" decoding="async"></h2><p class="ldp"><span class="spn"></span>جارٍ التحميل…</p></form></div>
 <div id="fin">
 <header class="hd">
   <div class="orb o1"></div><div class="orb o2"></div><div class="hdots" aria-hidden="true"></div>
@@ -4147,7 +4155,7 @@ function gateErr(e){
   LF.onsubmit=e=>e.preventDefault();$('#gr').onclick=()=>auth.currentUser&&afterLogin(auth.currentUser);$('#go').onclick=()=>auth.signOut();showLogin(true);
 }
 async function afterLogin(u){
-  LF.innerHTML='<div class="lg">🐑</div><p>جارٍ التحميل…</p>';LF.onsubmit=e=>e.preventDefault();showLogin(true);
+  LF.innerHTML='<div class="emb"><img src="emblem.png" alt="" decoding="async"></div><h2 class="wm wimg"><img src="wordmark.png" alt="حلالي" decoding="async"></h2><p class="ldp"><span class="spn"></span>جارٍ التحميل…</p>';LF.onsubmit=e=>e.preventDefault();showLogin(true);
   const em=lower(u.email);let farms=[],invs=[];
   try{farms=(await fs.collection('farms').where('memberUids','array-contains',u.uid).get()).docs.map(d=>({id:d.id,...d.data()}))}catch(e){return gateErr(e)}
   try{if(em)invs=(await fs.collection('farms').where('inviteEmails','array-contains',em).get()).docs.map(d=>({id:d.id,...d.data()})).filter(f=>!(f.memberUids||[]).includes(u.uid))}catch(e){}
@@ -4176,7 +4184,7 @@ function viewInvites(u,invs){
   showLogin(true);
 }
 function viewCreate(u,back){
-  LF.innerHTML='<div class="lg">🐑</div><h2>ابدأ مراحك</h2><p>تبدأ فاضي، وتقدر تضيف شركاءك بعدين من الإعدادات.</p>'+
+  LF.innerHTML='<div class="emb sm"><img src="emblem.png" alt=""></div><h2>ابدأ مراحك</h2><p>تبدأ فاضي، وتقدر تضيف شركاءك بعدين من الإعدادات.</p>'+
     '<input id="fn" class="rtl" type="text" placeholder="اسم المراح أو اسمك" required maxlength="60"><input id="mn" class="rtl" type="text" placeholder="اسمك" required maxlength="40">'+
     '<span class="sl">وش الحلال اللي عندك؟ تقدر تختار أكثر من نوع.</span><div id="spk"></div>'+
     '<button type="submit" id="lbtn">إنشاء المراح</button><div class="er" id="ler"></div>'+
@@ -4280,7 +4288,7 @@ function openFarmSettings(){
   showSheet(f,true);
 }
 async function afterLoginPick(u){
-  LF.innerHTML='<div class="lg">🐑</div><h2>اختر المراح</h2><div id="fl2"></div><button type="button" class="lnk" id="go">تسجيل الخروج</button>';LF.onsubmit=e=>e.preventDefault();
+  LF.innerHTML='<div class="emb sm"><img src="emblem.png" alt=""></div><h2>اختر المراح</h2><div id="fl2"></div><button type="button" class="lnk" id="go">تسجيل الخروج</button>';LF.onsubmit=e=>e.preventDefault();
   FARMS.forEach(f=>{const b=el('button','fl');b.type='button';b.textContent='🐑 '+(f.name||'مراح');b.onclick=()=>openFarm(f.id);$('#fl2').append(b)});
   $('#go').onclick=()=>auth.signOut();showLogin(true);
 }
