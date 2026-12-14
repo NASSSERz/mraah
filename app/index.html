@@ -23,7 +23,7 @@ function wideHunt(){const H=document.documentElement,W=Math.min(screen.width,scr
   const leaf=out.filter(e=>!out.some(o=>o!==e&&e.contains(o)));
   const desc=leaf.slice(0,4).map(e=>{const r=e.getBoundingClientRect();let n=e.tagName.toLowerCase();if(e.id)n+='#'+e.id;if(typeof e.className==='string'&&e.className)n+='.'+e.className.trim().split(/\s+/).join('.');const p=e.parentElement;return n+'<'+(p&&typeof p.className==='string'?p.className.split(' ')[0]:'')+' ['+Math.round(r.left-L0)+','+Math.round(r.right-L0)+'] '+(e.textContent||'').trim().slice(0,12)}).join(' | ');
   H.style.width=old;return (leaf.length?leaf.length+': ':'لا شي ')+desc}
-const APPV='91';
+const APPV='92';
 // إجبار عرض الصفحة = عرض الشاشة (يمنع الآيفون من تصغير التطبيق)
 (function(){const m=document.querySelector('meta[name=viewport]');if(!m)return;const fix=()=>{const w=Math.min(screen.width,screen.height)===screen.width||!/iP(hone|od)/.test(navigator.userAgent)?screen.width:screen.height;m.setAttribute('content','width='+(matchMedia('(orientation:landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height))+', initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no')};fix();addEventListener('orientationchange',()=>setTimeout(fix,200))})();
 try{(function(){var r=document.documentElement,m=localStorage.getItem('mode'),k=localStorage.getItem('skin');if(m!=='light'&&m!=='dark')m=(k==='night'||k==='gold')?'dark':(k?'light':(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));r.setAttribute('data-theme',m);r.style.colorScheme=m;var fv=localStorage.getItem('fs'),f={n:1,l:1.15,xl:1.3}[fv]||parseFloat(fv);if(f>=0.7&&f<=1.6&&f!==1)r.style.zoom=Math.min(f,1.25)})()}catch(e){}</script>
@@ -3704,10 +3704,10 @@ function xlPreview(out,sheets){
         {const br=C.b>=0?str(r[C.b]):'',sx=C.s>=0?str(r[C.s]):'',bd=C.bd>=0?dt(r[C.bd]):'';set(a,'breed',br);set(a,'sex',sx==='ذكر'||sx==='أنثى'?sx:'');set(a,'birth',bd);if(C.mt>=0&&str(r[C.mt])){const mo=find(r[C.mt],C.mc>=0?r[C.mc]:'');if(mo)set(a,'motherId',mo.id)}}
         const d=dt(r[C.d]),why0=C.w>=0?str(r[C.w]):'';if(a.isNew){a.rec.status='نافق';a.rec.endAt=d;a.rec.endNote=why0}else if(a.old.status==='موجود'){a.up.status='نافق';a.up.endAt=d;if(why0)a.up.endNote=why0}st.dead++});
     }else if(has('رقم الراس')&&(has('الجنس')||has('التصنيف'))){ // التقرير الشامل
-      st.files.push('الحلال');const C={t:col('رقم الراس'),c:col('اللون'),b:col('التصنيف','السلاله'),s:col('الجنس'),bd:col('تاريخ الولاده'),cls:col('العمر'),p:col('تاريخ الدافع'),t2:col('الرقم الثانوي'),mt:col('رقم الام'),mc:col('لون الام')};
+      st.files.push('الحلال');const C={t:col('رقم الراس'),c:col('اللون'),b:col('التصنيف','السلاله'),s:col('الجنس'),bd:col('تاريخ الولاده'),cls:col('العمر'),p:col('تاريخ الدافع'),t2:col('الرقم الثانوي'),mt:col('رقم الام'),mc:col('لون الام'),stt:col('الحالة')};
       body.forEach(r=>{const t=str(r[C.t]),sx=str(r[C.s]),br=C.b>=0?str(r[C.b]):'';if(!t||(!sx&&!br))return;const c=C.c>=0?str(r[C.c]):'';let a=find(t,c);
         const bd=C.bd>=0?dt(r[C.bd]):'',cls=C.cls>=0?str(r[C.cls]):'';
-        if(!a){a=mk(t,c,{});if(!bd&&cls){const m=agMid(sp0,cls);if(m!==null){a.rec.birth=addDays(today(),-Math.round(m*30.4));a.rec.ageEst=true;a.rec.ageClass=cls}}}
+        if(!a){a=mk(t,c,{});{const sv=C.stt>=0?str(r[C.stt]):'';if(['مباع','نافق','مذبوح'].includes(sv)){a.rec.status=sv;st.endd=(st.endd||0)+1}}if(!bd&&cls){const m=agMid(sp0,cls);if(m!==null){a.rec.birth=addDays(today(),-Math.round(m*30.4));a.rec.ageEst=true;a.rec.ageClass=cls}}}
         set(a,'breed',br);set(a,'sex',sx==='ذكر'||sx==='أنثى'?sx:'');set(a,'birth',bd);set(a,'color',c);if(C.mt>=0&&str(r[C.mt])){const mo=find(r[C.mt],C.mc>=0?r[C.mc]:'');if(mo&&mo!==a){set(a,'motherId',mo.id);st.links++}}if(C.t2>=0)set(a,'tag2',str(r[C.t2]));
         const pd=C.p>=0?dt(r[C.p]):'';const st0=a.isNew?a.rec.status:a.old.status;
         if(pd&&sx!=='ذكر'&&st0==='موجود'&&!(a.old&&openBr(a.id))&&!a.preg){a.preg=1;brs.push(['breeding',nid('b'),{femaleId:a.id,maleId:'',ramTag:'',date:pd,expected:addDays(pd,GEST),status:'حامل',confirmedAt:pd,note:'من ملف إكسل',createdAt:now+(seq++)}]);st.push++}});
@@ -3715,7 +3715,7 @@ function xlPreview(out,sheets){
   st.newA=newA.length;const updList=[...idx.values()].filter(x=>!x.isNew&&Object.keys(x.up).length);st.upd=updList.length;
   out.replaceChildren();const sm=el('section','card2');sm.append(el('h2',null,'قبل الاستيراد'));
   const kv=(l,v)=>{const r=el('div','kv');r.append(el('span',null,l),el('strong',null,v));sm.append(r)};
-  kv('الملفات',st.files.join('، ')||'—');kv('رؤوس جديدة',nHd(st.newA));kv('رؤوس نكمل بياناتها',nHd(st.upd));kv('حالات دافع',nHd(st.push));kv('ولادات بأمهاتها',nHd(st.births));kv('مواليد انربطت بأمهاتها',nHd(st.links));if(st.gone)kv('مواليد مو موجودين (مباعة أو مذبوحة)',nHd(st.gone));kv('نفوق',nHd(st.dead));if(st.sl)kv('ذبائح',nHd(st.sl));
+  kv('الملفات',st.files.join('، ')||'—');kv('رؤوس جديدة',nHd(st.newA));kv('رؤوس نكمل بياناتها',nHd(st.upd));kv('حالات دافع',nHd(st.push));kv('ولادات بأمهاتها',nHd(st.births));kv('مواليد انربطت بأمهاتها',nHd(st.links));if(st.gone)kv('مواليد مو موجودين (مباعة أو مذبوحة)',nHd(st.gone));kv('نفوق',nHd(st.dead));if(st.sl)kv('ذبائح',nHd(st.sl));if(st.endd)kv('رؤوس جديدة بحالة مباع/نافق/مذبوح',nHd(st.endd));
   if(st.skipped.length)sm.append(el('div','hint','ما انقرأ: '+st.skipped.slice(0,6).join('، ')+(st.skipped.length>6?'…':'')));
   sm.append(el('div','hint','المبيعات والمصاريف ما نستوردها هنا عشان ما تتكرر مع حساباتك في المالية.'));
   const er=el('div','err');const b=el('button','save','📥 استورد الحين');b.type='button';
