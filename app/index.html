@@ -23,7 +23,7 @@ function wideHunt(){const H=document.documentElement,W=Math.min(screen.width,scr
   const leaf=out.filter(e=>!out.some(o=>o!==e&&e.contains(o)));
   const desc=leaf.slice(0,4).map(e=>{const r=e.getBoundingClientRect();let n=e.tagName.toLowerCase();if(e.id)n+='#'+e.id;if(typeof e.className==='string'&&e.className)n+='.'+e.className.trim().split(/\s+/).join('.');const p=e.parentElement;return n+'<'+(p&&typeof p.className==='string'?p.className.split(' ')[0]:'')+' ['+Math.round(r.left-L0)+','+Math.round(r.right-L0)+'] '+(e.textContent||'').trim().slice(0,12)}).join(' | ');
   H.style.width=old;return (leaf.length?leaf.length+': ':'لا شي ')+desc}
-const APPV='117';
+const APPV='118';
 // إجبار عرض الصفحة = عرض الشاشة (يمنع الآيفون من تصغير التطبيق)
 (function(){const m=document.querySelector('meta[name=viewport]');if(!m)return;const fix=()=>{const w=Math.min(screen.width,screen.height)===screen.width||!/iP(hone|od)/.test(navigator.userAgent)?screen.width:screen.height;m.setAttribute('content','width='+(matchMedia('(orientation:landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height))+', initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no')};fix();addEventListener('orientationchange',()=>setTimeout(fix,200))})();
 try{(function(){var r=document.documentElement,m=localStorage.getItem('mode'),k=localStorage.getItem('skin');if(m!=='light'&&m!=='dark')m=(k==='night'||k==='gold')?'dark':(k?'light':(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));r.setAttribute('data-theme',m);r.style.colorScheme=m;var fv=localStorage.getItem('fs'),f={n:1,l:1.15,xl:1.3}[fv]||parseFloat(fv);if(f>=0.7&&f<=1.6&&f!==1)r.style.zoom=Math.min(f,1.25)})()}catch(e){}</script>
@@ -2141,6 +2141,28 @@ select{max-width:100%}
 :root:not(#z):not(#zz) .bigbtn{display:flex!important;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px!important;height:auto!important;padding:12px 16px!important;border:0!important;border-radius:999px!important;background:#E3EFEA!important;color:#225145!important;font-weight:700!important;font-size:calc(15px*var(--fs,1))!important;box-shadow:none!important;margin:0 0 14px!important}
 :root:not(#z):not(#zz)[data-theme=dark] .bigbtn{background:#24352F!important;color:#9FD3C2!important}
 :root:not(#z):not(#zz) .vcard,:root:not(#z):not(#zz) .apg .bcard{border-style:solid!important;border-width:1.5px!important}
+
+/* بطاقة الدافع والتقريع */
+:root:not(#z):not(#zz) .apg .bcard{border:0!important;background:var(--card)!important;border-radius:24px!important;padding:18px 16px 12px!important;box-shadow:0 4px 20px -2px rgba(45,42,38,.06)!important}
+:root:not(#z):not(#zz)[data-theme=dark] .apg .bcard{background:#22221F!important;box-shadow:none!important}
+:root:not(#z):not(#zz) .apg .bcard .bst2{display:inline-flex;align-items:center;gap:8px;font-size:calc(17px*var(--fs,1))!important;margin-bottom:8px!important}
+:root:not(#z):not(#zz) .apg .bcard .bst2::before{content:'';width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
+:root:not(#z):not(#zz) .apg .bcard.bad .bst2{color:#B3372F!important}
+:root:not(#z):not(#zz) .apg .bcard.warn .bst2{color:#B7791F!important}
+:root:not(#z):not(#zz) .apg .bcard .kv{font-size:calc(14px*var(--fs,1))!important;padding:11px 0!important}
+:root:not(#z):not(#zz) .apg .bacts{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin-top:14px!important;padding-top:0!important}
+:root:not(#z):not(#zz) .apg .bacts .bab.ok:first-child:not(:only-child){grid-column:1/-1}
+:root:not(#z):not(#zz) .apg .bacts .bab:only-child{grid-column:1/-1}
+:root:not(#z):not(#zz) .apg .bacts:not(:has(.bad)) .bab.ok:first-child{grid-column:auto}
+:root:not(#z):not(#zz) .apg .bab{height:46px!important;border-radius:999px!important;font-size:calc(15px*var(--fs,1))!important;font-weight:700!important;padding:0 12px!important;line-height:1!important}
+:root:not(#z):not(#zz) .apg .bab.ok{background:#78B9A8!important;color:#fff!important}
+:root:not(#z):not(#zz) .apg .bab.bad{background:rgba(179,55,47,.1)!important;color:#B3372F!important}
+:root:not(#z):not(#zz) .apg .bab.mu{background:#EFECE6!important;color:var(--ink)!important}
+:root:not(#z):not(#zz)[data-theme=dark] .apg .bab.bad{background:rgba(240,138,130,.14)!important;color:#F08A82!important}
+:root:not(#z):not(#zz)[data-theme=dark] .apg .bab.mu{background:#2C2C28!important;color:#F4F1EA!important}
+:root:not(#z):not(#zz) .apg .bedr{display:flex!important;justify-content:center;gap:10px!important;margin-top:10px!important;padding-top:10px;border-top:1px solid var(--line)}
+:root:not(#z):not(#zz) .apg .bed{display:inline-flex!important;align-items:center;gap:6px;margin:0!important;height:36px!important;padding:0 14px!important;border-radius:999px!important;font-size:calc(14px*var(--fs,1))!important;font-weight:600!important;color:var(--mute)!important;background:transparent!important}
+:root:not(#z):not(#zz) .apg .bed.del{color:#B3372F!important}
 </style>
 </head>
 <body>
@@ -3815,8 +3837,8 @@ function openAnimalPage(id,tab){
           kv0(c,'الفحل',ramName(ob));kv0(c,'تاريخ التقريع',dstr(ob.date));kv0(c,'الولادة المتوقعة',dstr(ob.expected));
           const acts=el('div','bacts');const ab=(t,cls,fn)=>{const b=el('button','bab '+cls,t);b.type='button';b.onclick=fn;acts.append(b)};
           ab('✓ صارت دافع','ok',()=>brSet(ob,'حامل',reopen));ab('غير دافع','mu',()=>brSet(ob,'لم تحمل',reopen));
-          const ed=el('button','bed','✏ تعديل');ed.type='button';ed.onclick=()=>{closeSheet();setTimeout(()=>openBreeding(null,ob),30)};
-          const dl=el('button','bed del','🗑 حذف');dl.type='button';dl.onclick=()=>{if(!confirm('حذف سجل التقريع؟'))return;commit([['breeding',ob.id,null]]).then(reopen)};
+          const ed=el('button','bed');ed.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></svg>تعديل';ed.type='button';ed.onclick=()=>{closeSheet();setTimeout(()=>openBreeding(null,ob),30)};
+          const dl=el('button','bed del');dl.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>حذف';dl.type='button';dl.onclick=()=>{if(!confirm('حذف سجل التقريع؟'))return;commit([['breeding',ob.id,null]]).then(reopen)};
           const er=el('div','bedr');er.append(ed,dl);c.append(acts,er);body.append(c)}
         else if(ob){const c=el('div','hint');c.textContent='هي دافع الحين، تفاصيلها في خانة الدافع.';body.append(c);const g=el('button','bigbtn','عرض الدافع');g.type='button';g.onclick=()=>{tab='preg';paint()};body.append(g)}
         else addBtn('+ تسجيل تقريع',()=>openBreeding(id));
@@ -3833,9 +3855,9 @@ function openAnimalPage(id,tab){
       else if(ob&&ob.status==='حامل'){const c=el('div','bcard '+(brState(ob)||{c:''}).c);const s=brState(ob);c.append(el('div','bst2',s.t));
         kv0(c,'تاريخ الدافع',dstr(ob.confirmedAt||ob.date));if(!brNoMate(ob)){kv0(c,'الفحل',ramName(ob));kv0(c,'تاريخ التقريع',dstr(ob.date))}kv0(c,'الولادة المتوقعة',dstr(ob.expected));
         const acts=el('div','bacts');const ab=(t,cls,fn)=>{const b=el('button','bab '+cls,t);b.type='button';b.onclick=fn;acts.append(b)};
-        ab('🍼 ولادة','ok',()=>{closeSheet();setTimeout(()=>openBirth(ob),30)});ab('إجهاض','bad',()=>brSet(ob,'أجهضت',reopen));ab('غير دافع','mu',()=>brSet(ob,'لم تحمل',reopen));
-        const ed=el('button','bed','✏ تعديل');ed.type='button';ed.onclick=()=>{closeSheet();setTimeout(()=>brNoMate(ob)?openDafe(null,ob):openBreeding(null,ob),30)};
-        const dl=el('button','bed del','🗑 حذف');dl.type='button';dl.onclick=()=>{if(!confirm('حذف سجل الدافع؟'))return;commit([['breeding',ob.id,null]]).then(reopen)};
+        ab('تسجيل ولادة','ok',()=>{closeSheet();setTimeout(()=>openBirth(ob),30)});ab('إجهاض','bad',()=>brSet(ob,'أجهضت',reopen));ab('غير دافع','mu',()=>brSet(ob,'لم تحمل',reopen));
+        const ed=el('button','bed');ed.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></svg>تعديل';ed.type='button';ed.onclick=()=>{closeSheet();setTimeout(()=>brNoMate(ob)?openDafe(null,ob):openBreeding(null,ob),30)};
+        const dl=el('button','bed del');dl.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>حذف';dl.type='button';dl.onclick=()=>{if(!confirm('حذف سجل الدافع؟'))return;commit([['breeding',ob.id,null]]).then(reopen)};
         const er=el('div','bedr');er.append(ed,dl);c.append(acts,er);body.append(c)}
       else if(ob){const c=el('div','bcard');c.append(el('div','bst2','مقرّعة، ما تأكد الحمل'));kv0(c,'تاريخ التقريع',dstr(ob.date));
         const acts=el('div','bacts');const b1=el('button','bab ok','✓ صارت دافع');b1.type='button';b1.onclick=()=>brSet(ob,'حامل',reopen);acts.append(b1);c.append(acts);body.append(c)}
