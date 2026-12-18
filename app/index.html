@@ -2425,7 +2425,8 @@ function boxView(){
   const v=el('div'),c=calc(),card=sec('حركة الصندوق','الرصيد '+fmt(c.box)),g=el('div','pc3');
   [['مبيعات','+'+fmt(c.R[BOX]),'k-in'],['مصروفات','−'+fmt(c.P[BOX]),'k-out'],['سحوبات','−'+fmt(c.wt),'k-wd']].forEach(([l,x,k])=>{const p=el('div','pc '+k);p.append(el('div','tl',l),el('div','bv',x));g.append(p)});
   card.append(g);v.append(card);
-  const all=[...S.inc.map(e=>({e,type:'inc'})),...S.exp.filter(e=>e.payer===BOX).map(e=>({e,type:'exp'})),...S.wd.map(e=>({e,type:'wd'}))].sort((x,y)=>(y.e.date||'').localeCompare(x.e.date||'')||(y.e.createdAt||0)-(x.e.createdAt||0));
+  {const ch=el('div','chips');[['all','الكل'],['inc','مبيعات'],['exp','مصروفات'],['wd','سحوبات']].forEach(([k,t])=>{const b=el('button','chip',t);b.type='button';b.setAttribute('aria-pressed',String((S.bflt||'all')===k));b.onclick=()=>{S.bflt=k;render()};ch.append(b)});v.append(ch)}
+  const all=[...S.inc.map(e=>({e,type:'inc'})),...S.exp.filter(e=>e.payer===BOX).map(e=>({e,type:'exp'})),...S.wd.map(e=>({e,type:'wd'}))].filter(x=>(S.bflt||'all')==='all'||x.type===S.bflt).sort((x,y)=>(y.e.date||'').localeCompare(x.e.date||'')||(y.e.createdAt||0)-(x.e.createdAt||0));
   if(!(S.loaded.exp&&S.loaded.inc&&S.loaded.wd))v.append(el('div','empty','جارٍ التحميل…'));
   else if(!all.length)v.append(emptyArt('trough','الصندوق فاضي','المبيعات تدخل هنا، والسحوبات تطلع منه.'));
   else{v.append(el('div','grp',nMov(all.length)));all.forEach(({e,type})=>v.append(row(e,type,true)))}
