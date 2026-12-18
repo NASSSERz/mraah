@@ -4239,7 +4239,7 @@ function openSmart(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   const f=mkSheet('إضافة بالصوت أو الصورة',`
 <div class="hint" style="text-align:right;color:var(--ink)">قل أو اكتب العملية بكلامك، وأنا أعبي لك النموذج وتراجعه قبل الحفظ.</div>
-<div class="row2" style="margin:10px 0"><button class="bigbtn" id="mc" type="button" style="margin:0">🎙 تكلّم</button><label class="bigbtn" id="pc" style="margin:0;text-align:center;cursor:pointer">📷 صوّر<input id="pf" type="file" accept="image/*" capture="environment" hidden></label></div>
+<div class="row2" style="margin:10px 0"><button class="bigbtn" id="mc" type="button" style="margin:0">🎙 تكلّم</button><label class="bigbtn" id="pc" style="margin:0;text-align:center;cursor:pointer">📷 صوّر<input id="pf" type="file" accept="image/*" capture="environment" hidden></label></div><label class="bigbtn" style="margin:0 0 10px;text-align:center;cursor:pointer;display:block">🖼 من الاستوديو<input id="pg" type="file" accept="image/*" hidden></label>
 <textarea class="hsr" id="tx" rows="4" style="min-height:96px" placeholder="مثال: ولدت 14 ذكرين ورقمهم 90 و91"></textarea>
 <div class="hint">لو المايك ما اشتغل، اضغط على الخانة واستخدم المايك اللي في لوحة مفاتيح الجوال.</div>
 <div class="err" id="er"></div>
@@ -4259,7 +4259,8 @@ function openSmart(){
       r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;q('#tx').value=base+t};
       r.start()}catch(e){msg('تعذر تشغيل المايك. استخدم مايك لوحة المفاتيح.')}
   };
-  q('#pf').onchange=async()=>{const fl=q('#pf').files[0];q('#pf').value='';if(!fl)return;sv();if(!gKey()&&!aiUrl()){msg('قراءة الصور تحتاج مفتاح مجاني من Google. افتح "إعداد قراءة الصور (مجاني)" تحت.');return}
+  q('#pg').onchange=()=>{const fl=q('#pg').files[0];q('#pg').value='';if(fl){window._pfl=fl;q('#pf').onchange()}};
+  q('#pf').onchange=async()=>{const fl=window._pfl||q('#pf').files[0];window._pfl=null;q('#pf').value='';if(!fl)return;sv();if(!gKey()&&!aiUrl()){msg('قراءة الصور تحتاج مفتاح مجاني من Google. افتح "إعداد قراءة الصور (مجاني)" تحت.');return}
     msg('جاري قراءة الصورة…');
     try{const j=await readPhoto(fl);if(j.text){q('#tx').value=j.text;const r=parseSmart(j.text);if(r.intent){applySmart(r);return}msg('قرأت الصورة، راجع النص وعدّله ثم اضغط "فهّم".')}else msg('ما قدرت أقرأ الصورة.')}
     catch(e){msg('تعذرت قراءة الصورة ('+(e&&e.msg||'خطأ')+').')}};
