@@ -2637,7 +2637,9 @@ function openForm(type,e){
     }catch(x){er.textContent=why(x&&x.code)}
     q('#save').disabled=false;
   };
-  paint();showSheet(f,true);
+  paint();
+  if(form.edit&&form.k!=='wd'&&form.edit.src!=='credit'){const cb=el('button','bigbtn',form.k==='inc'?'حوّلها إلى بيع آجل':'حوّلها إلى شراء آجل');cb.type='button';cb.style.marginTop='10px';const e0=form.edit,k0=form.k;cb.onclick=()=>openToCredit(e0,k0);f.append(cb)}
+  showSheet(f,true);
 }
 $('#add').onclick=()=>openForm(S.tab==='inc'||S.tab==='box'?'inc':'exp');
 
@@ -4352,6 +4354,28 @@ ${c.type==='pay'?'<label>مين دفع؟</label><div class="chips" id="py"></div
     else{if(!st.payer){er.textContent='اختر مين دفع.';return}const ps=payerList(st.payer),sp=splitAmt(am,ps),g='g'+now.toString(36);
       ps.forEach((p,i)=>ops.push(['expenses',nid('x')+i,{date,desc:'تسديد لـ '+(c.party||'')+(c.desc?' — '+c.desc:''),amount:sp[i],payer:p,...(ps.length>1?{grp:g}:{}),category:c.cat||'أخرى',createdAt:now+i,src:'credit',creditId:c.id}]))}
     q('#sv').disabled=true;try{await commit(ops);closeSheet();toast('انحفظت الدفعة ✓')}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
+  showSheet(f,true);
+}
+
+/* تحويل عملية موجودة (بيع أو شراء) إلى آجل */
+function openToCredit(e,type){
+  const recs=e.grp?S[type].filter(x=>x.grp===e.grp):[e];if(!recs.some(x=>x.id===e.id))recs.push(e);
+  const total=recs.reduce((t,x)=>t+(+x.amount||0),0),isIn=type==='inc';
+  const f=mkSheet(isIn?'تحويل البيع إلى آجل':'تحويل الشراء إلى آجل',`<div class="hint">الإجمالي ${fmt(total)} ريال. اكتب كم انسدد منه فعلاً (اتركه 0 إذا ما انسدد شي).</div>
+<label for="pt">${isIn?'المشتري':'البائع / الطرف'}</label><input id="pt" type="text" size="1">
+<label for="pd">المسدد فعلاً <small>(اختياري)</small></label><input id="pd" type="text" inputmode="decimal" placeholder="0" size="1">
+<label for="du">تاريخ الاستحقاق <small>(اختياري)</small></label><input id="du" type="date">
+<div class="hint">${isIn?'المبلغ غير المسدد يطلع من المبيعات والصندوق ويتسجل في تبويب الآجل.':'المبلغ غير المسدد يطلع من المصروفات ويتسجل في تبويب الآجل.'}</div>
+<div class="err" id="er"></div><button class="save" id="sv" type="button">تحويل</button>`);
+  const q=x=>f.querySelector(x);q('#pt').value=e.desc||'';
+  q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';const party=val(f,'#pt'),paid=Math.round(num(q('#pd').value)||0);
+    if(!party){er.textContent='اكتب الاسم.';return}if(paid<0||paid>=total&&total>0&&paid>total){er.textContent='المسدد أكبر من الإجمالي.';return}
+    const cid=nid('c'),ops=[];
+    ops.push(['credits',cid,{type:isIn?'recv':'pay',party,total,date:e.date||today(),due:q('#du').value||'',desc:e.desc||'',cat:isIn?'':(e.category||'أخرى'),src:e.src||'',animals:e.animals||[],animalsN:e.animalsN||0,createdAt:Date.now()}]);
+    if(paid>0){const sp=splitAmt(paid,recs.map(r=>r.payer));recs.forEach((r,i)=>ops.push([type==='inc'?'income':'expenses',r.id,{amount:sp[i],desc:(isIn?'دفعة من ':'دفعة لـ ')+party,src:'credit',creditId:cid},true]))}
+    else recs.forEach(r=>ops.push([type==='inc'?'income':'expenses',r.id,null]));
+    if(isIn)H.an.filter(a=>recs.some(r=>r.id===a.saleId)).forEach(a=>ops.push(['animals',a.id,{saleId:cid},true]));
+    q('#sv').disabled=true;try{await commit(ops);closeSheet();toast('تحوّلت إلى آجل ✓')}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
   showSheet(f,true);
 }
 
