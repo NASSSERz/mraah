@@ -4307,9 +4307,9 @@ function creditView(){
   if(done.length){v.append(el('div','grp','المسدد'));done.forEach(c=>v.append(card(c)))}
   return v;
 }
-function openCredit(kind){
-  const st={t:kind||'recv',cat:'شراء مواشي'};
-  const f=mkSheet('عملية آجلة',`<div class="seg" id="kt"><button type="button" data-k="recv">بعنا آجل (لنا)</button><button type="button" data-k="pay">اشترينا آجل (علينا)</button></div>
+function openCredit(kind,ed){
+  const st={t:ed?ed.type:(kind||'recv'),cat:(ed&&ed.cat)||'شراء مواشي'};
+  const f=mkSheet(ed?'تعديل العملية الآجلة':'عملية آجلة',`<div class="seg" id="kt"><button type="button" data-k="recv">بعنا آجل (لنا)</button><button type="button" data-k="pay">اشترينا آجل (علينا)</button></div>
 <label for="pt" id="ptl">المشتري</label><input id="pt" type="text" size="1" placeholder="الاسم">
 <label for="am">المبلغ الإجمالي</label><input id="am" class="big-in" type="text" inputmode="decimal" placeholder="0" size="1">
 <label for="ds">التفاصيل</label><input id="ds" type="text" size="1" placeholder="مثال: 5 رؤوس بربر">
@@ -4317,12 +4317,13 @@ function openCredit(kind){
 <label for="dt">التاريخ</label><input id="dt" type="date"><label for="du">تاريخ الاستحقاق <small>(اختياري)</small></label><input id="du" type="date">
 <div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>`);
   const q=x=>f.querySelector(x);q('#dt').value=today();
+  if(ed){q('#pt').value=ed.party||'';q('#am').value=ed.total||'';q('#ds').value=ed.desc||'';q('#dt').value=ed.date||today();q('#du').value=ed.due||'';q('#kt').style.display='none'}
   const paint=()=>{q('#kt').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===st.t)));q('#ptl').textContent=st.t==='recv'?'المشتري':'البائع / الطرف';q('#cb').style.display=st.t==='pay'?'block':'none';
     chipsInto(q('#cc'),CATS.map(c=>[c,c]),k=>st.cat===k,k=>{st.cat=k;paint()})};
   q('#kt').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.t=b.dataset.k;paint()});paint();
   q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';const am=num(q('#am').value),party=val(f,'#pt');
     if(!party){er.textContent='اكتب الاسم.';return}if(!(am>0)){er.textContent='اكتب المبلغ.';return}
-    q('#sv').disabled=true;try{await commit([['credits',nid('c'),{type:st.t,party,total:Math.round(am),date:q('#dt').value||today(),due:q('#du').value||'',desc:val(f,'#ds'),cat:st.t==='pay'?st.cat:'',createdAt:Date.now()}]]);closeSheet();toast('انحفظ ✓')}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
+    q('#sv').disabled=true;try{const body={type:st.t,party,total:Math.round(am),date:q('#dt').value||today(),due:q('#du').value||'',desc:val(f,'#ds'),cat:st.t==='pay'?st.cat:''};await commit([ed?['credits',ed.id,body,true]:['credits',nid('c'),{...body,createdAt:Date.now()}]]);closeSheet();toast('انحفظ ✓')}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
   showSheet(f,true);
 }
 function openCreditDetail(id){
@@ -4333,6 +4334,7 @@ function openCreditDetail(id){
   const ps=S.inc.concat(S.exp).filter(x=>x.creditId===c.id).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   if(ps.length){const p=sec('الدفعات');ps.forEach(x=>p.append(kv(dstr(x.date)+(c.type==='pay'?' · '+pn(x.payer):''),fmt(x.amount)+' ريال')));f.append(p)}
   if(left>0){const b=el('button','save',c.type==='recv'?'استلمت دفعة':'سددت دفعة');b.type='button';b.onclick=()=>openCreditPay(c.id);f.append(b)}
+  const ed=el('button','bigbtn','تعديل');ed.type='button';ed.style.marginTop='10px';ed.onclick=()=>openCredit(c.type,c);f.append(ed);
   const d=el('button','bigbtn','حذف هذي العملية');d.type='button';d.style.marginTop='10px';d.onclick=async()=>{if(!confirm('تحذف هذي العملية الآجلة؟'+(ps.length?'\nالدفعات اللي انسجلت تبقى في المصروفات/المبيعات.':'')))return;try{await commit([['credits',c.id,null]]);closeSheet()}catch(x){toast(why(x&&x.code),1)}};f.append(d);
   showSheet(f,true);
 }
