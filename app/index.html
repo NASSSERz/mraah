@@ -4249,7 +4249,7 @@ function openSmart(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   const f=mkSheet('إضافة بالصوت أو الصورة',`
 <div class="hint" style="text-align:right;color:var(--ink)">قل أو اكتب العملية بكلامك، وأنا أعبي لك النموذج وتراجعه قبل الحفظ.</div>
-<div class="row2" style="margin:10px 0"><button class="bigbtn" id="mc" type="button" style="margin:0">🎙 تكلّم</button><label class="bigbtn" id="pc" style="margin:0;text-align:center;cursor:pointer">📷 صوّر<input id="pf" type="file" accept="image/*" capture="environment" hidden></label></div><label class="bigbtn" style="margin:0 0 10px;text-align:center;cursor:pointer;display:block">🖼 من الاستوديو<input id="pg" type="file" accept="image/*" hidden></label>
+<div class="row2" style="margin:10px 0;gap:8px"><button class="bigbtn" id="mc" type="button" style="margin:0;padding-inline:6px!important">🎙 تكلّم</button><label class="bigbtn" id="pc" style="margin:0;text-align:center;cursor:pointer;padding-inline:6px!important;color:#225145!important;font-weight:700!important">📷 كاميرا<input id="pf" type="file" accept="image/*" capture="environment" hidden></label><label class="bigbtn" style="margin:0;text-align:center;cursor:pointer;padding-inline:6px!important;color:#225145!important;font-weight:700!important">🖼 استوديو<input id="pg" type="file" accept="image/*" hidden></label></div>
 <textarea class="hsr" id="tx" rows="4" style="min-height:96px" placeholder="مثال: ولدت 14 ذكرين ورقمهم 90 و91"></textarea>
 <div class="hint">لو المايك ما اشتغل، اضغط على الخانة واستخدم المايك اللي في لوحة مفاتيح الجوال.</div>
 <div class="err" id="er"></div>
