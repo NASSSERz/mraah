@@ -4212,6 +4212,7 @@ function openSmartExpense(r){
 }
 /* ---- AI photo service (optional) ---- */
 const aiUrl=()=>(store('aiurl')||'').trim(),gKey=()=>(store('gkey')||'').trim();
+async function syncKey(k){try{if(k===undefined){if(gKey())return;const d=await fc('settings').doc('ai').get();const v=d.exists&&d.data().gkey;if(v)store('gkey',String(v).trim())}else{await fc('settings').doc('ai').set({gkey:k})}}catch(e){}}
 const PHOTO_PROMPT=`انت تساعد في تطبيق لإدارة مراح أغنام. الصورة فيها عملية واحدة (ورقة مكتوبة بخط اليد، أو فاتورة، أو رسالة واتساب).
 حوّلها لجملة عربية قصيرة وبسيطة بإحدى هذي الصيغ فقط، واكتب الجملة بس بدون أي شرح:
 - مولود: "ولدت 14 ذكر وأنثى ورقمهم 90 و91"
@@ -4245,9 +4246,9 @@ function openSmart(){
 <div class="err" id="er"></div>
 <button class="save" id="go" type="button">فهّم وعبّي النموذج</button>
 <details style="margin-top:14px"><summary style="cursor:pointer;color:var(--mute)">أمثلة</summary><div class="hint" style="text-align:right;line-height:1.9">• ولدت 14 ذكر وأنثى ورقمهم 90 و91<br>• دفعت ${(MEM[0]||{}).name||'أحمد'} 800 علف<br>• طعمنا كل حظيرة A1 جدري<br>• طعمنا 41 و42 جدري 60 ريال دفعها ${(MEM[1]||MEM[0]||{}).name||'أحمد'}<br>• الرأس 41 وزنه 38 كيلو والرأس 42 وزنه 40 كيلو</div></details>
-<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--mute)">إعداد قراءة الصور (مجاني)</summary><div class="hint" style="text-align:right;line-height:1.8">١) افتح aistudio.google.com وسجل بحسابك ثم اضغط Get API key وانسخ المفتاح.<br>٢) الصقه هنا. يبقى على جوالك بس.<br>ملاحظة: الخطة المجانية عند Google قد تستخدم الصور لتحسين منتجاتها، فلا تصور شي خاص.</div><label for="gk">مفتاح Gemini</label><input id="gk" type="text" size="1" dir="ltr" autocomplete="off" placeholder="AIza..."></details>`);
+<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--mute)">إعداد قراءة الصور (مجاني)</summary><div class="hint" style="text-align:right;line-height:1.8">١) افتح aistudio.google.com وسجل بحسابك ثم اضغط Get API key وانسخ المفتاح.<br>٢) الصقه هنا مرة وحدة، ويتحفظ لكل أجهزتك وشركائك في هالمراح.<br>ملاحظة: الخطة المجانية عند Google قد تستخدم الصور لتحسين منتجاتها، فلا تصور شي خاص.</div><label for="gk">مفتاح Gemini</label><input id="gk" type="text" size="1" dir="ltr" autocomplete="off" placeholder="AIza..."></details>`);
   const q=x=>f.querySelector(x),msg=t=>{q('#er').textContent=t};
-  q('#gk').value=gKey();const sv=()=>store('gkey',q('#gk').value.trim());
+  q('#gk').value=gKey();const sv=()=>{const k=q('#gk').value.trim();if(k!==gKey()){store('gkey',k);if(k)syncKey(k)}};syncKey().then(()=>{if(!q('#gk').value)q('#gk').value=gKey()});
   q('#go').onclick=()=>{sv();const r=parseSmart(q('#tx').value);if(!r.intent){msg('ما فهمت العملية. اذكر: ولدت / دفعت / طعمنا / وزنه.');return}applySmart(r)};
   let on=false;
   q('#mc').onclick=()=>{
