@@ -1,0 +1,21 @@
+{
+  "name": "halali",
+  "private": true,
+  "version": "1.0.0",
+  "description": "حلالي: تطبيق إدارة مواشي ومالية",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "node tools/check.mjs",
+    "test": "python3 -m pytest -q tests",
+    "release": "node tools/release.mjs"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "eslint-scope": "^9.1.3",
+    "espree": "^11.2.0",
+    "firebase": "^10.12.2",
+    "globals": "^15.0.0",
+    "vite": "^8.4.4"
+  }
+}
