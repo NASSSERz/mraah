@@ -1,0 +1,89 @@
+rules_version = '2';
+// قواعد حماية بيانات تطبيق إدارة المراح (نسخة متعددة المستخدمين)
+// انسخ هذا الملف كامل والصقه في Firebase > Firestore Database > Rules ثم اضغط Publish.
+// قبل النشر: غيّر الإيميلين في legacyUser() تحت لإيميلات الشريكين الحالية (بحروف صغيرة).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // كل مراح وثيقة في farms، وبياناته (المشتريات، المبيعات، الحلال...) تحته
+    match /farms/{fid} {
+
+      // يقرأ المراح أعضاؤه، أو اللي عنده دعوة عليه
+      allow read: if signedIn() && (
+        request.auth.uid in resource.data.memberUids
+        || request.auth.token.email in resource.data.inviteEmails
+      );
+
+      // أي مستخدم يقدر ينشئ مراح ويصير مالكه الوحيد
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.memberUids == [request.auth.uid]
+        && request.resource.data.plan == 'free';
+
+      // المالك يعدل كل شي ما عدا المالك والخطة. غيره: قبول دعوة أو مغادرة بس
+      allow update: if signedIn() && (
+        (resource.data.ownerUid == request.auth.uid
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.plan == resource.data.plan
+          && request.auth.uid in request.resource.data.memberUids)
+        || acceptInvite()
+        || leaveFarm()
+      );
+
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      // قبول الدعوة: لازم الإيميل مؤكد وموجود في الدعوات، ويربط نفسه بالعضو المدعو بس
+      function acceptInvite() {
+        let em = request.auth.token.email;
+        let mid = resource.data.pendingInvites[em];
+        return request.auth.token.email_verified == true
+          && em in resource.data.inviteEmails
+          && em in resource.data.pendingInvites
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['members', 'memberUids', 'pendingInvites', 'inviteEmails'])
+          && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([mid])
+          && request.resource.data.members[mid].uid == request.auth.uid
+          && request.resource.data.members[mid].share == resource.data.members[mid].share
+          && request.resource.data.members[mid].role == resource.data.members[mid].role
+          && request.resource.data.memberUids.toSet()
+               == resource.data.memberUids.toSet().union([request.auth.uid].toSet())
+          && !(em in request.resource.data.inviteEmails)
+          && !(em in request.resource.data.pendingInvites);
+      }
+
+      // المغادرة: الشريك (مو المالك) يشيل نفسه من الأعضاء بس
+      function leaveFarm() {
+        return resource.data.ownerUid != request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids'])
+          && request.resource.data.memberUids.toSet()
+               == resource.data.memberUids.toSet().difference([request.auth.uid].toSet());
+      }
+
+      // بيانات المراح: لأعضائه بس
+      match /{col}/{doc} {
+        allow read, write: if signedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/farms/$(fid)).data.memberUids;
+      }
+    }
+
+    // البيانات القديمة (قبل التحويل): للشريكين بس، عشان الاستيراد. احذف هذا الجزء بعد ما تتأكد إن الاستيراد تم.
+    function legacyUser() {
+      return signedIn() && request.auth.token.email in [
+        'partner1@example.com',   // ← إيميل الشريك الأول
+        'partner2@example.com'    // ← إيميل الشريك الثاني
+      ];
+    }
+    match /expenses/{d}    { allow read, write: if legacyUser(); }
+    match /income/{d}      { allow read, write: if legacyUser(); }
+    match /withdrawals/{d} { allow read, write: if legacyUser(); }
+    match /meta/{d}        { allow read, write: if legacyUser(); }
+    match /animals/{d}     { allow read, write: if legacyUser(); }
+    match /groups/{d}      { allow read, write: if legacyUser(); }
+    match /health/{d}      { allow read, write: if legacyUser(); }
+    match /breeding/{d}    { allow read, write: if legacyUser(); }
+    match /weights/{d}     { allow read, write: if legacyUser(); }
+    match /items/{d}       { allow read, write: if legacyUser(); }
+  }
+}
