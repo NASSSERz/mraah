@@ -65,9 +65,9 @@ def test_inline_onclick_works_in_prod_build(app):
 
 
 
-def test_herd_list_sorted_by_tag_desc(app):
+def test_herd_list_sorted_by_tag_asc(app):
     seed(app, [['animals', f'a{t}', {'tag': str(t), 'color': 'أحمر', 'sex': 'ذكر', 'breed': 'بربر', 'status': 'موجود', 'birth': '2025-01-01', 'createdAt': i}] for i, t in enumerate([14, 41, 12, 20, 18, 101])])
     app.evaluate("()=>{setSec('herd');HS.page='flock';render()}")
     app.wait_for_timeout(500)
     tags = app.evaluate("()=>[...document.querySelectorAll('.gtag')].map(e=>e.textContent.trim())")
-    assert tags[:6] == ['101', '41', '20', '18', '14', '12'], tags
+    assert tags[:6] == ['12', '14', '18', '20', '41', '101'], tags
