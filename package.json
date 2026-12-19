@@ -1,0 +1,15 @@
+{
+  "name": "halali",
+  "private": true,
+  "version": "1.0.0",
+  "description": "حلالي: تطبيق إدارة مواشي ومالية",
+  "scripts": {
+    "check": "node tools/check.mjs",
+    "lint": "eslint --no-config-lookup -c eslint.config.mjs .tmp/bundle.js",
+    "test": "python3 -m pytest -q tests"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0"
+  }
+}
