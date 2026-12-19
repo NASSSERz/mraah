@@ -222,7 +222,7 @@ if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;
   const sync=()=>{const t=tbs().find(x=>x.offsetHeight>0);if(t)R.style.setProperty('--tbh',Math.ceil(t.offsetHeight)+'px')};
   const scr=()=>{const y=window.scrollY>4;tbs().forEach(t=>t.classList.toggle('scr',y))};
   try{const ro=new ResizeObserver(sync);tbs().forEach(t=>ro.observe(t))}catch(e){}
-  addEventListener('resize',sync);addEventListener('scroll',scr,{passive:true});addEventListener('load',sync);setTimeout(sync,300);sync();
+  addEventListener('resize',sync);addEventListener('scroll',scr,{passive:true});addEventListener('load',sync);addEventListener('pageshow',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});try{document.fonts&&document.fonts.ready.then(sync)}catch(e){}[100,300,800,1500,3000].forEach(t=>setTimeout(sync,t));sync();
 })();
 
 // منع التكبير بالإصبعين والضغط المزدوج في آيفون
