@@ -1,0 +1,81 @@
+/* ---- الشركاء: كل مراح له أعضاء بحصص، والدافع يتخزن برقم العضو أو 'box' للكاش ---- */
+const nHd=n=>n===1?'رأس واحد':n===2?'رأسين':(n>=3&&n<=10)?n+' رؤوس':n+' رأس';
+const nOp=n=>n===1?'عملية وحدة':n===2?'عمليتين':(n>=3&&n<=10)?n+' عمليات':n+' عملية';
+const nMov=n=>n===1?'حركة وحدة':n===2?'حركتين':(n>=3&&n<=10)?n+' حركات':n+' حركة';
+const BOX='box',BOXN='الصندوق',BOXALIAS=['الصندوق','صندوق الكاش','الكاش','box'];
+let FID=null,FARM=null,MEM=[];
+const PIDS=()=>MEM.map(m=>m.id);
+const WHO=()=>[...PIDS(),BOX];
+const mById=id=>MEM.find(m=>m.id===id);
+const pn=p=>p===BOX?BOXN:((mById(p)||{}).name||(p?String(p):'—'));
+const ck=p=>p===BOX?'B':'P'+(Math.max(0,PIDS().indexOf(p))%6);
+const PCOL=['#2B5C7E','#8A5F12','#7A4F86','#1E7A6E','#B0522E','#5F6B63'];
+const pcol=p=>{const C=(FARM&&FARM.colors)||{};const u=p===BOX?C.box:C[p];return /^#[0-9a-fA-F]{6}$/.test(u||'')?u:(p===BOX?'#2F6B3A':PCOL[Math.max(0,PIDS().indexOf(p))%6])};
+// الحصة كنسبة من مجموع الحصص (عشان الحساب يبقى صحيح حتى لو المجموع مو 100 بالضبط)
+const shareOf=id=>{const m=mById(id);if(!m)return 0;const t=MEM.reduce((s,x)=>s+(+x.share||0),0);return t>0?(+m.share||0)/t:1/MEM.length};
+const zero=()=>{const o={};WHO().forEach(k=>o[k]=0);return o};
+// يقسم المبلغ على الأعضاء حسب حصصهم، والأخير ياخذ الباقي عشان المجموع يطابق
+function splitAmt(total,ids){
+  total=Math.round(+total||0);if(ids.length<2)return [total];
+  const ws=ids.map(shareOf),sm=ws.reduce((a,b)=>a+b,0),w=sm>0?ws.map(x=>x/sm):ids.map(()=>1/ids.length);
+  let acc=0;return ids.map((id,i)=>{if(i===ids.length-1)return total-acc;const v=Math.round(total*w[i]);acc+=v;return v});
+}
+// أقل عدد تحويلات بين الشركاء لتصفية الحساب
+function transfers(net){
+  const cr=[],dr=[];Object.keys(net).forEach(k=>{const v=Math.round(net[k]*100)/100;if(v>0.5)cr.push([k,v]);else if(v<-0.5)dr.push([k,-v])});
+  cr.sort((a,b)=>b[1]-a[1]);dr.sort((a,b)=>b[1]-a[1]);const out=[];let i=0,j=0;
+  while(i<dr.length&&j<cr.length){const m=Math.min(dr[i][1],cr[j][1]);out.push({from:dr[i][0],to:cr[j][0],amount:m});dr[i][1]-=m;cr[j][1]-=m;if(dr[i][1]<0.5)i++;if(cr[j][1]<0.5)j++}
+  return out;
+}
+function stText(c){if(MEM.length<2)return [];if(!c.tr.length)return ['الحساب متوازن، ما على أحد شي'];return c.tr.map(t=>pn(t.from)+' يسدد لـ'+pn(t.to)+' '+fmt(t.amount))}
+const CATS=['أعلاف','رواتب','علاجات وبيطري','شراء مواشي','معدات وأجهزة','أخرى'];
+const CICON={'أعلاف':'🌾','رواتب':'👷','أعلاف ورواتب':'🌾','علاجات وبيطري':'💊','شراء مواشي':'🐑','معدات وأجهزة':'🛠️','أخرى':'🧾'};
+const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const IC={chev:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',dots:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>',x:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'};
+const S={exp:[],inc:[],wd:[],cr:[],tab:'exp',flt:'all',open:new Set(),loaded:{exp:false,inc:false,wd:false}};
+const COL={exp:'expenses',inc:'income',wd:'withdrawals'};
+let db=null,dl=null,form=null;
+const $=s=>document.querySelector(s);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const num=s=>parseFloat(String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[,،٬]/g,'').replace(/٫/g,'.').replace(/[^\d.]/g,''));
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function sorted(a){return a.slice().sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.createdAt||0)-(x.createdAt||0))}
+const cls=p=>ck(p);
+const sh=(o,e,a)=>{if(e.payer in o)o[e.payer]+=a};
+function toast(t,bad){let d=document.getElementById('toastx');if(!d){d=document.createElement('div');d.id='toastx';d.style.cssText='position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9999;max-width:90%;padding:10px 16px;border-radius:12px;font-size:calc(14px*var(--fs,1));color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25);transition:opacity .3s;text-align:center';document.body.appendChild(d)}d.textContent=t;d.style.background=bad?'#b3261e':'#1f6f4f';d.style.opacity='1';clearTimeout(d.__t);d.__t=setTimeout(()=>{d.style.opacity='0'},bad?6000:2200)}
+function bg(p,ok){Promise.resolve(p).catch(x=>toast(why(x&&x.code),1));if(ok)toast(ok)}
+const part=(t,n,i)=>{t=Math.round(t);if(n<2)return t;const h=Math.round(t/2);return i===0?h:t-h};
+function liveRender(){const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.type!=='file'&&!(typeof sheet!=='undefined'&&sheet.contains(a))&&document.body.contains(a)){if(!a.__rr){a.__rr=1;a.addEventListener('blur',()=>{a.__rr=0;setTimeout(render,0)},{once:true})}return}render()}
+function why(code){return code==='permission-denied'?'ما عندك صلاحية على هذي البيانات. تأكد إنك داخل بالحساب الصحيح.':code==='resource-exhausted'?'وصلت حد الاستخدام المجاني اليوم. حاول بكرة.':code==='unauthenticated'?'انتهت جلسة الدخول. سجّل دخول مرة ثانية.':'ما انحفظ. تأكد من الاتصال وحاول مرة ثانية.'}
+
+function calc(){
+  const P=zero(),R={[BOX]:0},W={};PIDS().forEach(k=>W[k]=0);let te=0,ti=0,wt=0;
+  S.exp.forEach(e=>{const a=+e.amount||0;te+=a;sh(P,e,a)});
+  S.inc.forEach(e=>{const a=+e.amount||0;ti+=a;R[BOX]+=a});
+  S.wd.forEach(e=>{const a=+e.amount||0;wt+=a;if(e.payer in W)W[e.payer]+=a});
+  // التسوية: كل شريك عليه حصته من مصروفات الشركاء ومن السحوبات
+  const tp=PIDS().reduce((s,k)=>s+P[k],0),tw=PIDS().reduce((s,k)=>s+W[k],0),net={};
+  PIDS().forEach(k=>{const sh=shareOf(k);net[k]=(P[k]-sh*tp)-(W[k]-sh*tw)});
+  return{P,R,W,wt,te,ti,net,tr:transfers(net),box:R[BOX]-P[BOX]-wt};
+}
+function renderDash(){
+  const d=new Date();$('#today').textContent=DAYS[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear();
+  if(!S.loaded.exp||!S.loaded.inc||!S.loaded.wd){$('#stl').textContent='جارٍ التحميل…';return}
+  const c=calc();
+  $('#cashV').textContent=fmt(c.box);$('#cashIn').textContent='+'+fmt(c.R[BOX]);$('#cashOut').textContent='−'+fmt(c.P[BOX]+c.wt);
+  $('#tExp').textContent=fmt(c.te);$('#tExpS').textContent=nOp(S.exp.length);
+  $('#tInc').textContent=fmt(c.ti);$('#tIncS').textContent=nOp(S.inc.length);
+  const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  const sm=a=>a.filter(e=>(e.date||'').slice(0,7)===k).reduce((s,e)=>s+(+e.amount||0),0);
+  $('#tMl').textContent='مصروفات '+MON[d.getMonth()];$('#tMon').textContent=fmt(sm(S.exp));$('#tMonS').textContent='مبيعات '+fmt(sm(S.inc));
+  $('#pcard').style.display=MEM.length>1?'':'none';
+  const ids=PIDS(),tot=ids.reduce((s,k)=>s+c.P[k],0)||1,sp=$('#split'),lg=$('#plg');sp.replaceChildren();lg.replaceChildren();
+  ids.forEach(k=>{const i=el('i','s'+ck(k));i.style.flex=c.P[k]+' 1 0%';sp.append(i);
+    const s=el('span');s.append(el('b','dt d'+ck(k),String(pn(k)||'؟').trim().charAt(0)),pn(k)+' دفع ',el('strong',null,fmt(c.P[k])),' ',(()=>{const m=el('em');m.append('(',el('bdi',null,Math.round(c.P[k]/tot*100)+'٪'),')، وحصته ',el('bdi',null,Math.round(shareOf(k)*1000)/10+'٪'));return m})());lg.append(s)});
+  const st=$('#stl');st.textContent='';
+  if(!c.tr.length)st.textContent='الحساب متوازن، ما على أحد شي';
+  else c.tr.forEach((t,i)=>{if(i)st.append(el('br'));st.append(pn(t.from)+' يسدد لـ'+pn(t.to)+' ');st.append(el('b',null,fmt(t.amount)))})
+}
+
