@@ -5,7 +5,7 @@ import { render } from './finance-view.js';
 
 const __fx = [];
 export const FB={apiKey:"AIzaSyA4kW4k76rGHGLuf5lRlBYGVmb-gKJEFuM",authDomain:"maraah.firebaseapp.com",projectId:"maraah",storageBucket:"maraah.firebasestorage.app",messagingSenderId:"149133905005",appId:"1:149133905005:web:79e671cf17e59276260364"};
-__fx.push(()=>{firebase.initializeApp(FB);});
+firebase.initializeApp(FB); // لازم وقت التحميل مو مؤجل: auth وfs تحت تحتاجه
 __fx.push(()=>{{const sv=store('sec');if(['home','flock','more'].includes(sv)){document.body.dataset.sec='herd';HS.page=sv}else document.body.dataset.sec='fin';updNav()}});
 export const auth=firebase.auth(),fs=firebase.firestore();
 __fx.push(()=>{try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}});
