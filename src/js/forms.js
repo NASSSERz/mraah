@@ -1,8 +1,15 @@
+import { $, BOX, CATS, COL, IC, MEM, PIDS, S, WHO, bg, calc, db, el, fmt, form, num, pn, set_form, splitAmt, store, toast, why } from './partners.js';
+import { closeSheet, showSheet } from './sheets.js';
+import { commit, ymd } from './herd-core.js';
+import { fc } from './firebase.js';
+import { openToCredit } from './credits.js';
+
+const __fx = [];
 /* ---- add / edit form ---- */
-function openForm(type,e){
+export function openForm(type,e){
   const last=store('who');
   const grpRecs=e&&e.grp?S[type].filter(x=>x.grp===e.grp):[];
-  form={k:type,edit:e||null,ws:e?(grpRecs.length>1?grpRecs.map(x=>x.payer):[e.payer]):(WHO().includes(last)?[last]:[]),cat:(e&&e.category)||'أخرى'};if(!e&&S.tab==='box'&&type==='inc')form.ws=[BOX];
+  set_form({k:type,edit:e||null,ws:e?(grpRecs.length>1?grpRecs.map(x=>x.payer):[e.payer]):(WHO().includes(last)?[last]:[]),cat:(e&&e.category)||'أخرى'});if(!e&&S.tab==='box'&&type==='inc')form.ws=[BOX];
   const f=el('div');
   f.innerHTML=`<div class="shh"><h3 id="fh"></h3><button class="x" id="fx" type="button" aria-label="إغلاق">${IC.x}</button></div>
 <div class="seg" id="kindrow"><button type="button" data-k="exp">شراء</button><button type="button" data-k="inc">بيع</button><button type="button" data-k="wd">سحب</button></div>
@@ -92,5 +99,6 @@ function openForm(type,e){
   if(form.edit&&form.k!=='wd'&&form.edit.src!=='credit'){const cb=el('button','bigbtn',form.k==='inc'?'حوّلها إلى بيع آجل':'حوّلها إلى شراء آجل');cb.type='button';cb.style.marginTop='10px';const e0=form.edit,k0=form.k;cb.onclick=()=>openToCredit(e0,k0);f.append(cb)}
   showSheet(f,true);
 }
-$('#add').onclick=()=>openForm(S.tab==='inc'||S.tab==='box'?'inc':'exp');
+__fx.push(()=>{$('#add').onclick=()=>openForm(S.tab==='inc'||S.tab==='box'?'inc':'exp');});
 
+export function init_forms() { __fx.forEach(f => f()); }

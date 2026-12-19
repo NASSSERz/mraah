@@ -1,12 +1,21 @@
+import { H, addDays, alabel, alive, chipsInto, commit, mkSheet, nid, payerList, payerPick, pregOf, today, val } from './herd-core.js';
+import { BOX, CATS, MEM, el, num, splitAmt, store, why } from './partners.js';
+import { closeSheet, showSheet } from './sheets.js';
+import { openBirth } from './herd-features.js';
+import { openHealth, openWeights } from './herd-ops.js';
+import { auth, fc } from './firebase.js';
+import { shrink } from './herd-ui.js';
+
+const __fx = [];
 /* ================= إدخال بالصوت / النص / الصورة ================= */
-const AD=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
-const NZ=s=>AD(s).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[،,؛;؟?!]/g,' ').replace(/\s+/g,' ').trim();
-const COLW=['احمر','برتقالي','اخضر','بنفسجي','ازرق','اصفر','وردي'],COLR=COLW.join('|');
-function pDate(n){if(/(^| )امس( |$)/.test(n))return addDays(today(),-1);const m=n.match(/قبل (\d+) (?:يوم|ايام)/);if(m)return addDays(today(),-(+m[1]));return today()}
-function pPayer(n){if(MEM.length>1&&/مناصفه|الاثنين|الشريكين|نص ونص|حسب الحصص|كل الشركاء/.test(n))return 'ALL';const ns=n.replace(/ /g,'');const m=MEM.find(x=>x.name&&ns.includes(NZ(x.name).replace(/ /g,'')));if(m)return m.id;if(/الكاش|الصندوق/.test(n))return BOX;return ''}
-function pMoney(n){let m=n.match(/(\d+(?:\.\d+)?)\s*(?:الف|الاف)/);if(m)return Math.round(+m[1]*1000);m=n.match(/(\d+(?:\.\d+)?)\s*(?:ريال|ر\.?س)/);if(m)return +m[1];if(/الفين/.test(n))return 2000;if(/(^| )الف( |$)/.test(n))return 1000;return 0}
-function findAn(tag,color){let l=alive().filter(a=>String(a.tag)===String(tag));if(color&&l.length>1){const f=l.filter(a=>NZ(a.color||'')===color);if(f.length)l=f}return l}
-function parseSmart(text){
+export const AD=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+export const NZ=s=>AD(s).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[،,؛;؟?!]/g,' ').replace(/\s+/g,' ').trim();
+export const COLW=['احمر','برتقالي','اخضر','بنفسجي','ازرق','اصفر','وردي'],COLR=COLW.join('|');
+export function pDate(n){if(/(^| )امس( |$)/.test(n))return addDays(today(),-1);const m=n.match(/قبل (\d+) (?:يوم|ايام)/);if(m)return addDays(today(),-(+m[1]));return today()}
+export function pPayer(n){if(MEM.length>1&&/مناصفه|الاثنين|الشريكين|نص ونص|حسب الحصص|كل الشركاء/.test(n))return 'ALL';const ns=n.replace(/ /g,'');const m=MEM.find(x=>x.name&&ns.includes(NZ(x.name).replace(/ /g,'')));if(m)return m.id;if(/الكاش|الصندوق/.test(n))return BOX;return ''}
+export function pMoney(n){let m=n.match(/(\d+(?:\.\d+)?)\s*(?:الف|الاف)/);if(m)return Math.round(+m[1]*1000);m=n.match(/(\d+(?:\.\d+)?)\s*(?:ريال|ر\.?س)/);if(m)return +m[1];if(/الفين/.test(n))return 2000;if(/(^| )الف( |$)/.test(n))return 1000;return 0}
+export function findAn(tag,color){let l=alive().filter(a=>String(a.tag)===String(tag));if(color&&l.length>1){const f=l.filter(a=>NZ(a.color||'')===color);if(f.length)l=f}return l}
+export function parseSmart(text){
   const n=NZ(text),nums=[...n.matchAll(/\d+(?:\.\d+)?/g)].map(x=>x[0]);
   const res={text,n,date:pDate(n)};
   const isW=/وزن|كيلو|كجم|(^| )kg( |$)/.test(n),isB=/ولدت|ولاده|(^| )ولد( |$)|مولود|مواليد|جابت/.test(n),isH=/طعم|تطعيم|لقاح|علاج|عالج|جدري|تجريع|جرع|دواء|حقن|فحص|سونار|بنسلين|ايفرمكتين|مضاد/.test(n),isE=/دفع|صرف|مصروف|علف|راتب|رواتب|شري|فاتوره|تكلفه|ريال/.test(n);
@@ -41,8 +50,8 @@ function parseSmart(text){
   }
   return res;
 }
-function chooseOne(title,items,cb){const f=mkSheet(title,'');items.forEach(x=>{const b=el('button','arow');b.type='button';b.append(el('span',null,alabel(x)),el('small',null,(x.breed||'')+' · '+(x.sex||'')));b.onclick=()=>{closeSheet();setTimeout(()=>cb(x),30)};f.append(b)});showSheet(f)}
-function applySmart(r){
+export function chooseOne(title,items,cb){const f=mkSheet(title,'');items.forEach(x=>{const b=el('button','arow');b.type='button';b.append(el('span',null,alabel(x)),el('small',null,(x.breed||'')+' · '+(x.sex||'')));b.onclick=()=>{closeSheet();setTimeout(()=>cb(x),30)};f.append(b)});showSheet(f)}
+export function applySmart(r){
   closeSheet();
   setTimeout(()=>{
   if(r.intent==='birth'){
@@ -68,7 +77,7 @@ function applySmart(r){
   else if(r.intent==='expense')openSmartExpense(r);
   },30);
 }
-function openSmartExpense(r){
+export function openSmartExpense(r){
   const st={payer:r.payer||'',cat:r.cat||'أخرى'};
   const f=mkSheet('تأكيد المصروف',`<label for="am">المبلغ</label><input id="am" class="big-in" style="font-size:26px!important" type="text" inputmode="decimal" size="1"><label for="ds">التفاصيل</label><input id="ds" type="text" size="1"><label for="dt">التاريخ</label><input id="dt" type="date"><label>التصنيف</label><div class="chips" id="ct"></div><label>مين دفع؟</label><div class="chips" id="py"></div><div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ المصروف</button>`);
   const q=x=>f.querySelector(x);q('#am').value=r.amount||'';q('#ds').value=r.desc||'';q('#dt').value=r.date||today();
@@ -79,16 +88,16 @@ function openSmartExpense(r){
   showSheet(f,true);
 }
 /* ---- AI photo service (optional) ---- */
-const aiUrl=()=>(store('aiurl')||'').trim(),gKey=()=>(store('gkey')||'').trim();
-async function syncKey(k){try{if(k===undefined){if(gKey())return;const d=await fc('settings').doc('ai').get();const v=d.exists&&d.data().gkey;if(v)store('gkey',String(v).trim())}else{await fc('settings').doc('ai').set({gkey:k})}}catch(e){}}
-const PHOTO_PROMPT=`انت تساعد في تطبيق لإدارة مراح أغنام. الصورة فيها عملية واحدة (ورقة مكتوبة بخط اليد، أو فاتورة، أو رسالة واتساب).
+export const aiUrl=()=>(store('aiurl')||'').trim(),gKey=()=>(store('gkey')||'').trim();
+export async function syncKey(k){try{if(k===undefined){if(gKey())return;const d=await fc('settings').doc('ai').get();const v=d.exists&&d.data().gkey;if(v)store('gkey',String(v).trim())}else{await fc('settings').doc('ai').set({gkey:k})}}catch(e){}}
+export const PHOTO_PROMPT=`انت تساعد في تطبيق لإدارة مراح أغنام. الصورة فيها عملية واحدة (ورقة مكتوبة بخط اليد، أو فاتورة، أو رسالة واتساب).
 حوّلها لجملة عربية قصيرة وبسيطة بإحدى هذي الصيغ فقط، واكتب الجملة بس بدون أي شرح:
 - مولود: "ولدت 14 ذكر وأنثى ورقمهم 90 و91"
 - مصروف: "دفعت [اسم الشريك] 800 علف" (الدافع: اسم الشريك أو الكاش. التصنيف مثل: علف، رواتب، علاج، معدات)
 - تطعيم/علاج: "طعمنا 101 و102 جدري 60 ريال دفعها ناصر" أو "طعمنا كل حظيرة A1 جدري"
 - وزن: "الرأس 101 وزنه 38 كيلو والرأس 102 وزنه 40 كيلو"
 اكتب الأرقام بالأرقام الإنجليزية. لو ما قدرت تفهم الصورة اكتب: غير واضح.`;
-async function readPhoto(file){
+export async function readPhoto(file){
   const img=await shrink(file,1400,.7),b64=img.split(',')[1];
   if(gKey()){
     const cand=[(store('gmodel')||'').trim(),'gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.6-flash','gemini-2.5-flash'].filter((x,k,a)=>x&&a.indexOf(x)===k);
@@ -113,13 +122,13 @@ async function readPhoto(file){
   const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({image:b64,context:ctx})});
   if(!r.ok)throw {msg:'http '+r.status};return await r.json();
 }
-function waLines(t){ // يقسم رسائل الواتساب ويشيل التاريخ والوقت ويطلع اسم المرسل
+export function waLines(t){ // يقسم رسائل الواتساب ويشيل التاريخ والوقت ويطلع اسم المرسل
   return String(t||'').split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>{
     let who='';const m=x.match(/^\[?[\d\/\.\-، ,:apmAPMصمـ]+\]?\s*[-–]?\s*([^:]{1,25}):\s*(.+)$/);
     let body=x;if(m){who=m[1].trim();body=m[2].trim()}else{const m2=x.match(/^([^:]{1,20}):\s*(.+)$/);if(m2&&!/\d/.test(m2[1])){who=m2[1].trim();body=m2[2].trim()}}
     return {who,body}}).filter(x=>x.body&&!/^(‎?تم حذف|‎?<|صورة|image omitted|المرفق)/i.test(x.body));
 }
-function openSmart(){
+export function openSmart(){
   const f=mkSheet('إضافة من نص (واتساب)',`
 <div class="hint" style="text-align:right;color:var(--ink)">الصق رسالة أو أكثر من قروب الواتساب، وأنا أعبي لك النموذج وتراجعه قبل الحفظ.</div>
 <textarea class="hsr" id="tx" rows="6" style="min-height:130px" placeholder="الصق هنا، مثال: دفعت ناصر 800 علف"></textarea>
@@ -138,5 +147,6 @@ function openSmart(){
     ok.forEach(({l,r})=>{const b=el('button','arow');b.type='button';b.append(el('span',null,l.body),el('small',null,({birth:'مولود',expense:'مصروف',health:'تطعيم/علاج',weight:'وزن'})[r.intent]||''));b.onclick=()=>applySmart(r);q('#ls').append(b)})};
   showSheet(f,true);
 }
-(function(){const b=el('button','micfab','📋');b.type='button';b.setAttribute('aria-label','إضافة من نص الواتساب');b.onclick=openSmart;document.body.append(b)})();
+__fx.push(()=>{(function(){const b=el('button','micfab','📋');b.type='button';b.setAttribute('aria-label','إضافة من نص الواتساب');b.onclick=openSmart;document.body.append(b)})();});
 
+export function init_smart_entry() { __fx.forEach(f => f()); }

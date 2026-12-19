@@ -1,5 +1,14 @@
+import { $, BOX, BOXALIAS, CATS, CICON, IC, MEM, MON, S, WHO, calc, ck, cls, el, fmt, nMov, nOp, pn, renderDash, sh, sorted, zero } from './partners.js';
+import { dstr, renderHerd } from './herd-ui.js';
+import { openActions, openDetail, sheet } from './sheets.js';
+import { H, emptyArt, ymd } from './herd-core.js';
+import { crLeft, creditView } from './credits.js';
+import { fc, fnm, fs } from './firebase.js';
+import { doExcel, pdfPicker } from './export.js';
+
+const __fx = [];
 /* ---- rows ---- */
-function row(e,type,signed){
+export function row(e,type,signed){
   const r=el('div','row');
   r.append(el('div','ic',type==='inc'?'💰':type==='wd'?'💸':(CICON[e.category]||'🧾')));
   const main=el('button','main');main.type='button';
@@ -13,7 +22,7 @@ function row(e,type,signed){
   const b=el('button','dots');b.type='button';b.setAttribute('aria-label','خيارات');b.innerHTML=IC.dots;
   b.onclick=ev=>{ev.stopPropagation();openActions(e,type)};r.append(b);return r;
 }
-function list(type){
+export function list(type){
   const v=el('div');let arr=sorted(S[type]);
   if(type==='exp'){
     const ch=el('div','chips');
@@ -28,18 +37,18 @@ function list(type){
 }
 
 /* ---- summary ---- */
-function table(head,rows){
+export function table(head,rows){
   const t=el('table'),th=el('tr');head.forEach(h=>th.append(el('th',null,h)));t.append(th);
   rows.forEach(r=>{const tr=el('tr');r.forEach(c=>tr.append(el('td',null,c)));t.append(tr)});return t;
 }
-function summaryData(){
+export function summaryData(){
   const cat={},mon={};CATS.forEach(c=>cat[c]=zero());
   S.exp.forEach(e=>{const a=+e.amount||0;
     const c=e.category||'أخرى',k=e.date?e.date.slice(0,7):'';cat[c]=cat[c]||zero();
     const m=mon[k]=mon[k]||zero();sh(cat[c],e,a);sh(m,e,a)});
   return{cat,mon};
 }
-function monthOps(k){
+export function monthOps(k){
   const v=el('div'),inM=e=>(e.date||'').slice(0,7)===k;
   const ex=S.exp.filter(inM),inc=S.inc.filter(inM),sm=a=>a.reduce((s,e)=>s+(+e.amount||0),0);
   v.append(el('div','grp',`مصروفات ${fmt(sm(ex))}، مبيعات ${fmt(sm(inc))}، ${nOp(ex.length+inc.length)}`));
@@ -47,15 +56,15 @@ function monthOps(k){
   if(!all.length)v.append(el('div','empty','ما فيه عمليات في هذا الشهر.'));
   all.forEach(({e,type})=>v.append(row(e,type,true)));return v;
 }
-function monthName(k){if(!k)return 'بدون تاريخ';const[y,m]=k.split('-');return MON[+m-1]+' '+y}
-function sbar(parts){const b=el('div','sbar');parts.forEach(([v,c])=>{if(v>0){const i=el('i',c);i.style.flex=v+' 1 0%';b.append(i)}});return b}
-function shareBar(p){const b=el('div','sbar'),i=el('i','cS');i.style.width=Math.max(p,2)+'%';b.append(i);return b}
-const vsum=v=>WHO().reduce((s,p)=>s+(v[p]||0),0);
-const whoTxt=v=>WHO().filter(p=>v[p]>0).map(p=>pn(p)+' '+fmt(v[p])).join('، ');
-function legend(){const l=el('div','lgd');WHO().forEach(p=>{const s=el('span');s.append(el('b','dt d'+ck(p)),pn(p));l.append(s)});return l}
-function sec(t,sub){const c=el('section','card2'),h=el('div','sh2');h.append(el('h2',null,t));if(sub)h.append(el('span',null,sub));c.append(h);return c}
-function kv(l,v,cls){const r=el('div','kv'+(cls?' '+cls:''));r.append(el('span',null,l),el('strong',null,v));return r}
-function summary(){
+export function monthName(k){if(!k)return 'بدون تاريخ';const[y,m]=k.split('-');return MON[+m-1]+' '+y}
+export function sbar(parts){const b=el('div','sbar');parts.forEach(([v,c])=>{if(v>0){const i=el('i',c);i.style.flex=v+' 1 0%';b.append(i)}});return b}
+export function shareBar(p){const b=el('div','sbar'),i=el('i','cS');i.style.width=Math.max(p,2)+'%';b.append(i);return b}
+export const vsum=v=>WHO().reduce((s,p)=>s+(v[p]||0),0);
+export const whoTxt=v=>WHO().filter(p=>v[p]>0).map(p=>pn(p)+' '+fmt(v[p])).join('، ');
+export function legend(){const l=el('div','lgd');WHO().forEach(p=>{const s=el('span');s.append(el('b','dt d'+ck(p)),pn(p));l.append(s)});return l}
+export function sec(t,sub){const c=el('section','card2'),h=el('div','sh2');h.append(el('h2',null,t));if(sub)h.append(el('span',null,sub));c.append(h);return c}
+export function kv(l,v,cls){const r=el('div','kv'+(cls?' '+cls:''));r.append(el('span',null,l),el('strong',null,v));return r}
+export function summary(){
   const v=el('div'),c=calc(),{cat,mon}=summaryData();
   let card=sec('نظرة عامة');
   const g=el('div','pc3');
@@ -108,7 +117,7 @@ function summary(){
   v.append(card);
   if(MEM.length>1)v.append(el('p','note','التسوية تحسب ما دفعه كل شريك من جيبه وما سحبه من الصندوق، وكل واحد عليه حسب حصته.'));return v;
 }
-function boxView(){
+export function boxView(){
   const v=el('div'),c=calc(),card=sec('حركة الصندوق','الرصيد '+fmt(c.box)),g=el('div','pc3');
   [['مبيعات','+'+fmt(c.R[BOX]),'k-in'],['مصروفات','−'+fmt(c.P[BOX]),'k-out'],['سحوبات','−'+fmt(c.wt),'k-wd']].forEach(([l,x,k])=>{const p=el('div','pc '+k);p.append(el('div','tl',l),el('div','bv',x));g.append(p)});
   card.append(g);v.append(card);
@@ -119,7 +128,7 @@ function boxView(){
   else{v.append(el('div','grp',nMov(all.length)));all.forEach(({e,type})=>v.append(row(e,type,true)))}
   return v;
 }
-function render(){
+export function render(){
   renderDash();
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab));
   const vw=S.tab==='sum'?summary():S.tab==='box'?boxView():S.tab==='cr'?creditView():list(S.tab);
@@ -127,12 +136,12 @@ function render(){
   $('#view').replaceChildren(vw);
   if(typeof renderHerd==='function')renderHerd();
 }
-async function saveFile(blob,fn){
+export async function saveFile(blob,fn){
   const file=new File([blob],fn,{type:blob.type});
   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fn})}
   else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 }
-function backupCard(only){
+export function backupCard(only){
   const c=el('div','card');c.id='backupCard';c.style.padding='14px';
   c.innerHTML='<div style="font-weight:700;margin-bottom:4px">النسخ الاحتياطي</div><div style="color:var(--mute);font-size:calc(13px*var(--fs,1));margin-bottom:12px;line-height:1.6">نزّل نسخة كاملة من بياناتك واحفظها عندك. وإذا صار شي تقدر ترجعها.</div><div style="display:flex;gap:8px"><button id="bk" class="bkb">⬇ نسخة احتياطية</button><button id="rs" class="bkb">⬆ استرجاع</button></div><button id="xl" class="bkb" style="width:100%;margin-top:8px">📊 تنزيل البيانات بالإكسل</button><button id="pdf" class="bkb" style="width:100%;margin-top:8px">📄 تصدير PDF</button><input type="file" id="rf" accept=".json,application/json" hidden><div id="bkm" style="font-size:calc(13px*var(--fs,1));margin-top:10px;min-height:16px"></div>';
   const m=c.querySelector('#bkm'),say=(t,bad)=>{window.__bk=[t,bad];m.textContent=t;m.style.color=bad?'var(--bad)':'var(--mute)'};if(window.__bk)say(window.__bk[0],window.__bk[1]);
@@ -156,5 +165,7 @@ function backupCard(only){
     catch(e){say('الملف مو نسخة احتياطية صالحة، فما تم الاسترجاع.',1)}};
   return c;
 }
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});
+__fx.push(()=>{document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});});
+export function liveRender(){const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.type!=='file'&&!(typeof sheet!=='undefined'&&sheet.contains(a))&&document.body.contains(a)){if(!a.__rr){a.__rr=1;a.addEventListener('blur',()=>{a.__rr=0;setTimeout(render,0)},{once:true})}return}render()}
 
+export function init_finance_view() { __fx.forEach(f => f()); }

@@ -1,50 +1,62 @@
+import { $, FARM, IC, MEM, PIDS, S, WHO, db, el, fmt, nHd, num, pn, splitAmt, store, toast, why } from './partners.js';
+import { auth, fc } from './firebase.js';
+import { renderHerd, setSec } from './herd-ui.js';
+import { openAnimal, openGroupForm, openGroups, openHealth, openSale, openWeights } from './herd-ops.js';
+import { closeSheet, showSheet } from './sheets.js';
+import { openBreeding } from './herd-features.js';
+import { openCredit } from './credits.js';
+import { openForm } from './forms.js';
+import { esc } from './export.js';
+import { agMid, ageClassField, colorChips } from './herd-extra.js';
+
+const __fx = [];
 /* ---- data (Firebase) ---- */
 /* ===================== إدارة الحلال ===================== */
-const H={an:[],gr:[],he:[],br:[],wt:[],it:[],fl:[],loaded:{an:false,gr:false,he:false,br:false,wt:false,it:false,fl:false}};
-const HC={an:'animals',gr:'groups',he:'health',br:'breeding',wt:'weights',it:'items',fl:'feedlog'};
-const HS={page:'home',tab:'flock',q:'',st:'موجود',sex:'all',grp:'all',hk:'all',sp:'all'};
-const pad2=n=>String(n).padStart(2,'0');
-const ymd=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
-const today=()=>ymd(new Date());
-const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-const addDays=(s,n)=>{const x=pd(s||today());x.setDate(x.getDate()+n);return ymd(x)};
-const dayDiff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
-const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const GEST=150;
-const HKINDS=[['تطعيم','💉'],['علاج','💊'],['تجريع','🧪'],['فحص','🩺'],['مرض','🤒'],['أخرى','📌']];
-const HKI=Object.fromEntries(HKINDS);
-const SXI={'ذكر':'♂','أنثى':'♀'};
-const ART={sheep:'<svg viewBox="4 8 52 38" aria-hidden="true"><g fill="none" stroke="#1F2A1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="#E3E9F1" d="M20 20c-1-4 3-7 6-5 1-4 7-5 9-1 2-3 8-3 9 1 4-1 7 3 5 6 3 2 2 7-2 8 0 4-4 6-7 4-2 3-7 3-9 0-3 2-8 1-8-3-4 0-6-4-3-7z"/><path fill="#4F6D8F" d="M20 23c-2-3-7-3-9 0-2 3-2 7 1 8 3 1 6-1 7-3z"/><path d="M14 22.5l-4-2M26 35v8M31 35v8M42 35v8M47 34v9"/></g></svg>',goat:'<svg viewBox="6 6 50 44" aria-hidden="true"><g fill="none" stroke="#1F2A1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="#EFE2EA" d="M23 24c5-2 17-2 23 0 3 1 4 5 3 8-1 3-4 4-8 4H27c-4 0-6-2-6-6 0-3 1-5 2-6z"/><path fill="#EFE2EA" d="M24 25l-6-9c-1-2-4-2-6-1l-3 3c-1 2 0 3 2 4l5 1 2 5z"/><path stroke="#8A5A7A" d="M16 15c1-4 4-6 8-6"/><path d="M10 21c-1 3 0 6 2 7M13 16.5l-3-1M49 26l3-4M27 36v12M31 36v12M42 36v12M46 35v13"/></g></svg>',camel:'<svg viewBox="8 6 62 58" aria-hidden="true"><g fill="none" stroke="#1F2A1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="#F1E0C2" d="M30 41c-3-9 2-17 10-19 4-6 10-6 13 0 4-1 8 2 9 7 2 5 1 10-2 12-4 2-27 3-30 0z"/><path fill="#F1E0C2" d="M32 36c-3-3-5-9-7-16-1-4-3-7-7-7h-5c-2 0-3 2-2 3l4 2c2 1 3 2 3 4l3 12c1 3 3 5 5 6z"/><path d="M14 13l-1-3M34 41v20M39 42v19M55 42v19M60 41v20M62 30l4 6"/></g></svg>',fence:'<svg viewBox="0 2 54 42" aria-hidden="true"><g fill="none" stroke="#1F2A1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="#E6D3B8" d="M4 10l3-4 3 4v30H4zM24 10l3-4 3 4v30h-6zM44 10l3-4 3 4v30h-6z"/><path d="M10 18h14M30 18h14M10 30h14M30 30h14M1 40h52"/></g></svg>',hay:'<svg viewBox="0 2 34 22" aria-hidden="true"><g fill="none" stroke="#1F2A1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="30" height="18" rx="3" fill="#E9CF8A"/><path d="M12 4v18M22 4v18M5 9h4M15 14h4M25 9h4M6 18h3M26 18h3"/></g></svg>',sack:'<svg viewBox="4 2 26 28" aria-hidden="true"><g fill="none" stroke="#1F2A1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="#E8DFC9" d="M8 6c4-2 14-2 18 0l-2 3c3 4 4 10 3 15-1 3-4 4-10 4S8 27 7 24c-1-5 0-11 3-15z"/><path d="M10 9h14M13 18c2-2 6-2 8 0"/></g></svg>',trough:'<svg viewBox="0 3 38 23" aria-hidden="true"><g fill="none" stroke="#1F2A1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="#BFD7E6" d="M2 6h34l-4 12H6z"/><path d="M8 18v6M30 18v6M6 10c4 2 8-2 12 0s8-2 12 0"/></g></svg>'};
-ART.sheep='<span class="emo">🐑</span>';ART.goat='<span class="emo">🐐</span>';ART.camel='<span class="emo">🐪</span>';
-const SPECIES=[['غنم','sheep','--sheep'],['ماعز','goat','--goat'],['إبل','camel','--camel']];
-const SPK=Object.fromEntries(SPECIES.map(x=>[x[0],x[1]]));
-const farmSp=()=>{const a=FARM&&Array.isArray(FARM.species)?FARM.species.filter(k=>SPK[k]):[];return a.length?a:['غنم']};
-const spOf=a=>(a&&SPK[a.species])?a.species:farmSp()[0];
-const spArt=k=>ART[SPK[k]||'sheep'];
-const gestOf=id=>spOf(aById(id))==='إبل'?390:GEST;
-function emptyArt(kind,title,text){const d=el('div','empty art');d.innerHTML=ART[kind]||'';d.append(el('b',null,title));if(text)d.append(document.createTextNode(text));return d}
-function spPick(box,cur,multi,onChange){box.replaceChildren();box.classList.add('spc');SPECIES.forEach(([k,id,cv])=>{const b=document.createElement('button');b.type='button';b.style.setProperty('--sp','var('+cv+')');b.innerHTML=ART[id];b.append(document.createTextNode(k));b.setAttribute('aria-pressed',String(multi?cur.includes(k):cur[0]===k));b.onclick=()=>{let n;if(multi){n=cur.includes(k)?cur.filter(x=>x!==k):[...cur,k];if(!n.length)return}else n=[k];cur.splice(0,cur.length,...n);spPick(box,cur,multi,onChange);onChange&&onChange(cur)};box.append(b)})}
-function arN(n,one,two,few,many){n=+n;if(n===1)return one;if(n===2)return two;return n+' '+(n>=3&&n<=10?few:many)}
-function nMon(m){return arN(m,'شهر','شهرين','أشهر','شهر')}
-function nYr(y){return arN(y,'سنة','سنتين','سنوات','سنة')}
-function nDay(d){return arN(d,'يوم','يومين','أيام','يوم')}
-function ageStr(b){if(!b)return 'العمر غير معروف';const d=dayDiff(b,today());if(d<0)return 'غير معروف';if(d===0)return 'مولود اليوم';if(d<30)return nDay(d);const m=Math.floor(d/30.4);if(m<24)return nMon(m);const y=Math.floor(m/12),r=m%12;return nYr(y)+(r?' و'+nMon(r):'')}
-const aById=id=>H.an.find(a=>a.id===id);
-const gById=id=>H.gr.find(g=>g.id===id);
-const weanDays=a=>spOf(a)==='إبل'?(+(FARM&&FARM.weanCamel)||300):(+(FARM&&FARM.weanDays)||60);
-const weanDate=a=>a&&a.birth?addDays(a.birth,weanDays(a)):'';
+export const H={an:[],gr:[],he:[],br:[],wt:[],it:[],fl:[],loaded:{an:false,gr:false,he:false,br:false,wt:false,it:false,fl:false}};
+export const HC={an:'animals',gr:'groups',he:'health',br:'breeding',wt:'weights',it:'items',fl:'feedlog'};
+export const HS={page:'home',tab:'flock',q:'',st:'موجود',sex:'all',grp:'all',hk:'all',sp:'all'};
+export const pad2=n=>String(n).padStart(2,'0');
+export const ymd=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+export const today=()=>ymd(new Date());
+export const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+export const addDays=(s,n)=>{const x=pd(s||today());x.setDate(x.getDate()+n);return ymd(x)};
+export const dayDiff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+export const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+export const GEST=150;
+export const HKINDS=[['تطعيم','💉'],['علاج','💊'],['تجريع','🧪'],['فحص','🩺'],['مرض','🤒'],['أخرى','📌']];
+export const HKI=Object.fromEntries(HKINDS);
+export const SXI={'ذكر':'♂','أنثى':'♀'};
+export const ART={sheep:'<svg viewBox="4 8 52 38" aria-hidden="true"><g fill="none" stroke="#1F2A1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="#E3E9F1" d="M20 20c-1-4 3-7 6-5 1-4 7-5 9-1 2-3 8-3 9 1 4-1 7 3 5 6 3 2 2 7-2 8 0 4-4 6-7 4-2 3-7 3-9 0-3 2-8 1-8-3-4 0-6-4-3-7z"/><path fill="#4F6D8F" d="M20 23c-2-3-7-3-9 0-2 3-2 7 1 8 3 1 6-1 7-3z"/><path d="M14 22.5l-4-2M26 35v8M31 35v8M42 35v8M47 34v9"/></g></svg>',goat:'<svg viewBox="6 6 50 44" aria-hidden="true"><g fill="none" stroke="#1F2A1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="#EFE2EA" d="M23 24c5-2 17-2 23 0 3 1 4 5 3 8-1 3-4 4-8 4H27c-4 0-6-2-6-6 0-3 1-5 2-6z"/><path fill="#EFE2EA" d="M24 25l-6-9c-1-2-4-2-6-1l-3 3c-1 2 0 3 2 4l5 1 2 5z"/><path stroke="#8A5A7A" d="M16 15c1-4 4-6 8-6"/><path d="M10 21c-1 3 0 6 2 7M13 16.5l-3-1M49 26l3-4M27 36v12M31 36v12M42 36v12M46 35v13"/></g></svg>',camel:'<svg viewBox="8 6 62 58" aria-hidden="true"><g fill="none" stroke="#1F2A1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="#F1E0C2" d="M30 41c-3-9 2-17 10-19 4-6 10-6 13 0 4-1 8 2 9 7 2 5 1 10-2 12-4 2-27 3-30 0z"/><path fill="#F1E0C2" d="M32 36c-3-3-5-9-7-16-1-4-3-7-7-7h-5c-2 0-3 2-2 3l4 2c2 1 3 2 3 4l3 12c1 3 3 5 5 6z"/><path d="M14 13l-1-3M34 41v20M39 42v19M55 42v19M60 41v20M62 30l4 6"/></g></svg>',fence:'<svg viewBox="0 2 54 42" aria-hidden="true"><g fill="none" stroke="#1F2A1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="#E6D3B8" d="M4 10l3-4 3 4v30H4zM24 10l3-4 3 4v30h-6zM44 10l3-4 3 4v30h-6z"/><path d="M10 18h14M30 18h14M10 30h14M30 30h14M1 40h52"/></g></svg>',hay:'<svg viewBox="0 2 34 22" aria-hidden="true"><g fill="none" stroke="#1F2A1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="30" height="18" rx="3" fill="#E9CF8A"/><path d="M12 4v18M22 4v18M5 9h4M15 14h4M25 9h4M6 18h3M26 18h3"/></g></svg>',sack:'<svg viewBox="4 2 26 28" aria-hidden="true"><g fill="none" stroke="#1F2A1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="#E8DFC9" d="M8 6c4-2 14-2 18 0l-2 3c3 4 4 10 3 15-1 3-4 4-10 4S8 27 7 24c-1-5 0-11 3-15z"/><path d="M10 9h14M13 18c2-2 6-2 8 0"/></g></svg>',trough:'<svg viewBox="0 3 38 23" aria-hidden="true"><g fill="none" stroke="#1F2A1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="#BFD7E6" d="M2 6h34l-4 12H6z"/><path d="M8 18v6M30 18v6M6 10c4 2 8-2 12 0s8-2 12 0"/></g></svg>'};
+__fx.push(()=>{ART.sheep='<span class="emo">🐑</span>';__fx.push(()=>{});ART.goat='<span class="emo">🐐</span>';__fx.push(()=>{});ART.camel='<span class="emo">🐪</span>';});
+export const SPECIES=[['غنم','sheep','--sheep'],['ماعز','goat','--goat'],['إبل','camel','--camel']];
+export const SPK=Object.fromEntries(SPECIES.map(x=>[x[0],x[1]]));
+export const farmSp=()=>{const a=FARM&&Array.isArray(FARM.species)?FARM.species.filter(k=>SPK[k]):[];return a.length?a:['غنم']};
+export const spOf=a=>(a&&SPK[a.species])?a.species:farmSp()[0];
+export const spArt=k=>ART[SPK[k]||'sheep'];
+export const gestOf=id=>spOf(aById(id))==='إبل'?390:GEST;
+export function emptyArt(kind,title,text){const d=el('div','empty art');d.innerHTML=ART[kind]||'';d.append(el('b',null,title));if(text)d.append(document.createTextNode(text));return d}
+export function spPick(box,cur,multi,onChange){box.replaceChildren();box.classList.add('spc');SPECIES.forEach(([k,id,cv])=>{const b=document.createElement('button');b.type='button';b.style.setProperty('--sp','var('+cv+')');b.innerHTML=ART[id];b.append(document.createTextNode(k));b.setAttribute('aria-pressed',String(multi?cur.includes(k):cur[0]===k));b.onclick=()=>{let n;if(multi){n=cur.includes(k)?cur.filter(x=>x!==k):[...cur,k];if(!n.length)return}else n=[k];cur.splice(0,cur.length,...n);spPick(box,cur,multi,onChange);onChange&&onChange(cur)};box.append(b)})}
+export function arN(n,one,two,few,many){n=+n;if(n===1)return one;if(n===2)return two;return n+' '+(n>=3&&n<=10?few:many)}
+export function nMon(m){return arN(m,'شهر','شهرين','أشهر','شهر')}
+export function nYr(y){return arN(y,'سنة','سنتين','سنوات','سنة')}
+export function nDay(d){return arN(d,'يوم','يومين','أيام','يوم')}
+export function ageStr(b){if(!b)return 'العمر غير معروف';const d=dayDiff(b,today());if(d<0)return 'غير معروف';if(d===0)return 'مولود اليوم';if(d<30)return nDay(d);const m=Math.floor(d/30.4);if(m<24)return nMon(m);const y=Math.floor(m/12),r=m%12;return nYr(y)+(r?' و'+nMon(r):'')}
+export const aById=id=>H.an.find(a=>a.id===id);
+export const gById=id=>H.gr.find(g=>g.id===id);
+export const weanDays=a=>spOf(a)==='إبل'?(+(FARM&&FARM.weanCamel)||300):(+(FARM&&FARM.weanDays)||60);
+export const weanDate=a=>a&&a.birth?addDays(a.birth,weanDays(a)):'';
 // يحتاج فطام: موجود، له تاريخ ولادة، ما انفطم، وموعده خلال أسبوع أو فات
-function weanLeft(a){if(!a||a.status!=='موجود'||!a.birth||a.weanedAt)return null;const d=dayDiff(today(),weanDate(a));return d<-30?null:d} // اللي فات موعده بأكثر من شهر نعتبره انفطم
-function weanList(){return alive().filter(a=>{const d=weanLeft(a);return d!==null&&d<=7})}
-async function openWean(a,back){if(!a)return;if(!confirm('تم فطام '+alabel(a)+'؟'))return;
+export function weanLeft(a){if(!a||a.status!=='موجود'||!a.birth||a.weanedAt)return null;const d=dayDiff(today(),weanDate(a));return d<-30?null:d} // اللي فات موعده بأكثر من شهر نعتبره انفطم
+export function weanList(){return alive().filter(a=>{const d=weanLeft(a);return d!==null&&d<=7})}
+export async function openWean(a,back){if(!a)return;if(!confirm('تم فطام '+alabel(a)+'؟'))return;
   try{await commit([['animals',a.id,{weanedAt:today()},true]]);toast('تم تسجيل الفطام ✓');if(back)setTimeout(back,80)}catch(x){toast(why(x&&x.code),1)}}
-const alabel=a=>a?((a.tag?'#'+a.tag+(a.color?' '+a.color:''):'بدون رقم')+(a.name?'، '+a.name:'')):'غير معروف';
-const gname=id=>{const g=gById(id);return g?g.name:'بدون حظيرة'};
-function lastWeights(){const m={};H.wt.slice().sort((x,y)=>(x.date||'').localeCompare(y.date||'')||(x.createdAt||0)-(y.createdAt||0)).forEach(w=>{(m[w.animalId]=m[w.animalId]||[]).push(w)});return m}
-const alive=()=>H.an.filter(a=>a.status==='موجود');
-const pregOf=id=>H.br.find(b=>b.femaleId===id&&b.status==='حامل');
-function dbw(){if(!db)throw {code:'unavailable'};return db}
-async function commit(ops){ // ops: [col,id,data,merge?] or [col,id,null] for delete
+export const alabel=a=>a?((a.tag?'#'+a.tag+(a.color?' '+a.color:''):'بدون رقم')+(a.name?'، '+a.name:'')):'غير معروف';
+export const gname=id=>{const g=gById(id);return g?g.name:'بدون حظيرة'};
+export function lastWeights(){const m={};H.wt.slice().sort((x,y)=>(x.date||'').localeCompare(y.date||'')||(x.createdAt||0)-(y.createdAt||0)).forEach(w=>{(m[w.animalId]=m[w.animalId]||[]).push(w)});return m}
+export const alive=()=>H.an.filter(a=>a.status==='موجود');
+export const pregOf=id=>H.br.find(b=>b.femaleId===id&&b.status==='حامل');
+export function dbw(){if(!db)throw {code:'unavailable'};return db}
+export async function commit(ops){ // ops: [col,id,data,merge?] or [col,id,null] for delete
   const d=dbw();
   const ps=[];
   for(let i=0;i<ops.length;i+=400){const b=d.batch();ops.slice(i,i+400).forEach(([c,id,x,mg])=>{const r=fc(c).doc(id);if(x===null)b.delete(r);else if(mg)b.set(r,x,{merge:true});else b.set(r,x)});ps.push(b.commit())}
@@ -53,17 +65,17 @@ async function commit(ops){ // ops: [col,id,data,merge?] or [col,id,null] for de
 }
 
 /* ---------- section switch ---------- */
-document.querySelectorAll('#bnav button').forEach(b=>b.onclick=()=>setSec(b.dataset.s));
-$('#hTheme').onclick=()=>setSec('more');
-$('#hOut').onclick=()=>{if(confirm('تسجيل الخروج؟'))auth.signOut()};
+__fx.push(()=>{document.querySelectorAll('#bnav button').forEach(b=>b.onclick=()=>setSec(b.dataset.s));});
+__fx.push(()=>{$('#hTheme').onclick=()=>setSec('more');});
+__fx.push(()=>{$('#hOut').onclick=()=>{if(confirm('تسجيل الخروج؟'))auth.signOut()};});
 
 /* ---------- header stats + alerts ---------- */
-function targetLabel(h){const t=h.target||{};if(t.t==='all')return 'كل القطيع';if(t.t==='group')return 'حظيرة '+gname(t.id);const ids=t.ids||[];if(ids.length===1)return alabel(aById(ids[0]));return nHd(ids.length)}
-document.querySelectorAll('#hTabs button').forEach(b=>b.onclick=()=>{HS.tab=b.dataset.t;renderHerd()});
+export function targetLabel(h){const t=h.target||{};if(t.t==='all')return 'كل القطيع';if(t.t==='group')return 'حظيرة '+gname(t.id);const ids=t.ids||[];if(ids.length===1)return alabel(aById(ids[0]));return nHd(ids.length)}
+__fx.push(()=>{document.querySelectorAll('#hTabs button').forEach(b=>b.onclick=()=>{HS.tab=b.dataset.t;renderHerd()});});
 
 /* ---------- flock ---------- */
-function chipRow(items,cur,on,cls){const r=el('div','hs');items.forEach(([k,t])=>{const c=el('button','chip'+(cls?' '+cls:''),t);c.type='button';c.setAttribute('aria-pressed',String(cur===k));c.onclick=()=>on(k);r.append(c)});return r}
-function flockView(){
+export function chipRow(items,cur,on,cls){const r=el('div','hs');items.forEach(([k,t])=>{const c=el('button','chip'+(cls?' '+cls:''),t);c.type='button';c.setAttribute('aria-pressed',String(cur===k));c.onclick=()=>on(k);r.append(c)});return r}
+export function flockView(){
   const v=el('div');
   const s=el('input','hsr');s.type='text';s.placeholder='ابحث برقم الوسم أو الاسم أو السلالة';s.value=HS.q;s.setAttribute('enterkeyhint','search');
   s.oninput=()=>{HS.q=s.value;const p=s.selectionStart;paintFlock(list);};
@@ -76,7 +88,7 @@ function flockView(){
   const mg=el('button','chip','⚙ الحظائر');mg.type='button';mg.onclick=openGroups;gr.append(mg);v.append(gr);
   const list=el('div');v.append(list);paintFlock(list);return v;
 }
-function paintFlock(box){
+export function paintFlock(box){
   box.replaceChildren();const q=(HS.q||'').trim();
   let arr=H.an.filter(a=>(HS.sp==='all'||spOf(a)===HS.sp)&&(HS.st==='all'||a.status===HS.st)&&(HS.sex==='all'||a.sex===HS.sex)&&(HS.grp==='all'||(HS.grp==='none'?!a.groupId:a.groupId===HS.grp))&&(!q||[a.tag,a.name,a.breed,a.note].some(x=>x&&String(x).includes(q))));
   arr.sort((x,y)=>String(x.tag||'').localeCompare(String(y.tag||''),undefined,{numeric:true})||(x.createdAt||0)-(y.createdAt||0));
@@ -98,9 +110,9 @@ function paintFlock(box){
 }
 
 /* ---------- small UI kits ---------- */
-function mkSheet(title,html){const f=el('div');f.innerHTML='<div class="shh"><h3></h3><button class="x" type="button" aria-label="إغلاق">'+IC.x+'</button></div>'+html;f.querySelector('h3').textContent=title;f.querySelector('.x').onclick=closeSheet;return f}
-function chipsInto(box,items,isOn,pick){box.replaceChildren();items.forEach(([k,t])=>{const b=el('button','chip',t);b.type='button';b.setAttribute('aria-pressed',String(isOn(k)));b.onclick=()=>pick(k);box.append(b)})}
-function picker(box,arr,sel,onChange,sub){ // multi-select list with search
+export function mkSheet(title,html){const f=el('div');f.innerHTML='<div class="shh"><h3></h3><button class="x" type="button" aria-label="إغلاق">'+IC.x+'</button></div>'+html;f.querySelector('h3').textContent=title;f.querySelector('.x').onclick=closeSheet;return f}
+export function chipsInto(box,items,isOn,pick){box.replaceChildren();items.forEach(([k,t])=>{const b=el('button','chip',t);b.type='button';b.setAttribute('aria-pressed',String(isOn(k)));b.onclick=()=>pick(k);box.append(b)})}
+export function picker(box,arr,sel,onChange,sub){ // multi-select list with search
   box.innerHTML='<input class="hsr" type="text" placeholder="🔍 بحث برقم الرأس" style="margin:0"><div class="pk"></div>';
   const s=box.querySelector('input'),pk=box.querySelector('.pk');
   const paint=()=>{pk.replaceChildren();const q=s.value.trim();const a=arr.filter(x=>!q||[x.tag,x.name,x.breed].some(y=>y&&String(y).includes(q)));
@@ -108,14 +120,14 @@ function picker(box,arr,sel,onChange,sub){ // multi-select list with search
     a.forEach(x=>{const l=document.createElement('label');const c=document.createElement('input');c.type='checkbox';c.checked=sel.has(x.id);c.onchange=()=>{c.checked?sel.add(x.id):sel.delete(x.id);onChange&&onChange()};l.append(c,document.createTextNode((SXI[x.sex]||'')+' '+alabel(x)));const sb=el('span','sub',sub?sub(x):(x.breed||''));l.append(sb);pk.append(l)})};
   s.oninput=paint;paint();
 }
-function payerPick(box,st,withBoth){const items=WHO().map(k=>[k,pn(k)]);if(withBoth&&MEM.length>1)items.push(['ALL',MEM.length===2?'الاثنين حسب الحصص':'كل الشركاء حسب الحصص']);const go=()=>chipsInto(box,items,k=>st.payer===k,k=>{st.payer=k;go()});go()}
-function payerList(p){return p==='AN'||p==='ALL'?PIDS():[p]}
-const val=(f,s)=>f.querySelector(s).value.trim();
-function breedList(){return [...new Set(H.an.map(a=>a.breed).filter(Boolean))]}
-function groupChips(box,st){const items=[['','بدون حظيرة'],...H.gr.map(g=>[g.id,g.name])];const go=()=>chipsInto(box,items,k=>(st.grp||'')===k,k=>{st.grp=k;go()});go()}
+export function payerPick(box,st,withBoth){const items=WHO().map(k=>[k,pn(k)]);if(withBoth&&MEM.length>1)items.push(['ALL',MEM.length===2?'الاثنين حسب الحصص':'كل الشركاء حسب الحصص']);const go=()=>chipsInto(box,items,k=>st.payer===k,k=>{st.payer=k;go()});go()}
+export function payerList(p){return p==='AN'||p==='ALL'?PIDS():[p]}
+export const val=(f,s)=>f.querySelector(s).value.trim();
+export function breedList(){return [...new Set(H.an.map(a=>a.breed).filter(Boolean))]}
+export function groupChips(box,st){const items=[['','بدون حظيرة'],...H.gr.map(g=>[g.id,g.name])];const go=()=>chipsInto(box,items,k=>(st.grp||'')===k,k=>{st.grp=k;go()});go()}
 
 /* ---------- add menu ---------- */
-function herdAddMenu(){
+export function herdAddMenu(){
   const f=mkSheet('إضافة','');
   [['🛒','شراء حلال','يسجل الرؤوس ويضيف المصروف تلقائي في المالية',()=>openAddAnimals('buy')],
    ['🐑','تسجيل حلال موجود','رؤوس عندك من قبل بدون مصروف',()=>openAddAnimals('have')],
@@ -125,10 +137,10 @@ function herdAddMenu(){
    ['⚖','تسجيل أوزان','أوزان عدة رؤوس مرة وحدة',()=>openWeights()]].forEach(([ic,t,d,fn])=>{const b=el('button','act');b.type='button';b.innerHTML='<span style="font-size:calc(24px*var(--fs,1))"></span><span style="flex:1"><b style="display:block"></b><small style="color:var(--mute);font-weight:400"></small></span>';b.children[0].textContent=ic;b.querySelector('b').textContent=t;b.querySelector('small').textContent=d;b.onclick=()=>{closeSheet();setTimeout(fn,30)};f.append(b)});
   showSheet(f);
 }
-$('#add').onclick=()=>{if(document.body.dataset.sec==='herd')herdAddMenu();else if(S.tab==='cr')openCredit();else openForm(S.tab==='inc'||S.tab==='box'?'inc':'exp')};
+__fx.push(()=>{$('#add').onclick=()=>{if(document.body.dataset.sec==='herd')herdAddMenu();else if(S.tab==='cr')openCredit();else openForm(S.tab==='inc'||S.tab==='box'?'inc':'exp')};});
 
 /* ---------- add animals (buy / existing) ---------- */
-function openAddAnimals(mode){
+export function openAddAnimals(mode){
   const st={mode,sex:'أنثى',pm:'tot',payer:store('who')&&WHO().includes(store('who'))?store('who'):'',grp:'',countOnly:false};
   const f=mkSheet(mode==='buy'?'شراء حلال':'تسجيل حلال موجود',`
 <div class="seg" id="md"><button type="button" data-m="buy">🛒 شراء جديد</button><button type="button" data-m="have">موجود عندي</button></div>
@@ -192,3 +204,4 @@ function openAddAnimals(mode){
   showSheet(f,true);
 }
 
+export function init_herd_core() { __fx.forEach(f => f()); }

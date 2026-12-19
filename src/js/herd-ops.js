@@ -1,5 +1,13 @@
+import { H, HKI, HKINDS, HS, SXI, aById, addDays, alabel, alive, breedList, chipRow, chipsInto, commit, dayDiff, emptyArt, gById, groupChips, lastWeights, mkSheet, nDay, nid, payerList, payerPick, picker, pregOf, spArt, spOf, spPick, targetLabel, today, val } from './herd-core.js';
+import { BOX, S, el, fmt, nHd, num, splitAmt, store, toast, why } from './partners.js';
+import { closeSheet, showSheet } from './sheets.js';
+import { TI, earTag, openBr, openBreeding } from './herd-features.js';
+import { ageClass, amon, dstr, renderHerd, tcol } from './herd-ui.js';
+import { esc } from './export.js';
+import { agMid, ageClassField, colorChips } from './herd-extra.js';
+
 /* ---------- sale ---------- */
-function openSale(pre){
+export function openSale(pre){
   const st={sel:new Set(pre),pm:'head',mode:'tag',gid:'',cr:false};
   const f=mkSheet('بيع حلال',`
 <div class="seg" id="sm"><button type="button" data-m="tag">رؤوس بأرقامها</button><button type="button" data-m="grp">من عدد الحظيرة</button></div>
@@ -57,12 +65,12 @@ function openSale(pre){
 }
 
 /* ---------- animal detail ---------- */
-function animalCost(a){
+export function animalCost(a){
   let c=+a.buyPrice||0;
   H.he.forEach(h=>{if(h.cost>0&&h.target&&h.target.t==='ids'&&(h.target.ids||[]).includes(a.id))c+=h.cost/h.target.ids.length});
   return Math.round(c);
 }
-function openAnimal(id){
+export function openAnimal(id){
   const a=aById(id);if(!a)return;
   const f=mkSheet('خيارات الرأس','');
   {const hd=el('div','amh');hd.append(earTag(a.tag,tcol(a)));const t=el('div');t.append(el('b',null,(a.breed||spOf(a))),el('small',null,[a.sex,a.birth?ageClass(amon(a.birth),spOf(a)):'',a.status!=='موجود'?a.status:''].filter(Boolean).join('، ')));hd.append(t);f.append(hd)}
@@ -83,7 +91,7 @@ function openAnimal(id){
     commit(ops).then(()=>toast('تم الحذف')).catch(x=>alert(why(x&&x.code)))},'danger');
   showSheet(f);
 }
-function openStatus(a,s){
+export function openStatus(a,s){
   const f=mkSheet(s==='مذبوح'?'ذبح '+alabel(a):'نفوق '+alabel(a),`<label for="dt">التاريخ</label><input id="dt" type="date">
 ${s==='مذبوح'?'<label for="am">مبلغ الذبيحة <small>(اختياري، يضاف كدخل في المالية)</small></label><input id="am" class="big-in" type="text" inputmode="decimal" placeholder="0" size="1"><label for="ds">التفاصيل</label><input id="ds" type="text" size="1" value="ذبيحة">':''}
 <label for="nt">ملاحظة / السبب</label><input id="nt" type="text" size="1">
@@ -94,7 +102,7 @@ ${s==='مذبوح'?'<label for="am">مبلغ الذبيحة <small>(اختيار
     q('#sv').disabled=true;try{await commit(ops);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}q('#sv').disabled=false};
   showSheet(f);
 }
-function openEditAnimal(a){
+export function openEditAnimal(a){
   const st={sex:a.sex,grp:a.groupId||'',status:a.status,sp:[spOf(a)],color:a.color||'',ac:a.ageEst?(a.ageClass||''):''};
   const f=mkSheet('تعديل '+alabel(a),`<div class="row2"><div><label for="tg">رقم الوسم</label><input id="tg" type="text" size="1"></div><div><label for="nm">الاسم</label><input id="nm" type="text" size="1"></div></div>
 <label>لون الوسم</label><div id="tcl"></div>
@@ -122,14 +130,14 @@ function openEditAnimal(a){
 }
 
 /* ---------- groups ---------- */
-function openGroups(){
+export function openGroups(){
   const f=mkSheet('الحظائر والمجموعات','');
   if(!H.gr.length)f.append(emptyArt('fence','ما فيه حظائر','أضف حظيرة تجمع فيها حلالك.'));
   H.gr.forEach(g=>{const n=H.an.filter(a=>a.groupId===g.id&&a.status==='موجود').length;const b=el('button','act');b.type='button';b.innerHTML='<span style="font-size:calc(22px*var(--fs,1))">🏠</span><span style="flex:1"><b style="display:block"></b><small style="color:var(--mute);font-weight:400"></small></span>';b.querySelector('b').textContent=g.name;b.querySelector('small').textContent=n+' رأس بأرقام'+(g.count?'، '+g.count+' بدون أرقام':'');b.onclick=()=>{closeSheet();setTimeout(()=>openGroupForm(g),30)};f.append(b)});
   const add=el('button','save','+ حظيرة جديدة');add.type='button';add.onclick=()=>{closeSheet();setTimeout(()=>openGroupForm(),30)};f.append(add);
   showSheet(f);
 }
-function openGroupForm(g){
+export function openGroupForm(g){
   const f=mkSheet(g?'تعديل حظيرة':'حظيرة جديدة',`<label for="nm">اسم الحظيرة</label><input id="nm" type="text" size="1" placeholder="مثال: حظيرة الأمهات">
 <label for="ct">عدد الرؤوس بدون أرقام</label><input id="ct" type="text" inputmode="numeric" size="1" placeholder="0">
 <div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>${g?'<button class="save alt" id="dl" type="button" style="color:var(--bad)">حذف الحظيرة</button>':''}`);
@@ -141,7 +149,7 @@ function openGroupForm(g){
 }
 
 /* ---------- health ---------- */
-function openHealth(pre,edit,doneOf){
+export function openHealth(pre,edit,doneOf){
   const src=edit||doneOf||null;
   const st={kind:src?src.kind:(window._hk||'تطعيم'),t:src&&src.target?src.target.t:'ids',sel:new Set(src&&src.target&&src.target.ids?src.target.ids:(pre||[])),gid:src&&src.target&&src.target.id||'',payer:'',next:edit?(edit.next||''):''};
   st.pk=(pre&&pre.length)||(src&&st.t==='ids')?'ids':st.t;
@@ -186,8 +194,8 @@ function openHealth(pre,edit,doneOf){
   if(edit)q('#dl').onclick=async()=>{if(!confirm('حذف السجل'+(edit.expIds&&edit.expIds.length?' مع مصروفه في المالية':'')+'؟'))return;try{await commit([['health',edit.id,null],...(edit.expIds||[]).map(e=>['expenses',e,null])]);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}};
   showSheet(f,true);
 }
-function doneHealth(h){openHealth(null,null,h)}
-function healthView(){
+export function doneHealth(h){openHealth(null,null,h)}
+export function healthView(){
   const v=el('div');
   const ks=[['all','الكل'],...HKINDS.filter(x=>x[0]!=='مرض').map(([k,i])=>[k,i+' '+k])];
   v.append(chipRow(ks,HS.hk,k=>{HS.hk=k;renderHerd()}));
@@ -202,13 +210,13 @@ function healthView(){
 }
 
 /* ---------- breeding ---------- */
-function pickOne(box,arr,get,set,extra){
+export function pickOne(box,arr,get,set,extra){
   box.innerHTML='<div class="pk"></div>';const pk=box.firstChild;
   const paint=()=>{pk.replaceChildren();[...(extra?[extra]:[]),...arr].forEach(x=>{const l=document.createElement('label');const r=document.createElement('input');r.type='radio';r.checked=get()===x.id;r.onchange=()=>{set(x.id);paint()};l.append(r,document.createTextNode(x.label||((SXI[x.sex]||'')+' '+alabel(x))));if(!x.label)l.append(el('span','sub',x.breed||''));pk.append(l)});if(!arr.length&&!extra)pk.append(el('div','empty','ما فيه خيارات'))};paint();
 }
 
 /* ---------- weights ---------- */
-function openWeights(pre){
+export function openWeights(pre){
   const arr=(pre&&pre.length?pre.map(aById).filter(Boolean):alive()).sort((x,y)=>String(x.tag||'').localeCompare(String(y.tag||''),undefined,{numeric:true}));
   const lw=lastWeights();
   const f=mkSheet('تسجيل أوزان',`<label for="dt">التاريخ</label><input id="dt" type="date"><label>الوزن بالكيلو <small>(اترك الفاضي اللي ما انوزن)</small></label><div id="ws"></div><div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ الأوزان</button>`);
@@ -221,7 +229,7 @@ function openWeights(pre){
     q('#sv').disabled=true;try{await commit(ops);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}q('#sv').disabled=false};
   showSheet(f,true);
 }
-function weightView(){
+export function weightView(){
   const v=el('div');const nb=el('button','bigbtn','⚖ تسجيل أوزان');nb.type='button';nb.onclick=()=>openWeights();v.append(nb);
   const lw=lastWeights(),al=alive().sort((x,y)=>String(x.tag||'').localeCompare(String(y.tag||''),undefined,{numeric:true}));
   const ws=al.map(a=>lw[a.id]).filter(Boolean);
@@ -236,8 +244,8 @@ function weightView(){
 }
 
 /* ---------- sick cases ---------- */
-const SKS=['تحت العلاج','تعافى','نافق'];
-function openSick(pre,edit){
+export const SKS=['تحت العلاج','تعافى','نافق'];
+export function openSick(pre,edit){
   const st={sel:new Set(edit&&edit.target&&edit.target.ids?edit.target.ids:(pre||[])),ds:edit?edit.dstatus||'تحت العلاج':'تحت العلاج',payer:''};
   const f=mkSheet(edit?'تعديل حالة مرضية':'تسجيل حالة مرضية',`
 <label for="nm">المرض / الحالة</label><input id="nm" type="text" size="1" list="dnl" placeholder="مثال: جدري، إسهال، تسمم معوي"><datalist id="dnl"></datalist>
@@ -268,7 +276,7 @@ function openSick(pre,edit){
   if(edit)q('#dl').onclick=async()=>{if(!confirm('حذف الحالة'+(edit.expIds&&edit.expIds.length?' مع مصروفها':'')+'؟'))return;try{await commit([['health',edit.id,null],...(edit.expIds||[]).map(e=>['expenses',e,null])]);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}};
   showSheet(f,true);
 }
-function sickView(){
+export function sickView(){
   const v=el('div');const nb=el('button','bigbtn','+ تسجيل حالة مرضية');nb.type='button';nb.onclick=()=>openSick();v.append(nb);
   const arr=H.he.filter(h=>h.kind==='مرض').sort((x,y)=>(y.date||'').localeCompare(x.date||''));
   const act=arr.filter(h=>(h.dstatus||'تحت العلاج')==='تحت العلاج');
@@ -288,10 +296,10 @@ function sickView(){
 }
 
 /* ---------- feed calculator ---------- */
-const FCATS=[['dry','نعاج جافة (صيانة)',3,'🐑'],['preg','نعاج حوامل (آخر الحمل)',3.6,'🤰'],['tw','مرضعات توأم',4.6,'🍼'],['one','مرضعات مفرد',4,'🍼'],['ram','كباش بالغة',3,'🐏'],['rep','بديلات / فطائم',3.4,'🐑'],['fat','تسمين',4.2,'⚖']];
-const FDEF=[['شعير',72,1.1],['برسيم / جت',28,0.7]];
-function feedState(){let s=null;try{s=JSON.parse(store('feed')||'null')}catch(e){}return s||{cats:{},ings:FDEF.map(x=>({n:x[0],p:x[1],c:x[2]}))}}
-function feedView(){
+export const FCATS=[['dry','نعاج جافة (صيانة)',3,'🐑'],['preg','نعاج حوامل (آخر الحمل)',3.6,'🤰'],['tw','مرضعات توأم',4.6,'🍼'],['one','مرضعات مفرد',4,'🍼'],['ram','كباش بالغة',3,'🐏'],['rep','بديلات / فطائم',3.4,'🐑'],['fat','تسمين',4.2,'⚖']];
+export const FDEF=[['شعير',72,1.1],['برسيم / جت',28,0.7]];
+export function feedState(){let s=null;try{s=JSON.parse(store('feed')||'null')}catch(e){}return s||{cats:{},ings:FDEF.map(x=>({n:x[0],p:x[1],c:x[2]}))}}
+export function feedView(){
   const v=el('div'),S=feedState(),save=()=>{try{store('feed',JSON.stringify(S))}catch(e){}};
   const res=el('section','card2');
   const calc=()=>{
@@ -330,7 +338,7 @@ function feedView(){
 }
 
 /* ---------- reports ---------- */
-function summaryReport(){
+export function summaryReport(){
   const v=el('div'),A=H.an,al=alive();
   const sec=(t,rows)=>{const c=el('section','card2');c.append(el('h2',null,t));rows.forEach(([l,x,b])=>{const r=el('div','kv');r.append(el('span',null,l),el('strong',null,x));if(b)r.style.fontWeight='700';c.append(r)});v.append(c)};
   const un=H.gr.reduce((s,g)=>s+(+g.count||0),0);
@@ -353,8 +361,8 @@ function summaryReport(){
 }
 
 /* ---------- pharmacy / assets / notes ---------- */
-const ITY={pharm:['💊','صيدليتي','دواء'],asset:['🧰','أصول المراح','أصل'],note:['📝','ملاحظات','ملاحظة']};
-function openItem(type,edit,preId){
+export const ITY={pharm:['💊','صيدليتي','دواء'],asset:['🧰','أصول المراح','أصل'],note:['📝','ملاحظات','ملاحظة']};
+export function openItem(type,edit,preId){
   const T=ITY[type],st={payer:''};
   const f=mkSheet(edit?'تعديل':'إضافة '+T[2],type==='note'?`
 <label for="tx">الملاحظة</label><textarea class="hsr" id="tx" rows="4" style="min-height:100px"></textarea><label>على رأس معيّن؟ <small>(اختياري)</small></label><div id="pkb"></div>
@@ -383,7 +391,7 @@ ${type==='pharm'?'<label for="ex">تاريخ الانتهاء</label><input id="
     try{await commit(ops);closeSheet();toast('تم الحذف')}catch(x){q('#er').textContent=why(x&&x.code)}};
   showSheet(f,true);
 }
-function moreView(){
+export function moreView(){
   const v=el('div');HS.mk=HS.mk||'pharm';
   v.append(chipRow(Object.entries(ITY).map(([k,t])=>[k,t[0]+' '+t[1]]),HS.mk,k=>{HS.mk=k;renderHerd()}));
   const type=HS.mk,T=ITY[type];
@@ -399,4 +407,3 @@ function moreView(){
     mn.onclick=()=>openItem(type,i);r.append(mn);v.append(r)});
   return v;
 }
-

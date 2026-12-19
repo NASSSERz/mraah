@@ -1,6 +1,6 @@
 import json,os
 from playwright.sync_api import sync_playwright
-APP='file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..','app','index.html'))
+APP=os.environ.get('APP_URL','http://127.0.0.1:4173/index.html')
 MOCK='''(()=>{const store={};const subs={};window.__store=store;
 const mk=(path)=>({
  onSnapshot(f,e){store[path]=store[path]||{};const go=()=>f({docs:Object.entries(store[path]).map(([id,d])=>({id,data:()=>JSON.parse(JSON.stringify(d))})),empty:false});(subs[path]=subs[path]||[]).push(go);setTimeout(go,5);return()=>{}},
@@ -20,7 +20,7 @@ def page(p,errs):
     pg.route('**/*cdnjs*/**',lambda r:r.fulfill(body='',content_type='text/javascript'))
     pg.route('**/fonts.googleapis.com/**',lambda r:r.fulfill(body='',content_type='text/css'))
     pg.route('**/generativelanguage.googleapis.com/**',lambda r:r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*'},body=json.dumps({'candidates':[{'content':{'parts':[{'text':'دفعت ناصر 450 علف'}]}}]})))
-    pg.add_init_script(MOCK);pg.goto(APP);pg.wait_for_timeout(800)
+    pg.add_init_script('window.__EXPOSE__=true;');pg.add_init_script(MOCK);pg.goto(APP);pg.wait_for_timeout(800)
     pg.evaluate("""()=>{FID='f1';setFarm({id:'f1',name:'مراح',members:{p1:{name:'ناصر',order:1,share:50},p2:{name:'عبدالعزيز',order:2,share:50}}});startData();document.getElementById('boot')&&(document.getElementById('boot').style.display='none');document.getElementById('login')&&document.getElementById('login').classList.remove('on')}""")
     pg.wait_for_timeout(300);return pg
 

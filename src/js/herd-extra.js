@@ -1,6 +1,14 @@
+import { $, FID, WHO, el, fmt, nHd, num, splitAmt, store, toast, why } from './partners.js';
+import { GEST, H, HS, aById, addDays, alabel, chipsInto, commit, emptyArt, farmSp, mkSheet, nid, pad2, payerList, payerPick, today, val, ymd } from './herd-core.js';
+import { openBr } from './herd-features.js';
+import { closeSheet, fitSheet, ov, showSheet } from './sheets.js';
+import { openItem } from './herd-ops.js';
+import { TCOL, ageClass, amon, dstr, openBell } from './herd-ui.js';
+
+const __fx = [];
 /* ================= استيراد الحلال من إكسل (مقاني وغيره) ================= */
 // يقبل أكثر من ملف مرة وحدة: التقرير الشامل (الحلال + الدافع)، الولادات (الأمهات والمواليد)، النفوق
-function xlImportView(){
+export function xlImportView(){
   const v=el('div');const c=el('section','card2');v.append(c);
   c.append(el('h2',null,'استيراد الحلال من ملفات إكسل'));
   c.append(el('p','hint','صدّر من مقاني (أو أي تطبيق) وارفع الملفات هنا مرة وحدة. نفهم: التقرير الشامل (الحلال وتاريخ الدافع)، تقرير الولادات (الأمهات والمواليد)، تقرير النفوق، وتقرير الذبائح. الرؤوس الموجودة بنفس الرقم واللون ما تتكرر.'));
@@ -13,7 +21,7 @@ function xlImportView(){
     catch(e){out.replaceChildren(el('div','err','ما قدرنا نقرأ الملفات. تأكد إنها ملفات إكسل وفيها سطر العناوين بأول صف.'))}};
   return v;
 }
-function xlPreview(out,sheets){
+export function xlPreview(out,sheets){
   const norm=x=>String(x==null?'':x).replace(/[ـ\s]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
   const dt=v=>{if(v instanceof Date&&!isNaN(v))return ymd(v);const t=String(v||'').trim();if(/^\d{4}-\d\d-\d\d/.test(t))return t.slice(0,10);if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(t)){const [d,m,y]=t.split('/');return y+'-'+pad2(+m)+'-'+pad2(+d)}if(typeof v==='number'&&v>20000&&v<80000)return ymd(new Date(Math.round((v-25569)*864e5)));return ''};
   const str=v=>String(v==null?'':v).trim();const sp0=(farmSp()[0])||'غنم';
@@ -79,7 +87,7 @@ function xlPreview(out,sheets){
 }
 
 /* ================= ملاحظات المربي ================= */
-function openNotes(){
+export function openNotes(){
   const f=mkSheet('ملاحظات المربي','');
   const nb=el('button','bigbtn','+ ملاحظة جديدة');nb.type='button';nb.onclick=()=>{closeSheet();setTimeout(()=>openItem('note'),30)};f.append(nb);
   const arr=H.it.filter(i=>i.type==='note').sort((x,y)=>(!!y.pinned-!!x.pinned)||(y.date||'').localeCompare(x.date||'')||(y.createdAt||0)-(x.createdAt||0));
@@ -90,17 +98,17 @@ function openNotes(){
     r.append(m,p);f.append(r)});
   showSheet(f,true);
 }
-{const IC_N='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg>';
-  document.querySelectorAll('.hd .acts').forEach(ac=>{const b=el('button','gb nbtn');b.type='button';b.setAttribute('aria-label','ملاحظات المربي');b.innerHTML=IC_N;b.onclick=()=>{if(!FID)return;openNotes()};ac.prepend(b)})}
+__fx.push(()=>{{const IC_N='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg>';
+  document.querySelectorAll('.hd .acts').forEach(ac=>{const b=el('button','gb nbtn');b.type='button';b.setAttribute('aria-label','ملاحظات المربي');b.innerHTML=IC_N;b.onclick=()=>{if(!FID)return;openNotes()};ac.prepend(b)})}});
 
 /* ================= فئة العمر ولون الوسم في نماذج الرأس ================= */
-const AGC=sp=>sp==='إبل'?['حوار','مفرود','لقي','حق','جذع','ثني','رباع','سديس','فاطر']:['بهم','جذع','ثني','رباع','سديس','تام'];
+export const AGC=sp=>sp==='إبل'?['حوار','مفرود','لقي','حق','جذع','ثني','رباع','سديس','فاطر']:['بهم','جذع','ثني','رباع','سديس','تام'];
 // منتصف الفئة بالأشهر، نستخدمه نقدّر منه تاريخ الولادة إذا ما انعرف
-function agMid(sp,c){const i=AGC(sp).indexOf(c);if(i<0)return null;if(sp==='إبل')return i*12+6;return [3,9,18,30,42,54][i]}
-const TCOLS=['أحمر','برتقالي','أصفر','أخضر','أزرق','بنفسجي','وردي','أسود','أبيض'];
-function colorChips(box,st){box.replaceChildren();box.classList.add('chips','ccol');[['','بدون'],...TCOLS.map(c=>[c,c])].forEach(([k,t])=>{const b=el('button','chip');b.type='button';if(k){const d=el('i','cdot');d.style.background=TCOL[k];b.append(d)}b.append(document.createTextNode(t));b.setAttribute('aria-pressed',String((st.color||'')===k));b.onclick=()=>{st.color=k;colorChips(box,st)};box.append(b)})}
+export function agMid(sp,c){const i=AGC(sp).indexOf(c);if(i<0)return null;if(sp==='إبل')return i*12+6;return [3,9,18,30,42,54][i]}
+export const TCOLS=['أحمر','برتقالي','أصفر','أخضر','أزرق','بنفسجي','وردي','أسود','أبيض'];
+export function colorChips(box,st){box.replaceChildren();box.classList.add('chips','ccol');[['','بدون'],...TCOLS.map(c=>[c,c])].forEach(([k,t])=>{const b=el('button','chip');b.type='button';if(k){const d=el('i','cdot');d.style.background=TCOL[k];b.append(d)}b.append(document.createTextNode(t));b.setAttribute('aria-pressed',String((st.color||'')===k));b.onclick=()=>{st.color=k;colorChips(box,st)};box.append(b)})}
 // فئة العمر: تختارها إذا تاريخ الولادة مو معروف. إذا كتبت التاريخ، الفئة تنحسب لحالها
-function ageClassField(box,st,dateIn,getSp){box.replaceChildren();const sp=getSp(),m=dateIn.value?amon(dateIn.value):null;
+export function ageClassField(box,st,dateIn,getSp){box.replaceChildren();const sp=getSp(),m=dateIn.value?amon(dateIn.value):null;
   box.append(el('label',null,'فئة العمر'));
   if(dateIn.value){st.ac='';box.append(el('div','hint',m===null?'تاريخ الولادة في المستقبل.':'من تاريخ الولادة: '+ageClass(m,sp)));return}
   const r=el('div','chips');AGC(sp).forEach(c=>{const b=el('button','chip',c);b.type='button';b.setAttribute('aria-pressed',String(st.ac===c));b.onclick=()=>{st.ac=st.ac===c?'':c;ageClassField(box,st,dateIn,getSp)};r.append(b)});box.append(r,el('div','hint','إذا ما تعرف تاريخ الولادة، اختر الفئة ونحسب تاريخ تقريبي.'))}
@@ -108,12 +116,12 @@ function ageClassField(box,st,dateIn,getSp){box.replaceChildren();const sp=getSp
 
 /* ================= مستودع الأعلاف ================= */
 // الصنف: items {type:'feed',name,unit,qty0,min}. الحركات: feedlog {itemId,kind:'in'|'out',qty,price,date,note,expIds}
-const feedItems=()=>H.it.filter(i=>i.type==='feed');
-const feedLogs=id=>H.fl.filter(l=>l.itemId===id).sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.createdAt||0)-(x.createdAt||0));
-function feedQty(i){return Math.round(((+i.qty0||0)+H.fl.filter(l=>l.itemId===i.id).reduce((s,l)=>s+(l.kind==='in'?1:-1)*(+l.qty||0),0))*100)/100}
-const feedLow=i=>(+i.min||0)>0&&feedQty(i)<=+i.min;
-const FUNITS=['كيس','بالة','كيلو','طن','حبة'];
-function storeView(){
+export const feedItems=()=>H.it.filter(i=>i.type==='feed');
+export const feedLogs=id=>H.fl.filter(l=>l.itemId===id).sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.createdAt||0)-(x.createdAt||0));
+export function feedQty(i){return Math.round(((+i.qty0||0)+H.fl.filter(l=>l.itemId===i.id).reduce((s,l)=>s+(l.kind==='in'?1:-1)*(+l.qty||0),0))*100)/100}
+export const feedLow=i=>(+i.min||0)>0&&feedQty(i)<=+i.min;
+export const FUNITS=['كيس','بالة','كيلو','طن','حبة'];
+export function storeView(){
   const v=el('div');HS.sq=HS.sq||'';
   const nb=el('button','bigbtn','+ إضافة صنف');nb.type='button';nb.onclick=()=>openFeedForm();v.append(nb);
   const all=feedItems();
@@ -129,7 +137,7 @@ function storeView(){
   si.oninput=()=>{HS.sq=si.value;paint()};paint();
   return v;
 }
-function openFeedForm(edit){
+export function openFeedForm(edit){
   const st={unit:edit?edit.unit||'كيس':'كيس'};
   const f=mkSheet(edit?'تعديل '+edit.name:'إضافة صنف',`<label for="nm">اسم الصنف</label><input id="nm" type="text" list="fnl" size="1" placeholder="مثال: شعير"><datalist id="fnl"></datalist>
 <label>الوحدة</label><div class="chips" id="un"></div>
@@ -145,7 +153,7 @@ function openFeedForm(edit){
   if(edit)q('#dl').onclick=async()=>{if(!confirm('حذف '+edit.name+' وكل حركاته؟ مصروفات الشراء في المالية تبقى.'))return;try{await commit([['items',edit.id,null],...feedLogs(edit.id).map(l=>['feedlog',l.id,null])]);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}};
   showSheet(f,true);
 }
-function openFeedItem(i){
+export function openFeedItem(i){
   const f=mkSheet(i.name,'');const qn=feedQty(i);
   const top=el('div','fstk'+(feedLow(i)?' low':''));top.append(el('small',null,'المتوفر'),el('b',null,(qn%1?qn.toFixed(1):qn)+' '+(i.unit||'')));if(+i.min)top.append(el('small',null,feedLow(i)?'قارب يخلص (الحد '+i.min+')':'التنبيه عند '+i.min));f.append(top);
   const acts=el('div','bacts');const ab=(t,cls,fn)=>{const b=el('button','bab '+cls,t);b.type='button';b.onclick=()=>{closeSheet();setTimeout(fn,30)};acts.append(b)};
@@ -159,7 +167,7 @@ function openFeedItem(i){
   const ed=el('button','bed','✏ تعديل الصنف');ed.type='button';ed.onclick=()=>{closeSheet();setTimeout(()=>openFeedForm(i),30)};f.append(ed);
   showSheet(f,true);
 }
-function openFeedMove(i,kind){
+export function openFeedMove(i,kind){
   const st={payer:store('who')&&WHO().includes(store('who'))?store('who'):'',fin:true};const qn=feedQty(i);
   const f=mkSheet((kind==='in'?'إضافة مخزون: ':'صرف من ')+i.name,`<div class="hint" style="text-align:right">المتوفر الحين: ${qn} ${i.unit||''}</div>
 <div class="row2"><div><label for="qt">الكمية (${i.unit||''})</label><input id="qt" class="big-in" type="text" inputmode="decimal" size="1" placeholder="0"></div><div><label for="dt">التاريخ</label><input id="dt" type="date"></div></div>
@@ -179,13 +187,13 @@ ${kind==='in'?'<label for="pr">السعر الإجمالي <small>(اختيار�
 }
 
 /* ================= حجم الخط (شريط) ================= */
-function fsVal(){const v=store('fs');const m={n:1,l:1.15,xl:1.3}[v];if(m)return m;const x=parseFloat(v);return x>=0.7&&x<=1.6?Math.min(x,1.25):1}
+export function fsVal(){const v=store('fs');const m={n:1,l:1.15,xl:1.3}[v];if(m)return m;const x=parseFloat(v);return x>=0.7&&x<=1.6?Math.min(x,1.25):1}
 // حجم الخط يكبّر الواجهة كلها (الخط والبطاقات والمسافات) مثل جيمناي
-function vpComp(){const R=document.documentElement,oz=R.style.zoom;if(oz)R.style.zoom='';void R.offsetWidth;const sw=Math.min(screen.width,screen.height),iw=innerWidth;window.__baseW=iw;if(oz)R.style.zoom=oz;return (/iP(hone|od|ad)/.test(navigator.userAgent)||navigator.maxTouchPoints>1)&&iw>sw+4&&!matchMedia('(orientation:landscape)').matches?Math.min(iw/sw,2):1}
-function applyFs(){const R=document.documentElement,z=fsVal()*vpComp();R.style.removeProperty('--fs');R.style.zoom=Math.abs(z-1)<.01?'':z.toFixed(4);const zz=Math.abs(z-1)<.01?1:+z.toFixed(4);if(zz!==1){R.style.setProperty('--zh',(innerHeight/zz)+'px');R.style.setProperty('--zw',(innerWidth/zz)+'px');R.style.setProperty('--vw1',(innerWidth/zz/100)+'px')}else{R.style.removeProperty('--zh');R.style.removeProperty('--zw');R.style.removeProperty('--vw1')}try{if(typeof ov!=='undefined'&&ov.classList.contains('on'))fitSheet()}catch(e){}try{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){let sa=0;const pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';(document.body||R).append(pr);sa=parseFloat(getComputedStyle(pr).paddingTop)||0;pr.remove();R.style.setProperty('--tbtop',Math.max(6,70/z-sa).toFixed(1)+'px')}else R.style.removeProperty('--tbtop')}catch(e){}}
-addEventListener('resize',()=>{clearTimeout(applyFs._t);applyFs._t=setTimeout(applyFs,150)});addEventListener('pageshow',applyFs);
-applyFs();
-function fsSlider(){const w=el('div','fsl');const cur=fsVal();
+export function vpComp(){const R=document.documentElement,oz=R.style.zoom;if(oz)R.style.zoom='';void R.offsetWidth;const sw=Math.min(screen.width,screen.height),iw=innerWidth;window.__baseW=iw;if(oz)R.style.zoom=oz;return (/iP(hone|od|ad)/.test(navigator.userAgent)||navigator.maxTouchPoints>1)&&iw>sw+4&&!matchMedia('(orientation:landscape)').matches?Math.min(iw/sw,2):1}
+export function applyFs(){const R=document.documentElement,z=fsVal()*vpComp();R.style.removeProperty('--fs');R.style.zoom=Math.abs(z-1)<.01?'':z.toFixed(4);const zz=Math.abs(z-1)<.01?1:+z.toFixed(4);if(zz!==1){R.style.setProperty('--zh',(innerHeight/zz)+'px');R.style.setProperty('--zw',(innerWidth/zz)+'px');R.style.setProperty('--vw1',(innerWidth/zz/100)+'px')}else{R.style.removeProperty('--zh');R.style.removeProperty('--zw');R.style.removeProperty('--vw1')}try{if(typeof ov!=='undefined'&&ov.classList.contains('on'))fitSheet()}catch(e){}try{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){let sa=0;const pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';(document.body||R).append(pr);sa=parseFloat(getComputedStyle(pr).paddingTop)||0;pr.remove();R.style.setProperty('--tbtop',Math.max(6,70/z-sa).toFixed(1)+'px')}else R.style.removeProperty('--tbtop')}catch(e){}}
+__fx.push(()=>{addEventListener('resize',()=>{clearTimeout(applyFs._t);applyFs._t=setTimeout(applyFs,150)});__fx.push(()=>{});addEventListener('pageshow',applyFs);});
+__fx.push(()=>{applyFs();});
+export function fsSlider(){const w=el('div','fsl');const cur=fsVal();
   const top=el('div','fst');const vb=el('b',null,'×'+cur.toFixed(2));top.append(el('span',null,'أصغر'),vb,el('span',null,'أكبر'));
   const r=document.createElement('input');r.type='range';r.min='0.7';r.max='1.25';r.step='0.05';r.value=String(cur);r.setAttribute('aria-label','حجم الخط');
   const pv=el('div','fsp');pv.append(el('b',null,'تجريبي: مراح طويق'),el('span',null,'رصيد الصندوق 2,046 ريال، وفيه 79 رأس.'));
@@ -193,6 +201,6 @@ function fsSlider(){const w=el('div','fsl');const cur=fsVal();
   const rs=el('button','bed','رجوع للحجم العادي');rs.type='button';rs.onclick=()=>{r.value='1';r.oninput()};
   w.append(top,r,pv,rs);return w}
 
-$('#hBell').onclick=openBell;
+__fx.push(()=>{$('#hBell').onclick=openBell;});
 
-
+export function init_herd_extra() { __fx.forEach(f => f()); }

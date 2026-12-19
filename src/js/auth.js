@@ -1,6 +1,16 @@
+import { FARMS, FP, FV, LF, auth, fc, fref, fs, lower, newMid, set_FARMS, showLogin } from './firebase.js';
+import { $, BOX, BOXALIAS, FARM, MEM, S, el, nOp, num, store, toast, why } from './partners.js';
+import { esc } from './export.js';
+import { openFarm, stopData } from './data-sync.js';
+import { H, HS, farmSp, spPick } from './herd-core.js';
+import { closeSheet, head, showSheet } from './sheets.js';
+import { render } from './finance-view.js';
+import { renderHerd } from './herd-ui.js';
+
+const __fx = [];
 /* ---- شاشات الدخول والتسجيل ---- */
-function authErr(c){return /email-already-in-use/.test(c)?'هذا الإيميل له حساب. سجّل دخول.':/weak-password/.test(c)?'كلمة السر ضعيفة، خلها 6 أحرف أو أكثر.':/invalid-email/.test(c)?'الإيميل غير صحيح.':/invalid|wrong|user-not-found|credential/.test(c)?'الإيميل أو كلمة السر غير صحيحة.':/too-many/.test(c)?'محاولات كثيرة. انتظر دقائق وحاول مرة ثانية.':/network/.test(c)?'ما فيه اتصال بالإنترنت.':/operation-not-allowed/.test(c)?'التسجيل مقفل حالياً.':'تعذر ('+c+').'}
-function viewLogin(mode){
+export function authErr(c){return /email-already-in-use/.test(c)?'هذا الإيميل له حساب. سجّل دخول.':/weak-password/.test(c)?'كلمة السر ضعيفة، خلها 6 أحرف أو أكثر.':/invalid-email/.test(c)?'الإيميل غير صحيح.':/invalid|wrong|user-not-found|credential/.test(c)?'الإيميل أو كلمة السر غير صحيحة.':/too-many/.test(c)?'محاولات كثيرة. انتظر دقائق وحاول مرة ثانية.':/network/.test(c)?'ما فيه اتصال بالإنترنت.':/operation-not-allowed/.test(c)?'التسجيل مقفل حالياً.':'تعذر ('+c+').'}
+export function viewLogin(mode){
   mode=mode||'in';
   const IM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>',IL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 14.5v2"/></svg>',IEo='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>',IEs='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3 3.7M6.6 6.7C4 8.4 2.5 12 2.5 12S6 18.5 12 18.5c1.6 0 3-.4 4.2-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
   LF.innerHTML='<div class="emb"><img src="emblem.png" alt="" decoding="async"></div><h2 class="wm wimg"><img src="wordmark.png" alt="حلالي" decoding="async"></h2>'+'<p>'+(mode==='up'?'أنشئ حسابك وسجّل حلالك من أول يوم':mode==='reset'?'اكتب إيميلك ونرسل لك رابط تغيير كلمة السر':'إدارة الحلال والمصاريف والشركاء')+'</p>'+
@@ -20,21 +30,21 @@ function viewLogin(mode){
     b.disabled=false};
   showLogin(true);
 }
-function gateErr(e){
+export function gateErr(e){
   LF.innerHTML='<div class="lg warn">⚠️</div><h2>تعذر التحميل</h2><p>'+esc(why(e&&e.code))+'</p><button type="button" id="gr">حاول مرة ثانية</button><button type="button" class="lnk" id="go">تسجيل الخروج</button>';
   LF.onsubmit=e=>e.preventDefault();$('#gr').onclick=()=>auth.currentUser&&afterLogin(auth.currentUser);$('#go').onclick=()=>auth.signOut();showLogin(true);
 }
-async function afterLogin(u){
+export async function afterLogin(u){
   LF.innerHTML='<div class="emb"><img src="emblem.png" alt="" decoding="async"></div><h2 class="wm wimg"><img src="wordmark.png" alt="حلالي" decoding="async"></h2><p class="ldp"><span class="spn"></span>جارٍ التحميل…</p>';LF.onsubmit=e=>e.preventDefault();showLogin(true);
   const em=lower(u.email);let farms=[],invs=[];
   try{farms=(await fs.collection('farms').where('memberUids','array-contains',u.uid).get()).docs.map(d=>({id:d.id,...d.data()}))}catch(e){return gateErr(e)}
   try{if(em)invs=(await fs.collection('farms').where('inviteEmails','array-contains',em).get()).docs.map(d=>({id:d.id,...d.data()})).filter(f=>!(f.memberUids||[]).includes(u.uid))}catch(e){}
-  FARMS=farms;
+  set_FARMS(farms);
   if(invs.length)return viewInvites(u,invs);
   if(!farms.length)return viewCreate(u);
   const last=store('fid'),f=farms.find(x=>x.id===last)||farms[0];openFarm(f.id);
 }
-function viewInvites(u,invs){
+export function viewInvites(u,invs){
   const verified=u.emailVerified;
   LF.innerHTML='<div class="lg">🤝</div><h2>عندك دعوة</h2><p>'+(verified?'اختر المراح اللي تبي تنضم له كشريك.':'قبل ما تنضم، أكّد إيميلك من الرابط اللي وصلك، وبعدها اضغط "أكدت إيميلي".')+'</p><div id="ivl"></div><div class="er" id="ler"></div><div class="ok" id="lok"></div>'+
     (verified?'':'<button type="button" id="vr">أكدت إيميلي</button><button type="button" class="lnk" id="vs">أرسل رابط التأكيد مرة ثانية</button>')+
@@ -53,7 +63,7 @@ function viewInvites(u,invs){
   $('#go').onclick=()=>auth.signOut();
   showLogin(true);
 }
-function viewCreate(u,back){
+export function viewCreate(u,back){
   LF.innerHTML='<div class="emb sm"><img src="emblem.png" alt=""></div><h2>ابدأ مراحك</h2><p>تبدأ فاضي، وتقدر تضيف شركاءك بعدين من الإعدادات.</p>'+
     '<input id="fn" class="rtl" type="text" placeholder="اسم المراح أو اسمك" required maxlength="60"><input id="mn" class="rtl" type="text" placeholder="اسمك" required maxlength="40">'+
     '<span class="sl">وش الحلال اللي عندك؟ تقدر تختار أكثر من نوع.</span><div id="spk"></div>'+
@@ -72,10 +82,10 @@ function viewCreate(u,back){
 }
 
 /* ---- إعدادات المراح والشركاء ---- */
-const isOwner=()=>!!(FARM&&auth.currentUser&&FARM.ownerUid===auth.currentUser.uid);
-const myMember=()=>MEM.find(m=>auth.currentUser&&m.uid===auth.currentUser.uid);
-const hasRecs=id=>S.exp.some(e=>e.payer===id)||S.wd.some(e=>e.payer===id)||S.inc.some(e=>e.payer===id);
-function openFarmSettings(){
+export const isOwner=()=>!!(FARM&&auth.currentUser&&FARM.ownerUid===auth.currentUser.uid);
+export const myMember=()=>MEM.find(m=>auth.currentUser&&m.uid===auth.currentUser.uid);
+export const hasRecs=id=>S.exp.some(e=>e.payer===id)||S.wd.some(e=>e.payer===id)||S.inc.some(e=>e.payer===id);
+export function openFarmSettings(){
   if(!FARM)return;
   const own=isOwner(),f=el('div');f.append(head('المراح والشركاء'));
   const q=s=>f.querySelector(s),box=el('div');f.append(box);
@@ -157,12 +167,12 @@ function openFarmSettings(){
     try{await fref().update({memberUids:FV.arrayRemove(auth.currentUser.uid)});store('fid','');closeSheet()}catch(x){toast(why(x&&x.code),1)}};box.append(lb)}
   showSheet(f,true);
 }
-async function afterLoginPick(u){
+export async function afterLoginPick(u){
   LF.innerHTML='<div class="emb sm"><img src="emblem.png" alt=""></div><h2>اختر المراح</h2><div id="fl2"></div><button type="button" class="lnk" id="go">تسجيل الخروج</button>';LF.onsubmit=e=>e.preventDefault();
   FARMS.forEach(f=>{const b=el('button','fl');b.type='button';b.textContent='🐑 '+(f.name||'مراح');b.onclick=()=>openFarm(f.id);$('#fl2').append(b)});
   $('#go').onclick=()=>auth.signOut();showLogin(true);
 }
-function inviteNote(nm,em){
+export function inviteNote(nm,em){
   const f=el('div');f.append(head('أرسل الدعوة لـ'+nm));
   f.append(el('p','hint','خل '+nm+' يفتح رابط التطبيق ويسجل حساب جديد بالإيميل '+em+'، وبيلقى الدعوة تنتظره.'));
   const b=el('button','save','📤 مشاركة الرابط');b.type='button';
@@ -170,7 +180,7 @@ function inviteNote(nm,em){
     try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast('انتسخ الرابط ✓')}}catch(e){}};
   f.append(b);showSheet(f);
 }
-async function removeMember(m){
+export async function removeMember(m){
   if(hasRecs(m.id)||H.he.some(h=>h.payer===m.id)||H.it.some(i=>i.payer===m.id)){
     if(!confirm(m.name+' له عمليات مسجلة، فما ينحذف عشان الحسابات ما تختل. نوقف دخوله على المراح بدلها؟ (تقدر تخلي حصته 0 من الحصص)'))return;
     const args=['members.'+m.id+'.disabled',true];if(m.uid)args.push('memberUids',FV.arrayRemove(m.uid));
@@ -184,7 +194,7 @@ async function removeMember(m){
   if(m.email&&(FARM.pendingInvites||{})[lower(m.email)])args.push(new FP('pendingInvites',lower(m.email)),FV.delete(),'inviteEmails',FV.arrayRemove(lower(m.email)));
   try{await fref().update(...args);toast('تم الحذف');closeSheet()}catch(x){toast(why(x&&x.code),1)}
 }
-function openImport(){
+export function openImport(){
   const f=el('div');f.append(head('استيراد البيانات القديمة'));
   f.append(el('p','hint','بننسخ كل بياناتك القديمة (المصروفات والمبيعات والسحوبات والحلال) لهذا المراح. البيانات القديمة ما تنحذف. حدد كل اسم قديم يقابل أي شريك:'));
   const names=['ناصر','عبدالعزيز'],sels={};
@@ -199,7 +209,7 @@ function openImport(){
     try{const n=await importOld(map);toast('تم استيراد '+nOp(n)+' ✓');closeSheet()}catch(x){er.textContent=why(x&&x.code);b.disabled=false;b.textContent='📥 ابدأ الاستيراد'}};
   f.append(er,b);showSheet(f,true);
 }
-async function importOld(map){
+export async function importOld(map){
   const cols=['expenses','income','withdrawals','animals','groups','health','breeding','weights','items'],ops=[];
   for(const c of cols){const sn=await fs.collection(c).get();sn.docs.forEach(d=>{const x={...d.data()};
     if(typeof x.payer==='string'){const p=x.payer;x.payer=BOXALIAS.includes(p)?BOX:p==='AN'?'ALL':(map[p]||p)}ops.push([c,d.id,x])})}
@@ -207,27 +217,29 @@ async function importOld(map){
   await fref().update({importedAt:Date.now()});
   return ops.length;
 }
-auth.onAuthStateChanged(u=>{
+__fx.push(()=>{auth.onAuthStateChanged(u=>{
   stopData();render();
   if(!u){viewLogin('in');return}
   afterLogin(u);
-});
-$('#out').onclick=()=>{if(confirm('تسجيل الخروج؟'))auth.signOut()};
-if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(rg=>{rg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)rg.update()})}).catch(()=>{});
+});});
+__fx.push(()=>{$('#out').onclick=()=>{if(confirm('تسجيل الخروج؟'))auth.signOut()};});
+__fx.push(()=>{if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(rg=>{rg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)rg.update()})}).catch(()=>{});
   // أول ما تنزل نسخة جديدة نعيد تحميل الصفحة مرة وحدة عشان التعديلات تبان على طول
-  let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||rl)return;rl=true;location.reload()})}
+  let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||rl)return;rl=true;location.reload()})}});
 
 // نقيس ارتفاع الشريط العلوي الثابت عشان المحتوى يبدأ تحته، ونضيف ظل خفيف إذا نزلت
-(function(){const R=document.documentElement,tbs=()=>[...document.querySelectorAll('.hd .topbar')];
+__fx.push(()=>{(function(){const R=document.documentElement,tbs=()=>[...document.querySelectorAll('.hd .topbar')];
   const sync=()=>{const t=tbs().find(x=>x.offsetHeight>0);if(t)R.style.setProperty('--tbh',Math.ceil(t.offsetHeight)+'px')};
   const scr=()=>{const y=window.scrollY>4;tbs().forEach(t=>t.classList.toggle('scr',y))};
   try{const ro=new ResizeObserver(sync);tbs().forEach(t=>ro.observe(t))}catch(e){}
   addEventListener('resize',sync);addEventListener('scroll',scr,{passive:true});addEventListener('load',sync);addEventListener('pageshow',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});try{document.fonts&&document.fonts.ready.then(sync)}catch(e){}[100,300,800,1500,3000].forEach(t=>setTimeout(sync,t));sync();
-})();
+})();});
 
 // منع التكبير بالإصبعين والضغط المزدوج في آيفون
-['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+__fx.push(()=>{['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));});
+__fx.push(()=>{document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});});
 
 // زر رجوع في الشريط العلوي للصفحات الفرعية (مثل آيفون)
-(function(){const t=document.getElementById('hTtl');const tb=t&&t.closest('.topbar');if(!tb||tb.querySelector('.tbk'))return;const b=document.createElement('button');b.type='button';b.className='tbk';b.setAttribute('aria-label','رجوع');b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg>';b.onclick=()=>{HS.cat=null;renderHerd()};tb.prepend(b)})();
+__fx.push(()=>{(function(){const t=document.getElementById('hTtl');const tb=t&&t.closest('.topbar');if(!tb||tb.querySelector('.tbk'))return;const b=document.createElement('button');b.type='button';b.className='tbk';b.setAttribute('aria-label','رجوع');b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg>';b.onclick=()=>{HS.cat=null;renderHerd()};tb.prepend(b)})();});
+
+export function init_auth() { __fx.forEach(f => f()); }
