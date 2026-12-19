@@ -4235,19 +4235,19 @@ async function readPhoto(file){
   if(gKey()){
     const cand=[(store('gmodel')||'').trim(),'gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.6-flash','gemini-2.5-flash'].filter((x,k,a)=>x&&a.indexOf(x)===k);
     const body=JSON.stringify({contents:[{parts:[{text:PHOTO_PROMPT},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:{temperature:0,maxOutputTokens:1024}});
-    let r=null;
+    let r=null,last='';
     for(const m of cand){
       const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);
       try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':gKey()},body})}
       catch(e){clearTimeout(tm);r={ok:false,status:ac.signal.aborted?'بطيء، انتهت المهلة':'ما فيه اتصال'};continue}
       clearTimeout(tm);
-      if(r.ok){store('gmodel',m);break}
+      if(r.ok){const jj=await r.clone().json().catch(()=>({}));const cc=(jj.candidates||[])[0]||{};const tt=((cc.content||{}).parts||[]).map(x=>x.text||'').join('').trim();if(tt){store('gmodel',m);break}last=(jj.promptFeedback&&jj.promptFeedback.blockReason)||cc.finishReason||'EMPTY';r={ok:false,status:'empty'};continue}
       if(r.status===503||r.status===500){await new Promise(z=>setTimeout(z,1500));continue}
       if(r.status!==404)break;
     }
-    if(!r.ok)throw {msg:r.status===429?'انتهى الحد المجاني، جرب بعد شوي':r.status===400||r.status===403?'المفتاح غير صحيح':r.status===503||r.status===500?'خدمة جوجل مشغولة الحين، جرب بعد دقيقة':'خطأ '+r.status};
+    if(!r.ok)throw {msg:r.status===429?'انتهى الحد المجاني، جرب بعد شوي':r.status===400||r.status===403?'المفتاح غير صحيح':r.status===503||r.status===500?'خدمة جوجل مشغولة الحين، جرب بعد دقيقة':r.status==='empty'?'جوجل ما رجّع نص ('+last+'). جرب صورة أوضح أو اكتب النص':'خطأ '+r.status};
     const j=await r.json().catch(()=>({}));const t=(((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(x=>x.text||'').join('').trim();
-    return {text:t==='غير واضح'?'':t};
+    return {text:t==='غير واضح'?'':t,unclear:t==='غير واضح'};
   }
   const url=aiUrl();if(!url)throw {msg:'noai'};
   const tok=await auth.currentUser.getIdToken();
@@ -4283,7 +4283,7 @@ function openSmart(){
   q('#pg').onchange=()=>{const fl=q('#pg').files[0];q('#pg').value='';if(fl){window._pfl=fl;q('#pf').onchange()}};
   q('#pf').onchange=async()=>{const fl=window._pfl||q('#pf').files[0];window._pfl=null;q('#pf').value='';if(!fl)return;sv();if(!gKey()&&!aiUrl()){msg('قراءة الصور تحتاج مفتاح مجاني من Google. افتح "إعداد قراءة الصور (مجاني)" تحت.');return}
     msg('جاري قراءة الصورة…');
-    try{const j=await readPhoto(fl);if(j.text){q('#tx').value=j.text;const r=parseSmart(j.text);if(r.intent){applySmart(r);return}msg('قرأت الصورة، راجع النص وعدّله ثم اضغط "فهّم".')}else msg('ما قدرت أقرأ الصورة.')}
+    try{const j=await readPhoto(fl);if(j.text){q('#tx').value=j.text;const r=parseSmart(j.text);if(r.intent){applySmart(r);return}msg('قرأت الصورة، راجع النص وعدّله ثم اضغط "فهّم".')}else msg(j.unclear?'الصورة مو واضحة. صوّرها أقرب وبإضاءة أحسن، أو اكتب العملية.':'ما قدرت أقرأ الصورة.')}
     catch(e){msg('تعذرت قراءة الصورة ('+(e&&e.msg||'خطأ')+').')}};
   showSheet(f,true);
 }
