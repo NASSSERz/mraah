@@ -4255,39 +4255,32 @@ async function readPhoto(file){
   const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({image:b64,context:ctx})});
   if(!r.ok)throw {msg:'http '+r.status};return await r.json();
 }
-let _rec=null;
+function waLines(t){ // يقسم رسائل الواتساب ويشيل التاريخ والوقت ويطلع اسم المرسل
+  return String(t||'').split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>{
+    let who='';const m=x.match(/^\[?[\d\/\.\-، ,:apmAPMصمـ]+\]?\s*[-–]?\s*([^:]{1,25}):\s*(.+)$/);
+    let body=x;if(m){who=m[1].trim();body=m[2].trim()}else{const m2=x.match(/^([^:]{1,20}):\s*(.+)$/);if(m2&&!/\d/.test(m2[1])){who=m2[1].trim();body=m2[2].trim()}}
+    return {who,body}}).filter(x=>x.body&&!/^(‎?تم حذف|‎?<|صورة|image omitted|المرفق)/i.test(x.body));
+}
 function openSmart(){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  const f=mkSheet('إضافة بالصوت أو الصورة',`
-<div class="hint" style="text-align:right;color:var(--ink)">قل أو اكتب العملية بكلامك، وأنا أعبي لك النموذج وتراجعه قبل الحفظ.</div>
-<div class="row2" style="margin:10px 0;gap:8px"><button class="bigbtn" id="mc" type="button" style="margin:0;padding-inline:6px!important">🎙 تكلّم</button><label class="bigbtn" id="pc" style="margin:0;text-align:center;cursor:pointer;padding-inline:6px!important;color:#225145!important;font-weight:700!important">📷 كاميرا<input id="pf" type="file" accept="image/*" capture="environment" hidden></label><label class="bigbtn" style="margin:0;text-align:center;cursor:pointer;padding-inline:6px!important;color:#225145!important;font-weight:700!important">🖼 استوديو<input id="pg" type="file" accept="image/*" hidden></label></div>
-<textarea class="hsr" id="tx" rows="4" style="min-height:96px" placeholder="مثال: ولدت 14 ذكرين ورقمهم 90 و91"></textarea>
-<div class="hint">لو المايك ما اشتغل، اضغط على الخانة واستخدم المايك اللي في لوحة مفاتيح الجوال.</div>
+  const f=mkSheet('إضافة من نص (واتساب)',`
+<div class="hint" style="text-align:right;color:var(--ink)">الصق رسالة أو أكثر من قروب الواتساب، وأنا أعبي لك النموذج وتراجعه قبل الحفظ.</div>
+<textarea class="hsr" id="tx" rows="6" style="min-height:130px" placeholder="الصق هنا، مثال: دفعت ناصر 800 علف"></textarea>
 <div class="err" id="er"></div>
+<div id="ls"></div>
 <button class="save" id="go" type="button">فهّم وعبّي النموذج</button>
-<details style="margin-top:14px"><summary style="cursor:pointer;color:var(--mute)">أمثلة</summary><div class="hint" style="text-align:right;line-height:1.9">• ولدت 14 ذكر وأنثى ورقمهم 90 و91<br>• دفعت ${(MEM[0]||{}).name||'أحمد'} 800 علف<br>• طعمنا كل حظيرة A1 جدري<br>• طعمنا 41 و42 جدري 60 ريال دفعها ${(MEM[1]||MEM[0]||{}).name||'أحمد'}<br>• الرأس 41 وزنه 38 كيلو والرأس 42 وزنه 40 كيلو</div></details>
-<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--mute)">إعداد قراءة الصور (مجاني)</summary><div class="hint" style="text-align:right;line-height:1.8">١) افتح aistudio.google.com وسجل بحسابك ثم اضغط Get API key وانسخ المفتاح.<br>٢) الصقه هنا مرة وحدة، ويتحفظ لكل أجهزتك وشركائك في هالمراح.<br>ملاحظة: الخطة المجانية عند Google قد تستخدم الصور لتحسين منتجاتها، فلا تصور شي خاص.</div><label for="gk">مفتاح Gemini</label><input id="gk" type="text" size="1" dir="ltr" autocomplete="off" placeholder="AIza..."></details>`);
+<details style="margin-top:14px"><summary style="cursor:pointer;color:var(--mute)">أمثلة</summary><div class="hint" style="text-align:right;line-height:1.9">• ولدت 14 ذكر وأنثى ورقمهم 90 و91<br>• دفعت ${(MEM[0]||{}).name||'أحمد'} 800 علف<br>• طعمنا كل حظيرة A1 جدري<br>• طعمنا 41 و42 جدري 60 ريال دفعها ${(MEM[1]||MEM[0]||{}).name||'أحمد'}<br>• الرأس 41 وزنه 38 كيلو والرأس 42 وزنه 40 كيلو</div></details>`);
   const q=x=>f.querySelector(x),msg=t=>{q('#er').textContent=t};
-  q('#gk').value=gKey();const sv=()=>{const k=q('#gk').value.trim();if(k!==gKey()){store('gkey',k);if(k)syncKey(k)}};syncKey().then(()=>{if(!q('#gk').value)q('#gk').value=gKey()});
-  q('#go').onclick=()=>{sv();const r=parseSmart(q('#tx').value);if(!r.intent){msg('ما فهمت العملية. اذكر: ولدت / دفعت / طعمنا / وزنه.');return}applySmart(r)};
-  let on=false;
-  q('#mc').onclick=()=>{
-    if(!SR){msg('المتصفح ما يدعم الصوت المباشر. استخدم مايك لوحة المفاتيح.');q('#tx').focus();return}
-    if(on&&_rec){_rec.stop();return}
-    try{const r=_rec=new SR();r.lang='ar-SA';r.interimResults=true;r.continuous=false;const base=q('#tx').value?q('#tx').value+' ':'';
-      r.onstart=()=>{on=true;q('#mc').textContent='⏹ إيقاف';msg('')};r.onend=()=>{on=false;q('#mc').textContent='🎙 تكلّم'};
-      r.onerror=e=>{on=false;q('#mc').textContent='🎙 تكلّم';msg(e.error==='not-allowed'||e.error==='service-not-allowed'?'ما انسمح بالمايك. فعّله من إعدادات المتصفح، أو استخدم مايك لوحة المفاتيح.':'ما التقط الصوت. جرب مرة ثانية.')};
-      r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;q('#tx').value=base+t};
-      r.start()}catch(e){msg('تعذر تشغيل المايك. استخدم مايك لوحة المفاتيح.')}
-  };
-  q('#pg').onchange=()=>{const fl=q('#pg').files[0];q('#pg').value='';if(fl){window._pfl=fl;q('#pf').onchange()}};
-  q('#pf').onchange=async()=>{const fl=window._pfl||q('#pf').files[0];window._pfl=null;q('#pf').value='';if(!fl)return;sv();if(!gKey()&&!aiUrl()){msg('قراءة الصور تحتاج مفتاح مجاني من Google. افتح "إعداد قراءة الصور (مجاني)" تحت.');return}
-    msg('جاري قراءة الصورة…');
-    try{const j=await readPhoto(fl);if(j.text){q('#tx').value=j.text;const r=parseSmart(j.text);if(r.intent){applySmart(r);return}msg('قرأت الصورة، راجع النص وعدّله ثم اضغط "فهّم".')}else msg(j.unclear?'الصورة مو واضحة. صوّرها أقرب وبإضاءة أحسن، أو اكتب العملية.':'ما قدرت أقرأ الصورة.')}
-    catch(e){msg('تعذرت قراءة الصورة ('+(e&&e.msg||'خطأ')+').')}};
+  const parse=l=>{const r=parseSmart(l.body);if(r.intent&&!r.payer&&l.who){const ns=NZ(l.who).replace(/ /g,'');const m=MEM.find(x=>x.name&&ns.includes(NZ(x.name).replace(/ /g,'')));if(m&&(r.intent==='expense'||r.intent==='health'))r.payer=m.id}return r};
+  q('#go').onclick=()=>{msg('');q('#ls').replaceChildren();
+    const ls=waLines(q('#tx').value);if(!ls.length){msg('الصق النص أول.');return}
+    const ok=ls.map(l=>({l,r:parse(l)})).filter(x=>x.r.intent);
+    if(!ok.length){msg('ما فهمت العملية. اذكر: ولدت / دفعت / طعمنا / وزنه.');return}
+    if(ok.length===1){applySmart(ok[0].r);return}
+    msg('لقيت '+ok.length+' عمليات. اختر وحدة، وبعد ما تحفظها ارجع للباقي.');
+    ok.forEach(({l,r})=>{const b=el('button','arow');b.type='button';b.append(el('span',null,l.body),el('small',null,({birth:'مولود',expense:'مصروف',health:'تطعيم/علاج',weight:'وزن'})[r.intent]||''));b.onclick=()=>applySmart(r);q('#ls').append(b)})};
   showSheet(f,true);
 }
-(function(){const b=el('button','micfab','🎙');b.type='button';b.setAttribute('aria-label','إضافة بالصوت أو الصورة');b.onclick=openSmart;document.body.append(b)})();
+(function(){const b=el('button','micfab','📋');b.type='button';b.setAttribute('aria-label','إضافة من نص الواتساب');b.onclick=openSmart;document.body.append(b)})();
 
 /* ===== الآجل: بيع وشراء بالدين ===== */
 const crPaid=c=>S.inc.concat(S.exp).filter(x=>x.creditId===c.id).reduce((t,x)=>t+(+x.amount||0),0);
