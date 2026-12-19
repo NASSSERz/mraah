@@ -16,7 +16,7 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install pytest playwright && playwright install --with-deps chromium
       - run: npm test
-      - name: app/ لازم يطابق src/
+      - name: الجذر لازم يطابق src/
         run: |
           npm run release
-          git diff --exit-code --stat app || (echo "شغّل npm run release وارفع app/ مع التعديل" && exit 1)
+          test -z "$(git status --porcelain)" || (git status --short; echo "شغّل npm run release وارفع الملفات الناتجة مع التعديل"; exit 1)

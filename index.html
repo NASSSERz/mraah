@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>حلالي</title>
+<meta name="theme-color" content="#F7F2E8">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حلالي">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="./boot.js"></script>
+
+  <script type="module" crossorigin src="./assets/index-CdoSaETt.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C10BvLPy.css">
+</head>
+<body>
+<div id="sbar" aria-hidden="true"></div>
+<div id="boot" style="display:none"></div>
+<div id="login" class="on"><div class="scene"></div><form id="lf" autocomplete="on" class="ldg"><div class="emb"><img src="emblem.png" alt="" decoding="async"></div><h2 class="wm wimg"><img src="wordmark.png" alt="حلالي" decoding="async"></h2><p class="ldp"><span class="spn"></span>جارٍ التحميل…</p></form></div>
+<div id="fin">
+<header class="hd">
+  <div class="orb o1"></div><div class="orb o2"></div><div class="hdots" aria-hidden="true"></div>
+  <svg class="hills" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80V44l36-20 34 14 46-30 44 34 38-24 54 34 40-18 48 26 60-22V80Z" fill="rgba(255,255,255,.09)"/><path d="M0 80V58l56-18 48 20 62-30 58 28 64-22 48 18 64-14V80Z" fill="rgba(255,255,255,.14)"/><path d="M0 80V68l70-12 60 14 80-20 70 16 60-8 60 10V80Z" fill="rgba(255,255,255,.2)"/></svg>
+  <div class="in">
+    <div class="topbar">
+      <div class="brand"><div class="logo" aria-hidden="true"><svg class="mtn" viewBox="0 0 200 70" aria-hidden="true"><path class="f" d="M26 44V22l4-4 14-1 8 5 2 6 2 16Z M56 44l2-14 2-2 10-1 4-1 10 0 4-1 10 0 4 2 10-1 6 2 8-2 10-2 6-6 8-5 6-1 6 6 4 6 6 2V44Z"/><path class="f" d="M6 62 40 46l34 4 26-4 30 4 30-4 32 16Z"/><path class="c" d="M34 19V40M42 18V36M64 30V43M78 28V42M92 27V43M108 28V42M124 28V42M138 26V42M152 15 150 42M162 14 166 40M172 26V42 M40 46 30 60M74 50 62 62M100 46 118 62M130 50 140 62M160 46 150 60"/></svg></div><div><h1 class="fname">مراحي</h1><div class="drow"><div class="dt0" id="today"></div></div></div></div>
+      <div class="acts">
+        <button class="gb" id="theme" aria-label="الإعدادات"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
+        
+<button class="gb" id="out" aria-label="خروج"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>
+      </div>
+    </div>
+    <div class="cash" aria-live="polite">
+      <div class="l"><span class="ldot"></span>رصيد الصندوق</div><div class="gl2"></div>
+      <div class="v"><span id="cashV">…</span><span class="sar" role="img" aria-label="ريال"></span></div>
+      <div class="r"><span class="pill dn" title="مصروفات من الصندوق + سحوبات الشركاء"><small>خرج</small><b id="cashOut">−0</b><span class="sar" role="img" aria-label="ريال"></span></span><span class="pill up"><small>دخل</small><b id="cashIn">+0</b><span class="sar" role="img" aria-label="ريال"></span></span></div>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <div class="tiles">
+    <div class="tile"><div class="tl" id="tMl"></div><div class="tv"><bdi id="tMon">0</bdi><span class="sar" role="img" aria-label="ريال"></span></div><div class="ts" id="tMonS"></div></div>
+    <div class="tile"><div class="tl">المصروفات</div><div class="tv"><bdi id="tExp">0</bdi><span class="sar" role="img" aria-label="ريال"></span></div><div class="ts" id="tExpS"></div></div>
+    <div class="tile"><div class="tl">المبيعات</div><div class="tv"><bdi id="tInc">0</bdi><span class="sar" role="img" aria-label="ريال"></span></div><div class="ts" id="tIncS"></div></div>
+  </div>
+  <section class="card2" id="pcard">
+    <h2 id="ph">حساب الشركاء</h2>
+    <div class="split" aria-hidden="true" id="split"></div>
+    <div class="lg" id="plg"></div>
+    <div class="stl"><span aria-hidden="true">⇄</span><span id="stl">…</span></div>
+  </section>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-t="exp" aria-selected="true">المصروفات</button>
+    <button role="tab" data-t="inc" aria-selected="false">المبيعات</button>
+    <button role="tab" data-t="box" aria-selected="false">الصندوق</button>
+    <button role="tab" data-t="cr" aria-selected="false">الآجل</button>
+    <button role="tab" data-t="sum" aria-selected="false">الملخص</button>
+  </div>
+  <div id="view"></div>
+  <p class="note" id="status"></p>
+</div>
+</div>
+<button class="fab" id="add" aria-label="تسجيل جديد"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<div id="herd">
+<header class="hd hh"><div class="hdots" aria-hidden="true"></div><div class="in"><div class="topbar">
+<div class="brand"><div class="logo" aria-hidden="true"><svg class="mtn" viewBox="0 0 200 70" aria-hidden="true"><path class="f" d="M26 44V22l4-4 14-1 8 5 2 6 2 16Z M56 44l2-14 2-2 10-1 4-1 10 0 4-1 10 0 4 2 10-1 6 2 8-2 10-2 6-6 8-5 6-1 6 6 4 6 6 2V44Z"/><path class="f" d="M6 62 40 46l34 4 26-4 30 4 30-4 32 16Z"/><path class="c" d="M34 19V40M42 18V36M64 30V43M78 28V42M92 27V43M108 28V42M124 28V42M138 26V42M152 15 150 42M162 14 166 40M172 26V42 M40 46 30 60M74 50 62 62M100 46 118 62M130 50 140 62M160 46 150 60"/></svg></div><div><h1 id="hTtl">الحلال</h1><div class="drow"><div class="dt0" id="hToday"></div></div></div></div>
+<div class="acts"><button class="gb" id="hBell" aria-label="التنبيهات"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></button><button class="gb" id="hTheme" aria-label="الإعدادات"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
+<button class="gb" id="hOut" aria-label="خروج"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button></div></div></div></header>
+<div class="wrap">
+<div class="tiles"><div class="tile"><div class="tl">إجمالي الرؤوس</div><div class="tv" id="hTot">0</div><div class="ts" id="hTotS"></div></div>
+<div class="tile"><div class="tl">حوامل</div><div class="tv" id="hPre">0</div><div class="ts">بانتظار الولادة</div></div>
+<div class="tile"><div class="tl">مباع</div><div class="tv" id="hSold">0</div><div class="ts" id="hSoldS"></div></div></div>
+<div class="tabs" id="hTabs" role="tablist"><button role="tab" data-t="flock" aria-selected="true">القطيع</button><button role="tab" data-t="health" aria-selected="false">الصحة</button><button role="tab" data-t="breed" aria-selected="false">التزاوج</button><button role="tab" data-t="weight" aria-selected="false">الأوزان</button><button role="tab" data-t="sick" aria-selected="false">الأمراض</button><button role="tab" data-t="feed" aria-selected="false">العلف</button><button role="tab" data-t="rep" aria-selected="false">التقارير</button><button role="tab" data-t="more" aria-selected="false">الصيدلية والأصول</button></div>
+<div id="hView"></div></div></div>
+<nav id="bnav" aria-label="الأقسام"><button data-s="home" aria-current="false"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 21 14 3" /> <path d="M20.5 21 10 3" /> <path d="M15.5 21 12 15l-3.5 6" /> <path d="M2 21h20" /></svg></b>الرئيسية</button><button data-s="flock" aria-current="false"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /> <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg></b>الحلال</button><button data-s="fin" aria-current="true"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.744 17.736a6 6 0 1 1-7.48-7.48" /> <path d="M15 6h1v4" /> <path d="m6.134 14.768.866-.5 2 3.464" /> <circle cx="16" cy="8" r="6" /></svg></b>المالية</button><button data-s="more" aria-current="false"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></svg></b>الإعدادات</button></nav>
+<div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+</body>
+</html>
