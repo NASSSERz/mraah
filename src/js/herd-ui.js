@@ -72,7 +72,7 @@ export function gridInto(box,list,note,noTg){
   const bar=el('div','gbar');{const n=list.length,sp=el('span','gcnt');const ic=el('i','gci');ic.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>';const tx=el('span','gct');tx.append(el('small',null,'العدد'),el('b','cnt',String(n)));sp.append(ic,tx,el('em',null,n===2?'رأسين':n>=3&&n<=10?'رؤوس':'رأس'));bar.append(sp)}
   box.append(bar);bar.append(vmSwitch(()=>gridInto(box,list,note,noTg)));
   if(!list.length){box.append(emptyArt('fence','ما فيه رؤوس هنا'));return}
-  const g=el('div',gridCls());list.slice().sort((x,y)=>(y.createdAt||0)-(x.createdAt||0)).forEach(a=>g.append(tagCard(a,tgMode())));box.append(g);
+  const g=el('div',gridCls());list.slice().sort((x,y)=>String(y.tag||'').localeCompare(String(x.tag||''),undefined,{numeric:true})||(y.createdAt||0)-(x.createdAt||0)).forEach(a=>g.append(tagCard(a,tgMode())));box.append(g);
 }
 export function pageHead(t){const h=el('div','pgh');const b=el('button','bk','→');b.type='button';b.onclick=()=>{HS.cat=null;renderHerd()};h.append(b,el('h2',null,t));return h}
 export function catPage(k){

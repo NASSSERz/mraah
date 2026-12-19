@@ -62,3 +62,12 @@ def test_inline_onclick_works_in_prod_build(app):
     app.evaluate("()=>{const b=document.createElement('button');b.id='t1';b.setAttribute('onclick','window.__ok=1');document.body.appendChild(b)}")
     app.click('#t1')
     assert app.evaluate("()=>window.__ok")
+
+
+
+def test_herd_list_sorted_by_tag_desc(app):
+    seed(app, [['animals', f'a{t}', {'tag': str(t), 'color': 'أحمر', 'sex': 'ذكر', 'breed': 'بربر', 'status': 'موجود', 'birth': '2025-01-01', 'createdAt': i}] for i, t in enumerate([14, 41, 12, 20, 18, 101])])
+    app.evaluate("()=>{setSec('herd');HS.page='flock';render()}")
+    app.wait_for_timeout(500)
+    tags = app.evaluate("()=>[...document.querySelectorAll('.gtag')].map(e=>e.textContent.trim())")
+    assert tags[:6] == ['101', '41', '20', '18', '14', '12'], tags
