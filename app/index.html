@@ -4242,9 +4242,10 @@ async function readPhoto(file){
       catch(e){clearTimeout(tm);r={ok:false,status:ac.signal.aborted?'بطيء، انتهت المهلة':'ما فيه اتصال'};continue}
       clearTimeout(tm);
       if(r.ok){store('gmodel',m);break}
+      if(r.status===503||r.status===500){await new Promise(z=>setTimeout(z,1500));continue}
       if(r.status!==404)break;
     }
-    if(!r.ok)throw {msg:r.status===429?'انتهى الحد المجاني، جرب بعد شوي':r.status===400||r.status===403?'المفتاح غير صحيح':'خطأ '+r.status};
+    if(!r.ok)throw {msg:r.status===429?'انتهى الحد المجاني، جرب بعد شوي':r.status===400||r.status===403?'المفتاح غير صحيح':r.status===503||r.status===500?'خدمة جوجل مشغولة الحين، جرب بعد دقيقة':'خطأ '+r.status};
     const j=await r.json().catch(()=>({}));const t=(((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(x=>x.text||'').join('').trim();
     return {text:t==='غير واضح'?'':t};
   }
