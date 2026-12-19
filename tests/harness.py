@@ -20,7 +20,7 @@ def page(p,errs):
     pg.route('**/*cdnjs*/**',lambda r:r.fulfill(body='',content_type='text/javascript'))
     pg.route('**/fonts.googleapis.com/**',lambda r:r.fulfill(body='',content_type='text/css'))
     pg.route('**/generativelanguage.googleapis.com/**',lambda r:r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*'},body=json.dumps({'candidates':[{'content':{'parts':[{'text':'دفعت ناصر 450 علف'}]}}]})))
-    pg.add_init_script('window.__EXPOSE__=true;');pg.add_init_script(MOCK);pg.goto(APP);pg.wait_for_timeout(800)
+    pg.add_init_script('');pg.add_init_script(MOCK);pg.goto(APP);pg.wait_for_timeout(800)
     pg.evaluate("""()=>{FID='f1';setFarm({id:'f1',name:'مراح',members:{p1:{name:'ناصر',order:1,share:50},p2:{name:'عبدالعزيز',order:2,share:50}}});startData();document.getElementById('boot')&&(document.getElementById('boot').style.display='none');document.getElementById('login')&&document.getElementById('login').classList.remove('on')}""")
     pg.wait_for_timeout(300);return pg
 

@@ -54,3 +54,11 @@ def test_back_button_closes_page(app):
     assert app.evaluate("()=>document.getElementById('ov').classList.contains('on')")
     app.go_back();app.wait_for_timeout(250)
     assert not app.evaluate("()=>document.getElementById('ov').classList.contains('on')")
+
+
+def test_inline_onclick_works_in_prod_build(app):
+    # الكود يستخدم onclick="..." في القوالب، لازم الدوال تكون عامة بدون أي مساعد اختبار
+    assert app.evaluate("()=>typeof openSale==='function' && typeof showSheet==='function'")
+    app.evaluate("()=>{const b=document.createElement('button');b.id='t1';b.setAttribute('onclick','window.__ok=1');document.body.appendChild(b)}")
+    app.click('#t1')
+    assert app.evaluate("()=>window.__ok")
