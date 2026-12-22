@@ -281,11 +281,7 @@ html,body{background:var(--bg)}
 #bnav button:active b{transform:scale(1.12);transition:transform .15s}
 #bnav button b{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 /* انتقال الصفحات مثل آيفون */
-@keyframes pgin{from{transform:translateX(-28%);opacity:.2}to{transform:none;opacity:1}}
-@keyframes pgback{from{transform:translateX(22%);opacity:.2}to{transform:none;opacity:1}}
-@keyframes pgfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-#hView.pgin{animation:pgin .34s cubic-bezier(.2,.9,.25,1)}#hView.pgback{animation:pgback .3s cubic-bezier(.2,.9,.25,1)}#hView.pgfade{animation:pgfade .22s ease-out}
-@media (prefers-reduced-motion:reduce){#hView.pgin,#hView.pgback,#hView.pgfade{animation:none}#bnav .nind{transition:none}}
+@media (prefers-reduced-motion:reduce){#bnav .nind{transition:none}}
 /* القوائم المجمعة */
 .sgl{margin:22px 8px 10px;font-size:calc(15px*var(--fs,1));color:var(--ink);font-weight:500}
 .sgrp{border:0!important;box-shadow:none!important;border-radius:22px;background:var(--card)}
@@ -345,8 +341,8 @@ body.subpg .pgh:not(:has(.pxl)){display:none!important}
 input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{border-radius:14px!important;border:1px solid color-mix(in srgb,var(--ink) 10%,transparent)!important;background:var(--card)!important;color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)!important}
 /* الورقة المنبثقة */
-#sheet{border-radius:28px 28px 0 0!important;background:var(--bg)!important}
-#sheet .shx,#sheet .x,#sheet [aria-label="إغلاق"]{border-radius:50%!important;background:var(--card)!important;border:0!important}
+:is(#sheet,.gsheet){border-radius:28px 28px 0 0!important;background:var(--bg)!important}
+:is(#sheet,.gsheet) .shx,:is(#sheet,.gsheet) .x,:is(#sheet,.gsheet) [aria-label="إغلاق"]{border-radius:50%!important;background:var(--card)!important;border:0!important}
 /* الضغط على أي شي */
 button{-webkit-tap-highlight-color:transparent}
 .cat:active,.tgk:active,.tsq:active,.srow:active,.amt:active,.chip:active{transform:scale(.97);transition:transform .12s}
@@ -442,8 +438,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)!important;box-sh
 [data-theme="dark"] #bnav button[aria-current="true"]{color:var(--acc)!important}
 #bnav{border:1px solid rgba(255,255,255,.6)!important;box-shadow:0 10px 30px -5px rgba(45,42,38,.12)!important}
 /* الورقة المنبثقة */
-#sheet{border-radius:32px 32px 0 0!important;background:var(--card)!important}
-#sheet input:not([type=checkbox]):not([type=radio]):not([type=range]),#sheet select,#sheet textarea{background:var(--bg)!important;border-color:transparent!important;border-radius:16px!important}
+:is(#sheet,.gsheet){border-radius:32px 32px 0 0!important;background:var(--card)!important}
+:is(#sheet,.gsheet) input:not([type=checkbox]):not([type=radio]):not([type=range]),:is(#sheet,.gsheet) select,:is(#sheet,.gsheet) textarea{background:var(--bg)!important;border-color:transparent!important;border-radius:16px!important}
 /* شريط حجم الخط */
 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent}
 input[type=range]::-webkit-slider-runnable-track{height:6px;background:#78B9A8;border-radius:999px}

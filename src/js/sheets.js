@@ -1,10 +1,11 @@
 import { $, BOXN, CICON, COL, IC, S, db, el, fmt, pn, store, toast, why, ask } from './partners.js';
 import { openAnimalPage } from './herd-features.js';
-import { dfull, dstr, setSec } from './herd-ui.js';
+import { dfull, dstr, leaveCat, setSec } from './herd-ui.js';
 import { openForm } from './forms.js';
 import { aById, commit } from './herd-core.js';
 import { fsSlider } from './herd-extra.js';
 import { listBack } from './lists.js';
+import { IN, OUT, anim, calm, slideIn, slideOut } from './motion.js';
 
 const __fx = [];
 /* ---- sheets ---- */
@@ -17,7 +18,7 @@ export const PG=()=>matchMedia('(max-width:699px)').matches;
 export let pendBack=null,ignorePop=false;export const hasSt=()=>!!(history.state&&history.state.hs);
 export const showSheetHooks=[];
 export function showSheet(n,fixed){const was=ov.classList.contains('on');if(pendBack){clearTimeout(pendBack);pendBack=null}else if(!was&&!hasSt()){try{history.pushState({hs:1},'')}catch(_){}}
-  if(fixed)sheet.dataset.fixed='1';else delete sheet.dataset.fixed;if(n&&n.classList&&(n.classList.contains('apg')||window.__fullSheet||PG()))sheet.dataset.full='1';else delete sheet.dataset.full;sheet.replaceChildren(n);sheet.querySelectorAll('input:not([autocomplete])').forEach(i=>{i.autocomplete='off'});sheet.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(i=>{if(!i.labels.length&&!i.getAttribute('aria-label'))i.setAttribute('aria-label',i.placeholder)});if(sheet.dataset.full&&!n.classList.contains('apg')){const x=sheet.querySelector('.shh .x');if(x){x.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';x.setAttribute('aria-label','رجوع');x.parentNode.prepend(x);x.parentNode.style.justifyContent='flex-start';x.parentNode.style.gap='12px'}}try{if(!sheet.dataset.full)groupSheet(n)}catch(e){}sheet.style.transform='';ov.classList.add('on');document.documentElement.classList.add('lock');fitSheet();sheet.scrollTop=0;showSheetHooks.forEach(h=>h())}
+  if(fixed)sheet.dataset.fixed='1';else delete sheet.dataset.fixed;if(n&&n.classList&&(n.classList.contains('apg')||window.__fullSheet||PG()))sheet.dataset.full='1';else delete sheet.dataset.full;sheet.replaceChildren(n);sheet.querySelectorAll('input:not([autocomplete])').forEach(i=>{i.autocomplete='off'});sheet.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(i=>{if(!i.labels.length&&!i.getAttribute('aria-label'))i.setAttribute('aria-label',i.placeholder)});if(sheet.dataset.full&&!n.classList.contains('apg')){const x=sheet.querySelector('.shh .x');if(x){x.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';x.setAttribute('aria-label','رجوع');x.parentNode.prepend(x);x.parentNode.style.justifyContent='flex-start';x.parentNode.style.gap='12px'}}try{if(!sheet.dataset.full)groupSheet(n)}catch(e){}sheet.style.transform='';ov.classList.add('on');document.documentElement.classList.add('lock');fitSheet();sheet.scrollTop=0;if(n.classList.contains('apg'))window.__retAnimal=window.__retTab=null;enterSheet(was);showSheetHooks.forEach(h=>h())}
 
 // تجميع حقول النماذج في بطاقات (مثل الصفحات الأنيقة): كل عنوان + حقوله في بطاقة
 export function groupSheet(n){if(!n||!n.children||n.dataset.grouped)return;const kids=[...n.children];if(n.querySelectorAll('label').length<2||n.classList.contains('apg')||n.querySelector('.atabs'))return;n.dataset.grouped='1';
@@ -32,10 +33,34 @@ __fx.push(()=>{(function(){let y0=0,dy=0,on=false,st=0;
   sheet.addEventListener('touchmove',e=>{if(!on)return;const d=e.touches[0].clientY-y0;if(d<=0||sheet.scrollTop>0){if(dy){dy=0;sheet.style.transition='';sheet.style.transform=''}return}dy=d;if(e.cancelable)e.preventDefault();sheet.style.transition='none';sheet.style.transform='translateY('+d+'px)'},{passive:false});
   sheet.addEventListener('touchend',()=>{if(!on)return;on=false;if(dy>110){sheet.style.transition='transform .2s ease';sheet.style.transform='translateY(110%)';setTimeout(()=>{closeSheet();sheet.style.transition='';sheet.style.transform=''},180)}else{sheet.style.transition='transform .2s ease';sheet.style.transform='';setTimeout(()=>sheet.style.transition='',220)}dy=0},{passive:true});
 })();});
-export function closeSheet(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();ov.classList.remove('on');if(hasSt()&&!pendBack)pendBack=setTimeout(()=>{pendBack=null;if(!ov.classList.contains('on')&&hasSt()){ignorePop=true;history.back()}},0);document.documentElement.classList.remove('lock');ov.style.top=ov.style.height=ov.style.bottom='';sheet.style.maxHeight='';sheet.style.height='';delete sheet.dataset.fixed;delete sheet.dataset.full;sheet.replaceChildren();
-  // إذا كنا في خيار من صفحة رأس، نرجع لصفحته بعد ما يتسكر
-  if(window.__retAnimal){const r=window.__retAnimal;setTimeout(()=>{if(window.__retAnimal!==r)return;const rt=window.__retTab;window.__retAnimal=null;window.__retTab=null;if(!ov.classList.contains('on')&&typeof openAnimalPage==='function')openAnimalPage(r,rt||undefined)},160)}}
-__fx.push(()=>{addEventListener('popstate',()=>{if(ignorePop){ignorePop=false;return}if(listBack())return;if(ov.classList.contains('on')){if(pendBack){clearTimeout(pendBack);pendBack=null}closeSheet2()}});});
+/* النافذة المسكّرة تطلع من الشاشة بحركة: ننقل محتواها لنسخة (ghost) والنافذة الأصلية تفضى للي بعدها */
+let ghost=null,hold='',still=false;
+const dropGhost=()=>{if(ghost){ghost.remove();ghost=null}};
+function takeGhost(){dropGhost();if(!ov.classList.contains('on')||!sheet.firstChild)return;const y=sheet.scrollTop,g=el('div','ov on gov'),s=el('div','sheet gsheet');g.inert=true;g.setAttribute('aria-hidden','true');
+  g.style.cssText=ov.style.cssText;s.style.cssText=sheet.style.cssText;s.dataset.y=y;['full','fixed'].forEach(k=>{if(sheet.dataset[k])s.dataset[k]=sheet.dataset[k]});s.append(...sheet.childNodes);g.append(s);ov.after(g);s.scrollTop=y;ghost=g}
+function exitGhost(){const g=ghost;if(!g||g.dataset.go)return;g.dataset.go='1';const s=g.firstChild;g.classList.add('go');
+  if(s.style.transform)s.style.visibility='hidden';else slideOut(s,s.dataset.full?'translateX(-100%)':'translateY(100%)');
+  anim(g,[{},{backgroundColor:'rgba(0,0,0,0)'}],OUT,{fill:'forwards'});setTimeout(()=>{g.remove();if(ghost===g)ghost=null},OUT)}
+// دخول النافذة: لوحدها، أو بدال اللي قبلها، أو تبان تحتها إذا كنا راجعين
+function enterSheet(was){const g=ghost,full=!!sheet.dataset.full;if(was)return;
+  if(g&&(g.dataset.go||hold==='back')){exitGhost();return}
+  if(g&&hold==='same'){const y=+g.firstChild.dataset.y||0;dropGhost();sheet.scrollTop=y;return}
+  if(g){g.classList.add('un');if(!calm())anim(g.firstChild,[{transform:'none'},{transform:g.firstChild.dataset.full?'translateX(25%)':'none'}],IN,{fill:'forwards'});setTimeout(()=>{g.remove();if(ghost===g)ghost=null},IN)}
+  anim(ov,[{backgroundColor:'rgba(0,0,0,0)'},{}],IN);slideIn(sheet,full?'translateX(-100%)':'translateY(100%)')}
+/* نافذة بدال نافذة: القديمة تبقى تحت لين تغطيها الجديدة. how: next (قدّام)، back (راجعين)، same (تحديث نفس الصفحة) */
+export function nextSheet(fn,how='next'){hold=how;try{closeSheet()}finally{setTimeout(()=>{hold=how;try{fn()}finally{hold='';if(!ov.classList.contains('on'))exitGhost()}},0)}}
+export function closeSheet(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();if(still)dropGhost();else takeGhost();const h=hold;hold='';
+  ov.classList.remove('on');if(hasSt()&&!pendBack)pendBack=setTimeout(()=>{pendBack=null;if(!ov.classList.contains('on')&&hasSt()){ignorePop=true;history.back()}},h?60:0);document.documentElement.classList.remove('lock');ov.style.top=ov.style.height=ov.style.bottom='';sheet.style.maxHeight='';sheet.style.height='';delete sheet.dataset.fixed;delete sheet.dataset.full;sheet.replaceChildren();
+  if(h)return;
+  // إذا كنا في خيار من صفحة رأس، نرجع لصفحته
+  if(window.__retAnimal){const r=window.__retAnimal;setTimeout(()=>{if(window.__retAnimal!==r)return;const rt=window.__retTab;window.__retAnimal=null;window.__retTab=null;if(!ov.classList.contains('on')&&typeof openAnimalPage==='function'){hold='back';try{openAnimalPage(r,rt||undefined)}finally{hold=''}}exitGhost()},40)}
+  else exitGhost()}
+// صفحات الأقسام لها خطوة في سجل المتصفح برضو، فالرجوع يرجّع للي قبلها بدل ما يطلع من التطبيق
+const catSt=()=>!!(history.state&&history.state.hc);
+export function pushCat(){if(catSt())return;try{hasSt()?history.replaceState({hc:1},''):history.pushState({hc:1},'')}catch(_){}}
+export function popCat(){if(catSt()){ignorePop=true;history.back()}}
+// إذا المتصفح نفسه حرّك الرجوع (السحب من الطرف) ما نعيد الحركة
+__fx.push(()=>{addEventListener('popstate',e=>{if(ignorePop){ignorePop=false;return}if(listBack())return;still=!!e.hasUAVisualTransition;try{if(ov.classList.contains('on')){if(pendBack){clearTimeout(pendBack);pendBack=null}closeSheet2()}else leaveCat(true,still)}finally{still=false}});});
 export function closeSheet2(){const h=pendBack;pendBack=1;try{closeSheet()}finally{if(pendBack===1)pendBack=null}}
 __fx.push(()=>{if(window.visualViewport){visualViewport.addEventListener('resize',()=>{if(ov.classList.contains('on')){fitSheet();showField()}});visualViewport.addEventListener('scroll',()=>{if(ov.classList.contains('on'))fitSheet()})}});
 export const isField=t=>t&&t.closest&&t.closest('input,textarea,select');

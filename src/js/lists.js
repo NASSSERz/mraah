@@ -2,6 +2,7 @@ import { el, nHd, num } from './partners.js';
 import { H, SXI, addDays, aById, alabel, alive, breedList, byTag, gname, nDay, pregOf, spOf, today } from './herd-core.js';
 import { openBr } from './herd-features.js';
 import { amon, dstr, nursList } from './herd-ui.js';
+import { leave } from './motion.js';
 import { canon, namePick, nrm, pharmOf, qf, stockOps } from './names.js';
 
 /* ================= قوائم الاختيار: كل خانة سطر، تضغطه وتطلع لك قائمة ================= */
@@ -15,7 +16,7 @@ export function openList({title,items,multi,many,menu,sel=[],all,make,search,emp
   if(back&&back.blur)back.blur();
   b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');b.setAttribute('aria-label',title);b.tabIndex=-1;x.type='button';hd.append(el('b',null,title),x);b.append(hd);
   const vv=window.visualViewport,fit=()=>{if(!vv)return;const z=parseFloat(document.documentElement.style.zoom)||1;w.style.top=vv.offsetTop/z+'px';w.style.height=vv.height/z+'px'};
-  const end=v=>{if(listEnd!==end)return;listEnd=null;document.removeEventListener('keydown',key,true);if(vv){vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit)}w.remove();if(back&&back.isConnected&&back.tagName==='BUTTON')back.focus({preventScroll:true});ok(v)};
+  const end=v=>{if(listEnd!==end)return;listEnd=null;document.removeEventListener('keydown',key,true);if(vv){vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit)}leave(w,b);if(back&&back.isConnected&&back.tagName==='BUTTON')back.focus({preventScroll:true});ok(v)};
   const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end()}else if(e.key==='Tab'){const bs=[...b.querySelectorAll('button,input')],i=bs.indexOf(document.activeElement);e.preventDefault();bs[(i+(e.shiftKey?-1:1)+bs.length)%bs.length].focus()}};
   listEnd=end;x.onclick=()=>end();w.onclick=e=>{if(e.target===w)end()};
   let q=null;if(search||make||items.length>9){q=el('input','lsq');q.type='text';q.autocomplete='off';q.placeholder=typeof search==='string'?search:'ابحث';q.setAttribute('aria-label',q.placeholder);b.append(q)}

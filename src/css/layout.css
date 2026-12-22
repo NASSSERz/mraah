@@ -444,14 +444,14 @@ body{color:var(--ink)}
 .apg .bed{font-size:12px!important;min-height:0!important;padding:6px 10px!important}
 .apg .grp{font-size:14px!important;font-weight:700!important}
 /* قائمة الإضافة مثل جيمناي */
-#sheet .act{width:100%!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:14px!important;padding:10px!important;border-radius:16px!important;background:transparent!important;border:0!important;box-shadow:none!important;text-align:right!important;min-height:0!important;margin:0 0 4px!important}
-#sheet .act:active{background:var(--bg)!important}
-#sheet .act>span:first-child{order:-1;width:44px;height:44px;flex:none;border-radius:16px;background:var(--bg);display:grid;place-items:center;font-size:20px!important}
-#sheet .act b{font-size:14px!important;font-weight:700!important}
-#sheet .act small{font-size:12px!important;color:var(--fnt)!important}
-#sheet .act>svg,#sheet .act>em,#sheet .act>i:last-child{display:none!important}
-#sheet .shh h3{font-size:18px!important;font-weight:800!important}
-#sheet .shh .x{width:36px!important;height:36px!important;background:#EFECE6!important}
+:is(#sheet,.gsheet) .act{width:100%!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:14px!important;padding:10px!important;border-radius:16px!important;background:transparent!important;border:0!important;box-shadow:none!important;text-align:right!important;min-height:0!important;margin:0 0 4px!important}
+:is(#sheet,.gsheet) .act:active{background:var(--bg)!important}
+:is(#sheet,.gsheet) .act>span:first-child{order:-1;width:44px;height:44px;flex:none;border-radius:16px;background:var(--bg);display:grid;place-items:center;font-size:20px!important}
+:is(#sheet,.gsheet) .act b{font-size:14px!important;font-weight:700!important}
+:is(#sheet,.gsheet) .act small{font-size:12px!important;color:var(--fnt)!important}
+:is(#sheet,.gsheet) .act>svg,:is(#sheet,.gsheet) .act>em,:is(#sheet,.gsheet) .act>i:last-child{display:none!important}
+:is(#sheet,.gsheet) .shh h3{font-size:18px!important;font-weight:800!important}
+:is(#sheet,.gsheet) .shh .x{width:36px!important;height:36px!important;background:#EFECE6!important}
 
 .apg .aidc{border-radius:26px 26px 0 0!important;padding-bottom:12px!important}
 .apg .astats{margin:0 20px!important;background:var(--card)!important;border-radius:0 0 26px 26px!important;padding:12px 16px 16px!important;border-top:1px solid #F5F5F5!important;box-shadow:0 4px 20px -2px rgba(45,42,38,.04)!important}

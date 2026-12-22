@@ -1,6 +1,6 @@
 import { H, addDays, alabel, alive, commit, mkSheet, nid, payerList, payerPick, pregOf, today, val } from './herd-core.js';
 import { BOX, CATS, MEM, el, num, splitAmt, store, why, notice } from './partners.js';
-import { closeSheet, showSheet } from './sheets.js';
+import { closeSheet, nextSheet, showSheet } from './sheets.js';
 import { listField } from './lists.js';
 import { openBirth } from './herd-features.js';
 import { openHealth, openWeights } from './herd-ops.js';
@@ -51,10 +51,9 @@ export function parseSmart(text){
   }
   return res;
 }
-export function chooseOne(title,items,cb){const f=mkSheet(title,'');items.forEach(x=>{const b=el('button','arow');b.type='button';b.append(el('span',null,alabel(x)),el('small',null,(x.breed||'')+' · '+(x.sex||'')));b.onclick=()=>{closeSheet();setTimeout(()=>cb(x),30)};f.append(b)});showSheet(f)}
+export function chooseOne(title,items,cb){const f=mkSheet(title,'');items.forEach(x=>{const b=el('button','arow');b.type='button';b.append(el('span',null,alabel(x)),el('small',null,(x.breed||'')+' · '+(x.sex||'')));b.onclick=()=>{nextSheet(()=>cb(x))};f.append(b)});showSheet(f)}
 export function applySmart(r){
-  closeSheet();
-  setTimeout(()=>{
+  nextSheet(()=>{
   if(r.intent==='birth'){
     const ms=r.mother?findAn(r.mother,r.mcolor).filter(a=>a.sex==='أنثى'):[];
     if(!ms.length){notice('ما لقيت أنثى برقم '+(r.mother||'؟')+'. تأكد من الرقم وجرب مرة ثانية.');return}
@@ -76,7 +75,7 @@ export function applySmart(r){
     openHealth();window._pf=null;
   }
   else if(r.intent==='expense')openSmartExpense(r);
-  },30);
+  });
 }
 export function openSmartExpense(r){
   const st={payer:r.payer||'',cat:r.cat||'أخرى'};

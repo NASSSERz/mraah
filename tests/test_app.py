@@ -80,7 +80,7 @@ def _pick(app, name):
 
 
 def _row(app, name):
-    app.locator('.lsw .lsr', has_text=name).first.click(); app.wait_for_timeout(60)
+    app.locator('.lsw:not(.bye) .lsr', has_text=name).first.click(); app.wait_for_timeout(60)
 
 
 def _set(app, field, name):
@@ -89,8 +89,8 @@ def _set(app, field, name):
 
 def _multi(app, field, *names):
     app.click(f'#sheet #{field}')
-    for n in names: app.locator('.lsw .lsr', has_text=n).first.click()
-    app.click('.lsw .save'); app.wait_for_timeout(60)
+    for n in names: app.locator('.lsw:not(.bye) .lsr', has_text=n).first.click()
+    app.click('.lsw:not(.bye) .save'); app.wait_for_timeout(60)
 
 
 def _open_health(app):
@@ -144,10 +144,10 @@ def test_delete_asks_inside_app(app):
     """الحذف يسأل بنافذة التطبيق: إلغاء ما يحذف، وحذف يحذف"""
     seed(app, [['groups', 'g1', {'name': 'حظيرة', 'count': 0, 'createdAt': 1}]])
     app.evaluate("()=>openGroupForm(H.gr[0])"); app.wait_for_timeout(150)
-    app.click('#sheet #dl'); app.click('.dlg .dlgn'); app.wait_for_timeout(150)
-    assert len(store(app, 'groups')) == 1 and app.locator('.dlg').count() == 0
-    app.click('#sheet #dl'); app.click('.dlg .dlgy'); app.wait_for_timeout(200)
-    assert store(app, 'groups') == [] and app.locator('.dlg').count() == 0
+    app.click('#sheet #dl'); app.click('.dlg:not(.bye) .dlgn'); app.wait_for_timeout(150)
+    assert len(store(app, 'groups')) == 1 and app.locator('.dlg:not(.bye)').count() == 0
+    app.click('#sheet #dl'); app.click('.dlg:not(.bye) .dlgy'); app.wait_for_timeout(200)
+    assert store(app, 'groups') == [] and app.locator('.dlg:not(.bye)').count() == 0
 
 
 def test_edit_health_keeps_payer(app):
@@ -209,11 +209,11 @@ def test_health_name_is_linked_to_kind(app):
 
 def test_mistyped_name_is_corrected(app):
     seed(app, ANIMALS); _open_health(app)
-    app.click('#sheet .npk'); app.fill('.lsw .lsq', 'الطاعن'); _row(app, 'تقصد الطاعون؟')
-    assert app.input_value('#sheet #nm') == 'الطاعون' and app.locator('.lsw').count() == 0
-    app.click('#sheet .npk'); app.fill('.lsw .lsq', 'لقاح جديد'); _row(app, 'أضف')
+    app.click('#sheet .npk'); app.fill('.lsw:not(.bye) .lsq', 'الطاعن'); _row(app, 'تقصد الطاعون؟')
+    assert app.input_value('#sheet #nm') == 'الطاعون' and app.locator('.lsw:not(.bye)').count() == 0
+    app.click('#sheet .npk'); app.fill('.lsw:not(.bye) .lsq', 'لقاح جديد'); _row(app, 'أضف')
     assert app.input_value('#sheet #nm') == 'لقاح جديد'
-    app.click('#sheet .npk'); app.fill('.lsw .lsq', 'جدري الاغنام'); _row(app, 'الجدري')
+    app.click('#sheet .npk'); app.fill('.lsw:not(.bye) .lsq', 'جدري الاغنام'); _row(app, 'الجدري')
     app.click('#sheet #sv'); app.wait_for_timeout(300)
     assert store(app, 'health')[0]['name'] == 'الجدري'            # نفس اللقاح ينحفظ باسم واحد
 
@@ -222,7 +222,7 @@ def test_picker_sorted_by_tag(app):
     seed(app, [['animals', f'a{t}', {'tag': str(t), 'sex': 'ذكر', 'status': 'موجود', 'createdAt': i}] for i, t in enumerate([14, 86, 12, 101])])
     app.evaluate("()=>openHealth()"); app.wait_for_timeout(200)
     app.click('#sheet [data-t=ids]'); app.click('#sheet #hds')
-    t = app.evaluate("()=>[...document.querySelectorAll('.lsw .lsr')].map(l=>l.textContent.match(/#(\\d+)/)[1])")
+    t = app.evaluate("()=>[...document.querySelectorAll('.lsw:not(.bye) .lsr')].map(l=>l.textContent.match(/#(\\d+)/)[1])")
     assert t == ['12', '14', '86', '101']
 
 
@@ -241,7 +241,7 @@ def test_used_medicine_is_deducted(app):
     app.fill('#sheet #us', '0.5'); app.click('#sheet #sv'); app.wait_for_timeout(300)
     assert qty() == 2.5
     app.evaluate("()=>openHealth(null,H.he[0])"); app.wait_for_timeout(200)
-    app.click('#sheet #dl'); app.click('.dlg .dlgy'); app.wait_for_timeout(300)
+    app.click('#sheet #dl'); app.click('.dlg:not(.bye) .dlgy'); app.wait_for_timeout(300)
     assert qty() == 3 and store(app, 'health') == []
 
 
@@ -310,14 +310,14 @@ def test_withdrawal_blocks_sale_and_slaughter(app):
     app.evaluate("()=>openSale(['f1','f3'])"); app.wait_for_timeout(200)
     app.fill('#sheet #am', '900'); app.click('#sheet #sv'); app.wait_for_timeout(200)
     t = app.inner_text('.dlg'); assert '#1' in t and '#3' not in t and 'التحريم' in t
-    app.click('.dlg .dlgn'); app.wait_for_timeout(200); assert store(app, 'income') == []
+    app.click('.dlg:not(.bye) .dlgn'); app.wait_for_timeout(200); assert store(app, 'income') == []
     app.evaluate("d=>{document.querySelector('#sheet #dt').value=d}", h['wdEnd'])   # بعد ما تخلص المدة ما ينبه
     app.click('#sheet #sv'); app.wait_for_timeout(300)
-    assert app.locator('.dlg').count() == 0 and len(store(app, 'income')) == 1
+    assert app.locator('.dlg:not(.bye)').count() == 0 and len(store(app, 'income')) == 1
     app.evaluate("()=>openStatus(aById('f2'),'مذبوح')"); app.wait_for_timeout(200)
     assert 'التحريم' in app.inner_text('#sheet #wn')
     app.click('#sheet #sv'); app.wait_for_timeout(150); assert 'الذبح' in app.inner_text('.dlg')
-    app.click('.dlg .dlgy'); app.wait_for_timeout(300)
+    app.click('.dlg:not(.bye) .dlgy'); app.wait_for_timeout(300)
     assert app.evaluate("()=>aById('f2').status") == 'مذبوح'
     app.evaluate("()=>openHealth()"); app.wait_for_timeout(200)     # نفس الدواء: المدة تنحط لحالها
     _set(app, 'kdF', 'علاج'); _pick(app, 'بنسلين')
@@ -327,14 +327,14 @@ def test_withdrawal_blocks_sale_and_slaughter(app):
 def test_back_closes_list_only(app):
     seed(app, FLOCK); _open_health(app); app.click('#sheet .npk')
     app.go_back(); app.wait_for_timeout(300)
-    assert app.locator('.lsw').count() == 0 and app.is_visible('#sheet #sv')
+    assert app.locator('.lsw:not(.bye)').count() == 0 and app.is_visible('#sheet #sv')
     app.go_back(); app.wait_for_timeout(300)
     assert not app.is_visible('#sheet #sv')
 
 
 def test_breed_and_pen_lists(app):
     seed(app, FLOCK); app.evaluate("()=>openEditAnimal(aById('f1'))"); app.wait_for_timeout(200)
-    app.click('#sheet #brF'); app.fill('.lsw .lsq', 'سلالة جديدة'); _row(app, 'أضف')
+    app.click('#sheet #brF'); app.fill('.lsw:not(.bye) .lsq', 'سلالة جديدة'); _row(app, 'أضف')
     app.click('#sheet #gpF'); _row(app, 'حظيرة B')
     app.click('#sheet #sv'); app.wait_for_timeout(300)
     a = app.evaluate("()=>aById('f1')"); assert a['breed'] == 'سلالة جديدة' and a['groupId'] == 'g2'
@@ -343,8 +343,8 @@ def test_breed_and_pen_lists(app):
 def test_sale_heads_from_list(app):
     """البيع: البحث بالسلالة وتحديد النتائج كلها"""
     seed(app, FLOCK); app.evaluate("()=>openSale([])"); app.wait_for_timeout(200)
-    app.click('#sheet #hds'); app.fill('.lsw .lsq', 'حري'); _row(app, 'حدد النتائج كلها (3)')
-    app.click('.lsw .save'); app.fill('#sheet #am', '500')
+    app.click('#sheet #hds'); app.fill('.lsw:not(.bye) .lsq', 'حري'); _row(app, 'حدد النتائج كلها (3)')
+    app.click('.lsw:not(.bye) .save'); app.fill('#sheet #am', '500')
     assert '1,500' in app.inner_text('#sheet #ah') or '1500' in app.inner_text('#sheet #ah')
     app.click('#sheet #sv'); app.wait_for_timeout(300)
     assert sorted(store(app, 'income')[0]['animals']) == ['f2', 'f3', 'm1']
@@ -353,7 +353,7 @@ def test_sale_heads_from_list(app):
 def test_breeding_from_lists(app):
     seed(app, FLOCK); app.evaluate("()=>openBreeding()"); app.wait_for_timeout(200)
     assert app.is_visible('#sheet #rt')
-    app.click('#sheet #fbF'); assert app.locator('.lsw .lsr').count() == 3; _row(app, '#2')
+    app.click('#sheet #fbF'); assert app.locator('.lsw:not(.bye) .lsr').count() == 3; _row(app, '#2')
     _set(app, 'mbF', '#4'); assert not app.is_visible('#sheet #rt')     # الفحل من عندك: رقم الخارجي يختفي
     _set(app, 'ssF', 'دافع'); app.click('#sheet #sv'); app.wait_for_timeout(300)
     b = store(app, 'breeding')[0]
@@ -365,13 +365,13 @@ def test_finance_form_lists(app):
     app.evaluate("()=>openForm('exp')"); app.wait_for_timeout(200)
     ids = app.evaluate("()=>[pn(BOX),...PIDS().map(pn)]")
     app.fill('#sheet #amt', '100'); app.click('#sheet #whoF')
-    on = lambda: app.evaluate("()=>[...document.querySelectorAll('.lsw .lsr[aria-pressed=true] b')].map(x=>x.textContent)")
-    for n in on(): app.locator('.lsw .lsr', has_text=n).first.click()
-    for n in ids[1:3]: app.locator('.lsw .lsr', has_text=n).first.click()
+    on = lambda: app.evaluate("()=>[...document.querySelectorAll('.lsw:not(.bye) .lsr[aria-pressed=true] b')].map(x=>x.textContent)")
+    for n in on(): app.locator('.lsw:not(.bye) .lsr', has_text=n).first.click()
+    for n in ids[1:3]: app.locator('.lsw:not(.bye) .lsr', has_text=n).first.click()
     assert sorted(on()) == sorted(ids[1:3])
-    app.locator('.lsw .lsr', has_text=ids[0]).first.click(); assert on() == [ids[0]]
-    for n in ids[1:3]: app.locator('.lsw .lsr', has_text=n).first.click()
-    app.click('.lsw .save'); app.click('#sheet #catsF'); app.fill('.lsw .lsq', 'سباكة'); _row(app, 'أضف')
+    app.locator('.lsw:not(.bye) .lsr', has_text=ids[0]).first.click(); assert on() == [ids[0]]
+    for n in ids[1:3]: app.locator('.lsw:not(.bye) .lsr', has_text=n).first.click()
+    app.click('.lsw:not(.bye) .save'); app.click('#sheet #catsF'); app.fill('.lsw:not(.bye) .lsq', 'سباكة'); _row(app, 'أضف')
     app.click('#sheet #save'); app.wait_for_timeout(300)
     x = store(app, 'expenses'); assert len(x) == 2 and {e['category'] for e in x} == {'سباكة'} and sum(e['amount'] for e in x) == 100
 
@@ -411,8 +411,8 @@ def test_head_menu(app):
     menu('تفحيل'); assert app.evaluate("()=>aById('m1').purpose") == ''
     menu('ذبح'); app.click('#sheet #sv'); app.wait_for_timeout(600)
     assert app.evaluate("()=>aById('m1').status") == 'مذبوح' and app.is_visible('#sheet .apg')
-    menu('حذف'); app.click('.dlg .dlgn'); app.wait_for_timeout(400); assert app.evaluate("()=>!!aById('m1')") and app.is_visible('#sheet .apg')
-    menu('حذف'); app.click('.dlg .dlgy'); app.wait_for_timeout(400)
+    menu('حذف'); app.click('.dlg:not(.bye) .dlgn'); app.wait_for_timeout(400); assert app.evaluate("()=>!!aById('m1')") and app.is_visible('#sheet .apg')
+    menu('حذف'); app.click('.dlg:not(.bye) .dlgy'); app.wait_for_timeout(400)
     assert app.evaluate("()=>!aById('m1')") and not app.is_visible('#sheet .apg')
 
 
@@ -427,3 +427,49 @@ def test_more_than_one_medicine(app):
     h = {x['kind']: x for x in store(app, 'health')}
     assert h['مرض']['treat'] == 'بنسلين' and h['علاج']['name'] == 'أوكسي تتراسيكلين' and h['علاج']['wd'] == 7
     assert store(app, 'items')[0]['qty'] == 2 and app.evaluate("()=>!!heldBy('f1',today())")
+
+
+def _ghosts(app):
+    g = app.evaluate("()=>[...document.querySelectorAll('.gov,.gview,.bye')].map(x=>x.className+':'+x.textContent.slice(0,40))")
+    if g: print(g)
+    return len(g)
+
+
+def test_pages_move_and_leave_nothing(app):
+    """كل انتقال فيه حركة، والصفحة القديمة تبقى تحت لين تكتمل الجديدة، وبعدها ما يبقى منها شي"""
+    seed(app, FLOCK)
+    app.evaluate("()=>setSec('home')"); app.wait_for_timeout(400)
+    assert app.evaluate("()=>{setSec('flock');return document.querySelectorAll('.gview').length&&document.querySelector('#hView').getAnimations().length}")
+    app.wait_for_timeout(450); assert _ghosts(app) == 0
+    assert app.evaluate("()=>{openAnimalPage('f1');return document.querySelector('#sheet').getAnimations().length}")
+    app.wait_for_timeout(450)
+    app.locator('#sheet .atabs button', has_text='التطعيم').click(); app.locator('#sheet .bigbtn').first.click()
+    assert app.evaluate("()=>!!document.querySelector('.gov .apg')&&!!document.querySelector('#sheet #sv')"), 'صفحة الرأس تبقى تحت النموذج'
+    app.wait_for_timeout(450); assert _ghosts(app) == 0
+    app.evaluate("()=>closeSheet()"); app.wait_for_timeout(100)
+    assert app.evaluate("()=>!!document.querySelector('.gov #sv')&&!!document.querySelector('#sheet .apg')"), 'الرجوع يبيّن الصفحة تحت النموذج'
+    app.wait_for_timeout(400); assert _ghosts(app) == 0
+    app.evaluate("()=>closeSheet()"); app.wait_for_timeout(400)
+    assert _ghosts(app) == 0 and not app.is_visible('#ov')
+
+
+def test_back_button_leaves_inner_page(app):
+    """زر الرجوع في صفحة داخلية يرجّع للي قبلها ولنفس مكان النزول، وما يطلع من التطبيق"""
+    seed(app, FLOCK); app.evaluate("()=>{document.querySelector('#hView').style.minHeight='3000px';setSec('more')}"); app.wait_for_timeout(400)
+    app.evaluate("()=>window.scrollTo(0,300)"); app.evaluate("()=>openCat2('rep')"); app.wait_for_timeout(400)
+    assert app.evaluate("()=>HS.cat==='x:rep'&&scrollY===0")
+    app.evaluate("()=>openNotes()"); app.wait_for_timeout(400)
+    app.go_back(); app.wait_for_timeout(400); assert app.evaluate("()=>HS.cat==='x:rep'") and not app.is_visible('#ov')
+    app.go_back(); app.wait_for_timeout(400); assert app.evaluate("()=>!HS.cat&&HS.page==='more'&&Math.abs(scrollY-300)<2")
+    app.evaluate("()=>openCat2('rep')"); app.wait_for_timeout(400)
+    w = app.evaluate("()=>{leaveCat();document.getAnimations().forEach(a=>{a.pause();a.currentTime=60});return [document.documentElement.scrollWidth-innerWidth,document.querySelector('#bnav').getBoundingClientRect().left,innerWidth-document.querySelector('#bnav').getBoundingClientRect().right]}")
+    assert w[0] <= 0 and abs(w[1] - w[2]) < 2, w
+    app.evaluate("()=>document.getAnimations().forEach(a=>a.finish())"); app.wait_for_timeout(400)
+    app.evaluate("()=>openCat2('rep')"); app.wait_for_timeout(400); app.click('#herd .tbk'); app.wait_for_timeout(400)
+    assert app.evaluate("()=>!HS.cat&&!(history.state&&history.state.hc)") and _ghosts(app) == 0
+
+
+def test_reduced_motion_fades(app):
+    app.emulate_media(reduced_motion='reduce'); seed(app, FLOCK)
+    k = app.evaluate("()=>{openAnimalPage('f1');return document.querySelector('#sheet').getAnimations().map(a=>Object.keys(a.effect.getKeyframes()[0]).join())}")
+    assert k and 'opacity' in k[0] and 'transform' not in k[0]

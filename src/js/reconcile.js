@@ -1,6 +1,6 @@
 import { FARM, MEM, S, el, fmt, set_FARM, set_MEM, toast, why, ask } from './partners.js';
 import { H, commit } from './herd-core.js';
-import { closeSheet, head, showSheet } from './sheets.js';
+import { head, nextSheet, showSheet } from './sheets.js';
 import { dstr } from './herd-ui.js';
 import { applyPColors } from './box-colors.js';
 
@@ -19,7 +19,7 @@ export function openReconcile(){
   const sec=(t,arr,row,empty)=>{const g=el('div','fgrp');g.append(el('label',null,t));if(!arr.length)g.append(el('div','empty',empty));arr.forEach(x=>g.append(row(x)));f.append(g);return g};
   const nm=a=>'#'+(a.tag||'—')+' '+(a.color||'')+(a.breed?' · '+a.breed:'');
   const g1=sec('مباع بدون مبلغ (غالباً ذبح)',soldNo,a=>{const r=el('div','rcr');r.append(el('span',null,nm(a)));const b=el('button','rcb','حوّلها مذبوح');b.type='button';b.onclick=async()=>{b.disabled=true;try{await commit([['animals',a.id,{status:'مذبوح',endNote:'ذبيحة'},true]]);r.remove();toast('صارت مذبوح ✓')}catch(x){b.disabled=false;toast(why(x&&x.code))}};r.append(b);return r},'كل المباع عليه مبلغ ✓');
-  if(soldNo.length>1){const all=el('button','save','حوّل الكل مذبوح ('+soldNo.length+')');all.type='button';all.onclick=async()=>{if(!await ask('تحوّل '+soldNo.length+' راس من مباع إلى مذبوح؟'))return;all.disabled=true;try{await commit(soldNo.map(a=>['animals',a.id,{status:'مذبوح',endNote:'ذبيحة'},true]));toast('تم ✓');closeSheet();setTimeout(openReconcile,150)}catch(x){all.disabled=false;toast(why(x&&x.code))}};g1.append(all)}
+  if(soldNo.length>1){const all=el('button','save','حوّل الكل مذبوح ('+soldNo.length+')');all.type='button';all.onclick=async()=>{if(!await ask('تحوّل '+soldNo.length+' راس من مباع إلى مذبوح؟'))return;all.disabled=true;try{await commit(soldNo.map(a=>['animals',a.id,{status:'مذبوح',endNote:'ذبيحة'},true]));toast('تم ✓');nextSheet(openReconcile,'same')}catch(x){all.disabled=false;toast(why(x&&x.code))}};g1.append(all)}
   sec('مذبوح وعليه مبلغ (لازم يكون مباع)',slMoney,a=>{const r=el('div','rcr');const m=incOf(a);r.append(el('span',null,nm(a)+(m?' · '+fmt(m.amount)+' ريال':'')));const b=el('button','rcb','حوّلها مباع');b.type='button';b.onclick=async()=>{b.disabled=true;try{await commit([['animals',a.id,Object.assign({status:'مباع'},m?{saleId:m.id}:{}),true]]);r.remove();toast('صارت مباع ✓')}catch(x){b.disabled=false}};r.append(b);return r},'ما فيه ✓');
   sec('مبيعات في المالية ما انربطت براس',saleInc,x=>{const r=el('div','rcr');r.append(el('span',null,(x.desc||'بيع')+' · '+dstr(x.date)),el('b',null,fmt(x.amount)+' ريال'));return r},'كل المبيعات مربوطة ✓');
   showSheet(f,true)}

@@ -51,7 +51,7 @@ let dlgEnd=null;
 export function dialogBox(msg,yes,no,danger){if(dlgEnd)dlgEnd(false);return new Promise(ok=>{
   const w=el('div','dlg'),b=el('div','dlgb'),t=el('p',null,msg),r=el('div','dlgr'),y=el('button','dlgy'+(danger?' bad':''),yes),back=document.activeElement;
   b.setAttribute('role','alertdialog');b.setAttribute('aria-modal','true');b.setAttribute('aria-label',msg);y.type='button';r.append(y);
-  const end=v=>{if(dlgEnd!==end)return;dlgEnd=null;removeEventListener('popstate',pop);document.removeEventListener('keydown',key,true);w.remove();if(back&&back.isConnected&&back.tagName==='BUTTON')back.focus({preventScroll:true});ok(v)},pop=()=>end(false);
+  const end=v=>{if(dlgEnd!==end)return;dlgEnd=null;removeEventListener('popstate',pop);document.removeEventListener('keydown',key,true);w.classList.add('bye');w.inert=true;setTimeout(()=>w.remove(),160);if(back&&back.isConnected&&back.tagName==='BUTTON')back.focus({preventScroll:true});ok(v)},pop=()=>end(false);
   const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end(false)}else if(e.key==='Tab'){const bs=[...r.children],i=bs.indexOf(document.activeElement);e.preventDefault();bs[(i+(e.shiftKey?-1:1)+bs.length)%bs.length].focus()}};
   dlgEnd=end;y.onclick=()=>end(true);if(no){const n=el('button','dlgn',no);n.type='button';n.onclick=()=>end(false);r.append(n)}
   w.onclick=e=>{if(e.target===w)end(false)};b.append(t,r);w.append(b);document.body.append(w);addEventListener('popstate',pop);document.addEventListener('keydown',key,true);(danger?r.lastChild:y).focus({preventScroll:true})})}

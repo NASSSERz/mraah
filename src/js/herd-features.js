@@ -1,9 +1,10 @@
 import { H, HKI, HS, aById, addDays, ageStr, alabel, alive, chipRow, commit, dayDiff, farmSp, gestOf, gname, lastWeights, mkSheet, nDay, nid, openWean, pregOf, spArt, spOf, targetLabel, today, val, weanLeft } from './herd-core.js';
-import { closeSheet, showSheet } from './sheets.js';
+import { closeSheet, nextSheet, showSheet } from './sheets.js';
 import { S, el, fmt, nHd, toast, why, ask, notice } from './partners.js';
 import { openVacc, vAlerts } from './vaccines.js';
 import { headField, heldBy, heldTxt, listField } from './lists.js';
 import { needXlsx } from './export.js';
+import { rise } from './motion.js';
 import { HCATS, ageClass, amon, births, donut, dstr, openBell, openCat, renderHerd, setSec, shrink, tcol } from './herd-ui.js';
 import { doneHealth, openAnimal, openHealth, openItem, openSick, openWeights, summaryReport } from './herd-ops.js';
 import { colorChips, feedItems, feedLow, feedQty, openFeedItem } from './herd-extra.js';
@@ -101,7 +102,7 @@ export function openBreedActions(b){
   if(b.status==='مقرعة'||b.status==='حامل')kv('الولادة المتوقعة',dstr(b.expected));
   if(b.confirmedAt)kv('تأكد الحمل',dstr(b.confirmedAt));if(b.birthDate)kv('تاريخ الولادة',dstr(b.birthDate)+'، '+nHd(b.kidsTotal||0));if(b.endAt&&b.status!=='ولدت')kv('التاريخ',dstr(b.endAt));
   const box=el('div');box.style.marginTop='12px';f.append(box);
-  const act=(t,fn,cls)=>{const x=el('button','act'+(cls?' '+cls:''),t);x.type='button';x.onclick=()=>{closeSheet();setTimeout(fn,30)};f.append(x)};
+  const act=(t,fn,cls)=>{const x=el('button','act'+(cls?' '+cls:''),t);x.type='button';x.onclick=()=>{nextSheet(fn)};f.append(x)};
   if(b.status==='مقرعة'){act('✓ تأكد الحمل (دافع)',()=>brSet(b,'حامل'));act('غير دافع',()=>brSet(b,'لم تحمل'))}
   if(b.status==='حامل'){act('🍼 تسجيل ولادة',()=>openBirth(b));act('أجهضت',()=>brSet(b,'أجهضت'),'danger');act('غير دافع',()=>brSet(b,'لم تحمل'))}
   act('✏ تعديل',()=>openBreeding(null,b));
@@ -270,7 +271,7 @@ export function openAssignTag(a,back){
 export function openAnimalPage(id,tab){
   const a=aById(id);if(!a)return;const fem=a.sex==='أنثى',sp=spOf(a),ob=fem?openBr(id):null;
   tab=tab||(fem?'prod':'vacc');if(tab==='mate'&&fem&&ob&&ob.status==='حامل')tab='preg';
-  const reopen=()=>{closeSheet();setTimeout(()=>openAnimalPage(id,tab),90)};
+  const reopen=()=>{nextSheet(()=>openAnimalPage(id,tab),'same')};
   const f=el('div','apg');const col=tcol(a);
   // ===== رأس الصفحة: صورة/وسم بعرض كامل مع أزرار زجاجية =====
   const ic=n=>'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+n+'</svg>';
@@ -306,7 +307,7 @@ export function openAnimalPage(id,tab){
   bx('الحظيرة',gname(a.groupId),'',IC_BARN);
   if(lw)bx('آخر وزن',lw[lw.length-1].kg+' كجم','',IC_W);
   if(a.birth&&a.status==='موجود'){if(a.weanedAt)bx('الفطام','انفطم '+dstr(a.weanedAt),'',IC_B);else{const wd=weanLeft(a);if(wd!==null&&wd<=60){const w=bx('الفطام',wd<0?'متأخر '+nDay(-wd):wd===0?'اليوم':'بعد '+nDay(wd),wd<=0?'st bad':'',IC_B);w.classList.add('lnk');w.onclick=()=>openWean(a,()=>openAnimalPage(a.id))}}}
-  if(a.src==='ولادة'||a.motherId||a.fatherId){const mo=aById(a.motherId),fa=aById(a.fatherId);if(mo){const x=bx('الأم',alabel(mo),'',IC_P);x.classList.add('lnk');x.onclick=()=>{closeSheet();setTimeout(()=>openAnimalPage(mo.id),90)}}if(fa){const x=bx('الأب',alabel(fa),'',IC_P);x.classList.add('lnk');x.onclick=()=>{closeSheet();setTimeout(()=>openAnimalPage(fa.id),90)}}}
+  if(a.src==='ولادة'||a.motherId||a.fatherId){const mo=aById(a.motherId),fa=aById(a.fatherId);if(mo){const x=bx('الأم',alabel(mo),'',IC_P);x.classList.add('lnk');x.onclick=()=>{nextSheet(()=>openAnimalPage(mo.id))}}if(fa){const x=bx('الأب',alabel(fa),'',IC_P);x.classList.add('lnk');x.onclick=()=>{nextSheet(()=>openAnimalPage(fa.id))}}}
   f.append(info);
   const kids=H.an.filter(x=>fem?x.motherId===id:x.fatherId===id);
   const tabs=fem?[['prod','إنتاجها'],['births','الولادات'],['mate','التقريع'],['preg','الدافع'],['vacc','التطعيم'],['sick','المرض والعلاج'],['weight','الأوزان'],['health','الوقائية'],['notes','ملاحظات']]
@@ -315,13 +316,13 @@ export function openAnimalPage(id,tab){
   const mine=fn=>H.he.filter(h=>fn(h)&&(h.target&&(h.target.t==='all'||(h.target.t==='ids'&&(h.target.ids||[]).includes(id))||(h.target.t==='group'&&h.target.id===a.groupId)))).sort((x,y)=>(y.date||'').localeCompare(x.date||''));
   const rowsOf=(arr,fn,empty)=>{arr.length?arr.forEach(x=>body.append(fn(x))):body.append(el('div','empty',empty||'ما فيه شي مسجل'))};
   // نفتح النموذج، وبعد الحفظ أو الرجوع نرجع لنفس الصفحة والتبويب
-  const go=fn=>{closeSheet();window.__retAnimal=id;window.__retTab=tab;setTimeout(fn,30)};
+  const go=fn=>{nextSheet(fn);window.__retAnimal=id;window.__retTab=tab};
   const hrow=h=>{const r=el('button','arow');r.type='button';r.append(el('span',null,(HKI[h.kind]||'💉')+' '+(h.name||h.kind)),el('small',null,dstr(h.date)+(h.next&&!h.nextDone?'، القادم '+dstr(h.next):'')+(h.dstatus?'، '+h.dstatus:'')));r.onclick=()=>go(()=>h.kind==='مرض'?openSick(null,h):openHealth(null,h));return r};
   const addBtn=(t,fn)=>{const b=el('button','bigbtn',t);b.type='button';b.onclick=()=>go(fn);body.append(b)};
-  const brRow=b=>{const r=el('button','arow');r.type='button';const s=brState(b);r.append(el('span',null,(fem?'':alabel(aById(b.femaleId))+'، ')+(s?s.t:brl(b.status))+(b.kidsTotal?'، '+nHd(b.kidsTotal):'')),el('small',null,'تقريع '+dstr(b.date)));r.onclick=()=>{closeSheet();setTimeout(()=>openBreedActions(b),30)};return r};
+  const brRow=b=>{const r=el('button','arow');r.type='button';const s=brState(b);r.append(el('span',null,(fem?'':alabel(aById(b.femaleId))+'، ')+(s?s.t:brl(b.status))+(b.kidsTotal?'، '+nHd(b.kidsTotal):'')),el('small',null,'تقريع '+dstr(b.date)));r.onclick=()=>{nextSheet(()=>openBreedActions(b))};return r};
   const kidRow=k=>{const r=el('div','arow kid');const ic=el('span','si');ic.innerHTML=spArt(spOf(k));const t=el('span');t.append(ic,document.createTextNode(' '+(k.tag?'#'+k.tag:'بدون رقم')+'، '+(k.sex||'')+(k.status!=='موجود'?'، '+k.status:'')));
-    const sub=el('small',null,'ولادة '+dstr(k.birth)+(fem?'':(k.motherId?'، الأم '+alabel(aById(k.motherId)):'')));const l=el('div','kl');l.append(t,sub);l.onclick=()=>{closeSheet();setTimeout(()=>openAnimalPage(k.id),90)};r.append(l);
-    if(!k.tag&&k.status==='موجود'){const b=el('button','chip asg','تخصيص رقم');b.type='button';b.onclick=()=>{closeSheet();setTimeout(()=>openAssignTag(k,()=>openAnimalPage(id,'prod')),30)};r.append(b)}return r};
+    const sub=el('small',null,'ولادة '+dstr(k.birth)+(fem?'':(k.motherId?'، الأم '+alabel(aById(k.motherId)):'')));const l=el('div','kl');l.append(t,sub);l.onclick=()=>{nextSheet(()=>openAnimalPage(k.id))};r.append(l);
+    if(!k.tag&&k.status==='موجود'){const b=el('button','chip asg','تخصيص رقم');b.type='button';b.onclick=()=>{nextSheet(()=>openAssignTag(k,()=>openAnimalPage(id,'prod')))};r.append(b)}return r};
   const paint=()=>{[...tb.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===tab)));body.replaceChildren();
     if(tab==='vacc'){addBtn('+ أضف تطعيم',()=>{window._hk='تطعيم';openHealth([id])});
       const vs=mine(h=>h.kind==='تطعيم'),up=vs.filter(h=>h.next&&!h.nextDone).sort((x,y)=>x.next.localeCompare(y.next));
@@ -344,13 +345,13 @@ export function openAnimalPage(id,tab){
           kv0(c,'الفحل',ramName(ob));kv0(c,'تاريخ التقريع',dstr(ob.date));kv0(c,'الولادة المتوقعة',dstr(ob.expected));
           const acts=el('div','bacts');const ab=(t,cls,fn)=>{const b=el('button','bab '+cls,t);b.type='button';b.onclick=fn;acts.append(b)};
           ab('✓ صارت دافع','ok',()=>brSet(ob,'حامل',reopen));ab('غير دافع','mu',()=>brSet(ob,'لم تحمل',reopen));
-          const ed=el('button','bed');ed.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></svg>تعديل';ed.type='button';ed.onclick=()=>{closeSheet();setTimeout(()=>openBreeding(null,ob),30)};
+          const ed=el('button','bed');ed.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></svg>تعديل';ed.type='button';ed.onclick=()=>{nextSheet(()=>openBreeding(null,ob))};
           const dl=el('button','bed del');dl.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>حذف';dl.type='button';dl.onclick=async ()=>{if(!await ask('حذف سجل التقريع؟'))return;commit([['breeding',ob.id,null]]).then(reopen)};
           const er=el('div','bedr');er.append(ed,dl);c.append(acts,er);body.append(c)}
         else if(ob){const c=el('div','hint');c.textContent='هي دافع الحين، تفاصيلها في خانة الدافع.';body.append(c);const g=el('button','bigbtn','عرض الدافع');g.type='button';g.onclick=()=>{tab='preg';paint()};body.append(g)}
         else addBtn('+ تسجيل تقريع',()=>openBreeding(id));
         const all=H.br.filter(b=>b.femaleId===id&&!brNoMate(b)).sort((x,y)=>(y.date||'').localeCompare(x.date||''));
-        if(all.length){body.append(el('div','grp','سجل التقريع'));const tl=el('div','tline');all.forEach(b=>{const g=el('button','tlg');g.type='button';g.onclick=()=>{closeSheet();setTimeout(()=>openBreedActions(b),30)};
+        if(all.length){body.append(el('div','grp','سجل التقريع'));const tl=el('div','tline');all.forEach(b=>{const g=el('button','tlg');g.type='button';g.onclick=()=>{nextSheet(()=>openBreedActions(b))};
           const res=b.status==='مقرعة'?['بانتظار التأكد','']:b.status==='لم تحمل'?['غير دافع','mu']:b.status==='أجهضت'?['أجهضت','bad']:b.status==='ولدت'?['ولدت','ok']:['دافع','ok'];
           const r=el('div','tli');r.append(el('span',null,'تقريع'+(b.maleId||b.ramTag?'، '+ramName(b):'')),el('small',null,dstr(b.date)));g.append(r);
           const r2=el('div','tli '+res[1]);r2.append(el('span',null,res[0]),el('small',null,''));g.append(r2);tl.append(g)});body.append(tl)}
@@ -362,15 +363,15 @@ export function openAnimalPage(id,tab){
       else if(ob&&ob.status==='حامل'){const c=el('div','bcard '+(brState(ob)||{c:''}).c);const s=brState(ob);c.append(el('div','bst2',s.t));
         kv0(c,'تاريخ الدافع',dstr(ob.confirmedAt||ob.date));if(!brNoMate(ob)){kv0(c,'الفحل',ramName(ob));kv0(c,'تاريخ التقريع',dstr(ob.date))}kv0(c,'الولادة المتوقعة',dstr(ob.expected));
         const acts=el('div','bacts');const ab=(t,cls,fn)=>{const b=el('button','bab '+cls,t);b.type='button';b.onclick=fn;acts.append(b)};
-        ab('تسجيل ولادة','ok',()=>{closeSheet();setTimeout(()=>openBirth(ob),30)});ab('إجهاض','bad',()=>brSet(ob,'أجهضت',reopen));ab('غير دافع','mu',()=>brSet(ob,'لم تحمل',reopen));
-        const ed=el('button','bed');ed.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></svg>تعديل';ed.type='button';ed.onclick=()=>{closeSheet();setTimeout(()=>brNoMate(ob)?openDafe(null,ob):openBreeding(null,ob),30)};
+        ab('تسجيل ولادة','ok',()=>{nextSheet(()=>openBirth(ob))});ab('إجهاض','bad',()=>brSet(ob,'أجهضت',reopen));ab('غير دافع','mu',()=>brSet(ob,'لم تحمل',reopen));
+        const ed=el('button','bed');ed.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></svg>تعديل';ed.type='button';ed.onclick=()=>{nextSheet(()=>brNoMate(ob)?openDafe(null,ob):openBreeding(null,ob))};
         const dl=el('button','bed del');dl.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>حذف';dl.type='button';dl.onclick=async ()=>{if(!await ask('حذف سجل الدافع؟'))return;commit([['breeding',ob.id,null]]).then(reopen)};
         const er=el('div','bedr');er.append(ed,dl);c.append(acts,er);body.append(c)}
       else if(ob){const c=el('div','bcard');c.append(el('div','bst2','مقرّعة، ما تأكد الحمل'));kv0(c,'تاريخ التقريع',dstr(ob.date));
         const acts=el('div','bacts');const b1=el('button','bab ok','✓ صارت دافع');b1.type='button';b1.onclick=()=>brSet(ob,'حامل',reopen);acts.append(b1);c.append(acts);body.append(c)}
       else addBtn('+ تسجيل دافع',()=>openDafe(id));
       const all=H.br.filter(b=>b.femaleId===id&&(b.confirmedAt||b.status!=='مقرعة')&&b!==ob).sort((x,y)=>((y.confirmedAt||y.date)||'').localeCompare((x.confirmedAt||x.date)||''));
-      if(all.length){body.append(el('div','grp','سجل الدافع'));const tl=el('div','tline');all.forEach(b=>{const g=el('button','tlg');g.type='button';g.onclick=()=>{closeSheet();setTimeout(()=>openBreedActions(b),30)};
+      if(all.length){body.append(el('div','grp','سجل الدافع'));const tl=el('div','tline');all.forEach(b=>{const g=el('button','tlg');g.type='button';g.onclick=()=>{nextSheet(()=>openBreedActions(b))};
         const ev=[b.confirmedAt||brNoMate(b)?['دافع',b.confirmedAt||b.date,'ok']:null,b.status==='ولدت'?['ولدت بتاريخ',b.birthDate,'ok']:b.status==='أجهضت'?['أجهضت بتاريخ',b.endAt||'','bad']:b.status==='لم تحمل'?['غير دافع',b.endAt||'','mu']:null].filter(Boolean);
         if(!ev.length)return;ev.forEach(([l,d,c])=>{const r=el('div','tli '+c);r.append(el('span',null,l+(l==='ولدت بتاريخ'&&b.kidsTotal?' ('+nHd(b.kidsTotal)+')':'')),el('small',null,d?dstr(d):'—'));g.append(r)});tl.append(g)});body.append(tl)}
     }
@@ -381,17 +382,17 @@ export function openAnimalPage(id,tab){
         const kv=(l,x)=>{const r=el('div','kv');r.append(el('span',null,l),el('strong',null,x));d.append(r)};
         kv('الفحل',b.maleId?alabel(aById(b.maleId)):'خارج التطبيق'+(b.ramTag?' #'+b.ramTag:''));
         if(b.status==='ولدت'){const ks=H.an.filter(k=>k.birthId===b.id||(b.kids||[]).includes(k.id));kv('عدد الوفيات',String(b.kidsDead!=null?b.kidsDead:ks.filter(k=>k.status==='نافق'&&k.endAt===b.birthDate).length));
-          if(ks.length){const g=el('div','tgrid');ks.forEach(k=>{const c=tagCard(k);c.onclick=()=>{closeSheet();setTimeout(()=>openAnimalPage(k.id),90)};g.append(c)});d.append(g)}}
-        const eb=el('button','bed','تفاصيل الولادة');eb.type='button';eb.onclick=()=>{closeSheet();setTimeout(()=>openBreedActions(b),30)};d.append(eb);body.append(d)})}
+          if(ks.length){const g=el('div','tgrid');ks.forEach(k=>{const c=tagCard(k);c.onclick=()=>{nextSheet(()=>openAnimalPage(k.id))};g.append(c)});d.append(g)}}
+        const eb=el('button','bed','تفاصيل الولادة');eb.type='button';eb.onclick=()=>{nextSheet(()=>openBreedActions(b))};d.append(eb);body.append(d)})}
     else if(tab==='prod'){const ub=fem?H.br.filter(b=>b.femaleId===id&&b.status==='ولدت').map(b=>{const ln=H.an.filter(k=>k.birthId===b.id||(b.kids||[]).includes(k.id)||(k.motherId===id&&k.birth&&k.birth===b.birthDate)).length;return{b,n:Math.max(0,(b.kidsTotal||0)-ln)}}).filter(x=>x.n>0):[];const un=ub.reduce((s,x)=>s+x.n,0);const tot=kids.length+un;
       if(tot){const nt=kids.filter(k=>!k.tag&&k.status==='موجود').length+un;body.append(el('div','hint',nHd(tot)+(nt?'، منها '+nt+' بدون رقم':'')))}
       const pg=el('div','tgrid tags pgrid');
-      kids.slice().sort((x,y)=>(y.birth||'').localeCompare(x.birth||'')).forEach(k=>{const c=tagCard(k,'tag');c.onclick=()=>{closeSheet();setTimeout(()=>openAnimalPage(k.id),90)};pg.append(c)});
-      ub.sort((x,y)=>(y.b.birthDate||'').localeCompare(x.b.birthDate||'')).forEach(({b,n})=>{const c=el('button','tg tgk');c.type='button';const hd=el('div','kt');const g=el('div','gtag','؟');g.style.background='#B9B3A8';g.style.color='#fff';hd.append(g);const nm=el('div','kh');nm.append(el('div','kb','بدون رقم'),el('div','km',nHd(n)+((b.kidsTotal||0)>=2?'، متاومة':'')));hd.append(nm);c.append(hd);const ft=el('div','kf');ft.append(el('span','kst',dstr(b.birthDate)));c.append(ft);c.onclick=()=>{closeSheet();setTimeout(()=>openBreedActions(b),30)};pg.append(c)});
+      kids.slice().sort((x,y)=>(y.birth||'').localeCompare(x.birth||'')).forEach(k=>{const c=tagCard(k,'tag');c.onclick=()=>{nextSheet(()=>openAnimalPage(k.id))};pg.append(c)});
+      ub.sort((x,y)=>(y.b.birthDate||'').localeCompare(x.b.birthDate||'')).forEach(({b,n})=>{const c=el('button','tg tgk');c.type='button';const hd=el('div','kt');const g=el('div','gtag','؟');g.style.background='#B9B3A8';g.style.color='#fff';hd.append(g);const nm=el('div','kh');nm.append(el('div','kb','بدون رقم'),el('div','km',nHd(n)+((b.kidsTotal||0)>=2?'، متاومة':'')));hd.append(nm);c.append(hd);const ft=el('div','kf');ft.append(el('span','kst',dstr(b.birthDate)));c.append(ft);c.onclick=()=>{nextSheet(()=>openBreedActions(b))};pg.append(c)});
       if(pg.children.length)body.append(pg);else body.append(el('div','empty','ما فيه إنتاج مسجل'));
       const nt=kids.filter(k=>!k.tag&&k.status==='موجود');if(nt.length){body.append(el('div','grp','بدون رقم'));nt.forEach(k=>body.append(kidRow(k)))}}
   };
-  tabs.forEach(([k,t])=>{const b=el('button','atab',t);b.type='button';b.dataset.t=k;b.onclick=()=>{tab=k;paint()};tb.append(b)});
+  tabs.forEach(([k,t])=>{const b=el('button','atab',t);b.type='button';b.dataset.t=k;b.onclick=()=>{if(tab===k)return;tab=k;paint();rise(body)};tb.append(b)});
   f.append(tb,body);paint();showSheet(f,true);
   setTimeout(()=>{const c=tb.querySelector('[aria-pressed=true]');c&&c.scrollIntoView({block:'nearest',inline:'center'})},50);
 }

@@ -3,7 +3,8 @@ import { alertRow, brState, breedView, herdAlerts, homePage, inSp, mateList, nea
 import { feedView, healthView, moreView, openGroups, sickView, weightView } from './herd-ops.js';
 import { $, DAYS, MON, S, el, store, ask } from './partners.js';
 import { backupCard, render, summary } from './finance-view.js';
-import { applyMode, closeSheet, curMode, head, segRow, sheet, showSheet , showSheetHooks } from './sheets.js';
+import { applyMode, curMode, head, nextSheet, popCat, pushCat, segRow, sheet, showSheet, showSheetHooks } from './sheets.js';
+import { fade, pageMove, rise } from './motion.js';
 import { fsSlider, openNotes, storeView, xlImportView } from './herd-extra.js';
 import { openFarmSettings } from './auth.js';
 import { openPColors } from './box-colors.js';
@@ -49,10 +50,18 @@ export function nursList(){return motherSet(b=>b.birthDate&&dayDiff(b.birthDate,
 export function unprodList(){const rec=new Set(births().filter(b=>b.birthDate&&dayDiff(b.birthDate,today())<=365).map(b=>b.femaleId));return alive().filter(a=>isAdultF(a)&&!openBr(a.id)&&!rec.has(a.id))}
 export function fatList(){const gs=new Set(H.gr.filter(g=>/تسمين/.test(g.name||'')).map(g=>g.id));return alive().filter(a=>gs.has(a.groupId))}
 
+const pgKey=()=>(HS.cat||'')+'|'+HS.page;
+// كل تنقل بين الصفحات يمر من هنا عشان الحركة ومكان النزول
+function goPage(kind,set){const o=pgKey(),v=$('#hView');set();if(pgKey()===o){window.scrollTo(0,0);renderHerd();return}pageMove(v,kind,o,pgKey(),renderHerd);const t=$('#hTtl');if(t)fade(t,0,1,240)}
 export function setSec(s){
-  if(s==='fin'){document.body.classList.remove('nofab');document.body.dataset.sec='fin';store('sec','fin');updNav();window.scrollTo(0,0);render();return}
-  document.body.dataset.sec='herd';HS.page=s;HS.cat=null;store('sec',s);updNav();window.scrollTo(0,0);renderHerd();
+  const was=document.body.dataset.sec;popCat();
+  if(s==='fin'){document.body.classList.remove('nofab');document.body.dataset.sec='fin';store('sec','fin');updNav();window.scrollTo(0,0);render();if(was!=='fin')rise($('#fin'));return}
+  document.body.dataset.sec='herd';store('sec',s);
+  if(was!=='herd'){HS.page=s;HS.cat=null;updNav();window.scrollTo(0,0);renderHerd();if(was)rise($('#herd'));return}
+  goPage('tab',()=>{HS.page=s;HS.cat=null;updNav()});
 }
+// رجوع من صفحة داخلية. pop: المتصفح رجع بنفسه، still: بدون حركة
+export function leaveCat(pop,still){if(!HS.cat||document.body.dataset.sec!=='herd')return;if(!pop)popCat();if(still){HS.cat=null;renderHerd()}else goPage('back',()=>{HS.cat=null})}
 export function updNav(){const sec=document.body.dataset.sec,cur=sec==='fin'?'fin':HS.page;document.body.dataset.pg=cur;document.querySelectorAll('#bnav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.s===cur)));navInd()}
 // مؤشر زجاجي يتحرك بين الأقسام ويكبر لحظة الضغط
 export function navInd(){const nv=$('#bnav');if(!nv)return;let ind=nv.querySelector('.nind');if(!ind){ind=document.createElement('span');ind.className='nind';ind.setAttribute('aria-hidden','true');nv.prepend(ind);
@@ -60,7 +69,8 @@ export function navInd(){const nv=$('#bnav');if(!nv)return;let ind=nv.querySelec
     addEventListener('resize',()=>placeInd(nv.querySelector('button[aria-current="true"]')))}
   placeInd(nv.querySelector('button[aria-current="true"]'))}
 export function placeInd(b){const nv=$('#bnav'),ind=nv&&nv.querySelector('.nind');if(!ind||!b)return;const r=b.getBoundingClientRect(),n=nv.getBoundingClientRect();ind.style.width=r.width+'px';ind.style.height=r.height+'px';ind.style.transform='translateX('+(r.left-n.left)+'px)';ind.style.opacity=1}
-export function openCat(k){HS.cat=k;HS.cq='';const c=CATM[k];if(c[4].act){HS.cat=null;c[4].act();return}window.scrollTo(0,0);renderHerd()}
+export function openCat(k){HS.cq='';const c=CATM[k];if(c[4].act){leaveCat();c[4].act();return}goCat(k)}
+function goCat(k){pushCat();document.body.dataset.sec==='herd'?goPage('in',()=>{HS.cat=k}):(HS.cat=k)}
 
 export function vmode(){if(!HS.vm){try{HS.vm=localStorage.getItem('hvm')||'tag';if(HS.vm==='sq')HS.vm='list'}catch(e){HS.vm='tag'}}return HS.vm}
 export function vmSwitch(re){const w=el('div','vms');const cur=HS.numOnly?'num':(vmode()==='list'||vmode()==='sq'?'list':'tag');[['tag','بطاقات'],['list','قائمة'],['num','أرقام']].forEach(([k,t])=>{const b=el('button',cur===k?'on':'',t);b.type='button';b.onclick=()=>{if(k==='num')HS.numOnly=true;else{HS.numOnly=false;HS.vm=k;try{localStorage.setItem('hvm',k)}catch(e){}}re()};w.append(b)});return w}
@@ -74,7 +84,7 @@ export function gridInto(box,list,note,noTg){
   if(!list.length){box.append(emptyArt('fence','ما فيه رؤوس هنا'));return}
   const g=el('div',gridCls());list.slice().sort((x,y)=>String(x.tag||'').localeCompare(String(y.tag||''),undefined,{numeric:true})||(y.createdAt||0)-(x.createdAt||0)).forEach(a=>g.append(tagCard(a,tgMode())));box.append(g);
 }
-export function pageHead(t){const h=el('div','pgh');const b=el('button','bk','→');b.type='button';b.onclick=()=>{HS.cat=null;renderHerd()};h.append(b,el('h2',null,t));return h}
+export function pageHead(t){const h=el('div','pgh');const b=el('button','bk','→');b.type='button';b.onclick=()=>leaveCat();h.append(b,el('h2',null,t));return h}
 export function catPage(k){
   const c=CATM[k],v=el('div');const ph=pageHead(c[2]);v.append(ph);
   if(c[4].view){v.append(c[4].view());return v}
@@ -137,8 +147,8 @@ export function morePage(){
   return v;
 }
 export const EXTRA={xlimp:['استيراد من إكسل',()=>xlImportView()],fsum:['الإدارة المالية',()=>{const v=summary();v.append(backupCard('export'));return v}],rep:['التقارير',()=>reportView()],store:['مستودع الأعلاف',()=>storeView()],feed:['حساب العليقة',()=>feedView()],more:['الصيدلية والأصول والملاحظات',()=>moreView()]};
-export function openCat2(k){HS.cat='x:'+k;window.scrollTo(0,0);renderHerd()}
-export function openBell(){const f=mkSheet('التنبيهات','');const al=herdAlerts();if(!al.length)f.append(el('div','empty','ما فيه تنبيهات 👍'));al.forEach(a=>{const r=alertRow(a);const o=r.onclick;r.onclick=()=>{closeSheet();setTimeout(o,30)};f.append(r)});showSheet(f)}
+export function openCat2(k){goCat('x:'+k)}
+export function openBell(){const f=mkSheet('التنبيهات','');const al=herdAlerts();if(!al.length)f.append(el('div','empty','ما فيه تنبيهات 👍'));al.forEach(a=>{const r=alertRow(a);const o=r.onclick;r.onclick=()=>{nextSheet(o)};f.append(r)});showSheet(f)}
 
 export function renderHerd(){
   if(document.body.dataset.sec!=='herd')return;
@@ -147,7 +157,6 @@ export function renderHerd(){
    if(t)t.textContent=nm||(HS.page==='more'?'الإعدادات':HS.page==='home'?'الرئيسية':'الحلال');document.body.classList.toggle('subpg',!!nm)}document.body.classList.toggle('nofab',HS.page==='more'||(typeof HS.cat==='string'&&HS.cat.startsWith('x:')));
   const bl=$('#hBell');if(bl){const n=herdAlerts().length;bl.dataset.n=n>9?'9+':String(n||'')}
   const v=$('#hView');v.replaceChildren();
-  {const key=(HS.cat||'')+'|'+HS.page,pk=window.__pgKey;if(pk!==undefined&&pk!==key){const pd=(pk.split('|')[0]||''),nd=(HS.cat||'');v.classList.remove('pgin','pgback','pgfade');void v.offsetWidth;v.classList.add(nd&&!pd?'pgin':pd&&!nd&&pk.split('|')[1]===HS.page?'pgback':'pgfade')}window.__pgKey=key}
   if(!Object.values(H.loaded).every(Boolean)){v.append(el('div','empty','جارٍ التحميل…'));return}
   if(HS.cat&&HS.cat.startsWith('x:')){const e=EXTRA[HS.cat.slice(2)];v.append(pageHead(e[0]),e[1]());return}
   if(HS.cat){v.append(catPage(HS.cat));return}

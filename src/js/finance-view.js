@@ -1,5 +1,6 @@
 import { $, BOX, BOXALIAS, CATS, CICON, IC, MEM, MON, S, WHO, calc, ck, cls, el, fmt, nMov, nOp, pn, renderDash, sh, sorted, zero, ask } from './partners.js';
 import { dstr, renderHerd } from './herd-ui.js';
+import { rise } from './motion.js';
 import { openActions, openDetail, sheet } from './sheets.js';
 import { H, emptyArt, ymd } from './herd-core.js';
 import { crLeft, creditView } from './credits.js';
@@ -165,7 +166,7 @@ export function backupCard(only){
     catch(e){say('الملف مو نسخة احتياطية صالحة، فما تم الاسترجاع.',1)}};
   return c;
 }
-__fx.push(()=>{document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});});
+__fx.push(()=>{document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(S.tab===b.dataset.t)return;S.tab=b.dataset.t;render();rise($('#view'))});});
 export function liveRender(){const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.type!=='file'&&!(typeof sheet!=='undefined'&&sheet.contains(a))&&document.body.contains(a)){if(!a.__rr){a.__rr=1;a.addEventListener('blur',()=>{a.__rr=0;setTimeout(render,0)},{once:true})}return}render()}
 
 export function init_finance_view() { __fx.forEach(f => f()); }

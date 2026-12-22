@@ -2,7 +2,7 @@ import { $, FID, WHO, el, fmt, nHd, num, splitAmt, store, toast, why, ask } from
 import { needXlsx } from './export.js';
 import { GEST, H, HS, aById, addDays, alabel, commit, emptyArt, farmSp, mkSheet, nid, pad2, payerList, payerPick, today, val, ymd } from './herd-core.js';
 import { openBr } from './herd-features.js';
-import { closeSheet, fitSheet, ov, showSheet } from './sheets.js';
+import { closeSheet, fitSheet, nextSheet, ov, showSheet } from './sheets.js';
 import { openItem } from './herd-ops.js';
 import { listField } from './lists.js';
 import { TCOL, ageClass, amon, dstr, openBell } from './herd-ui.js';
@@ -91,12 +91,12 @@ export function xlPreview(out,sheets){
 /* ================= ملاحظات المربي ================= */
 export function openNotes(){
   const f=mkSheet('ملاحظات المربي','');
-  const nb=el('button','bigbtn','+ ملاحظة جديدة');nb.type='button';nb.onclick=()=>{closeSheet();setTimeout(()=>openItem('note'),30)};f.append(nb);
+  const nb=el('button','bigbtn','+ ملاحظة جديدة');nb.type='button';nb.onclick=()=>{nextSheet(()=>openItem('note'))};f.append(nb);
   const arr=H.it.filter(i=>i.type==='note').sort((x,y)=>(!!y.pinned-!!x.pinned)||(y.date||'').localeCompare(x.date||'')||(y.createdAt||0)-(x.createdAt||0));
   if(!arr.length)f.append(el('div','empty','ما فيه ملاحظات. اكتب أي شي تبي تتذكره عن المراح.'));
   arr.forEach(n=>{const r=el('div','nrow'+(n.pinned?' pin':''));const a=n.animalId?aById(n.animalId):null;
-    const m=el('button','nmain');m.type='button';m.append(el('div','nt',n.text),el('small',null,dstr(n.date)+(a?'، '+alabel(a):'')));m.onclick=()=>{closeSheet();setTimeout(()=>openItem('note',n),30)};
-    const p=el('button','npin',n.pinned?'📌':'📍');p.type='button';p.setAttribute('aria-label',n.pinned?'إلغاء التثبيت':'تثبيت فوق');p.setAttribute('aria-pressed',String(!!n.pinned));p.onclick=()=>{commit([['items',n.id,{pinned:!n.pinned},true]]).then(()=>{closeSheet();setTimeout(openNotes,90)})};
+    const m=el('button','nmain');m.type='button';m.append(el('div','nt',n.text),el('small',null,dstr(n.date)+(a?'، '+alabel(a):'')));m.onclick=()=>{nextSheet(()=>openItem('note',n))};
+    const p=el('button','npin',n.pinned?'📌':'📍');p.type='button';p.setAttribute('aria-label',n.pinned?'إلغاء التثبيت':'تثبيت فوق');p.setAttribute('aria-pressed',String(!!n.pinned));p.onclick=()=>{commit([['items',n.id,{pinned:!n.pinned},true]]).then(()=>{nextSheet(openNotes,'same')})};
     r.append(m,p);f.append(r)});
   showSheet(f,true);
 }
@@ -158,15 +158,15 @@ export function openFeedForm(edit){
 export function openFeedItem(i){
   const f=mkSheet(i.name,'');const qn=feedQty(i);
   const top=el('div','fstk'+(feedLow(i)?' low':''));top.append(el('small',null,'المتوفر'),el('b',null,(qn%1?qn.toFixed(1):qn)+' '+(i.unit||'')));if(+i.min)top.append(el('small',null,feedLow(i)?'قارب يخلص (الحد '+i.min+')':'التنبيه عند '+i.min));f.append(top);
-  const acts=el('div','bacts');const ab=(t,cls,fn)=>{const b=el('button','bab '+cls,t);b.type='button';b.onclick=()=>{closeSheet();setTimeout(fn,30)};acts.append(b)};
+  const acts=el('div','bacts');const ab=(t,cls,fn)=>{const b=el('button','bab '+cls,t);b.type='button';b.onclick=()=>{nextSheet(fn)};acts.append(b)};
   ab('＋ إضافة مخزون','ok',()=>openFeedMove(i,'in'));ab('− صرف','mu',()=>openFeedMove(i,'out'));f.append(acts);
   const logs=feedLogs(i.id),ins=logs.filter(l=>l.kind==='in'),spent=ins.reduce((s,l)=>s+(+l.price||0),0),inq=ins.reduce((s,l)=>s+(+l.qty||0),0);
   if(spent>0&&inq>0){const kv=el('div','kv');kv.append(el('span',null,'متوسط سعر ال'+(i.unit||'وحدة')),el('strong',null,fmt(spent/inq)+' ريال'));f.append(kv)}
   f.append(el('div','grp','الحركات'));
   if(!logs.length)f.append(el('div','empty','ما فيه حركات للحين.'));
   logs.forEach(l=>{const r=el('div','arow');r.append(el('span',null,(l.kind==='in'?'＋ وارد ':'− صرف ')+l.qty+' '+(i.unit||'')+(l.price?'، '+fmt(l.price)+' ريال':'')+(l.note?'، '+l.note:'')),el('small',null,dstr(l.date)));
-    const x=el('button','chip','✕');x.type='button';x.setAttribute('aria-label','حذف الحركة');x.onclick=async ()=>{if(!await ask('حذف الحركة؟'+(l.expIds&&l.expIds.length?' (مصروفها في المالية بيبقى، احذفه من المالية إذا يلزم)':'')))return;commit([['feedlog',l.id,null]]).then(()=>{closeSheet();setTimeout(()=>openFeedItem(i),90)})};r.append(x);f.append(r)});
-  const ed=el('button','bed','✏ تعديل الصنف');ed.type='button';ed.onclick=()=>{closeSheet();setTimeout(()=>openFeedForm(i),30)};f.append(ed);
+    const x=el('button','chip','✕');x.type='button';x.setAttribute('aria-label','حذف الحركة');x.onclick=async ()=>{if(!await ask('حذف الحركة؟'+(l.expIds&&l.expIds.length?' (مصروفها في المالية بيبقى، احذفه من المالية إذا يلزم)':'')))return;commit([['feedlog',l.id,null]]).then(()=>{nextSheet(()=>openFeedItem(i),'same')})};r.append(x);f.append(r)});
+  const ed=el('button','bed','✏ تعديل الصنف');ed.type='button';ed.onclick=()=>{nextSheet(()=>openFeedForm(i))};f.append(ed);
   showSheet(f,true);
 }
 export function openFeedMove(i,kind){

@@ -3,7 +3,7 @@ import { vOf, vState, vWarn, vaccProgram } from './vaccines.js';
 import { canon, namePick, qf, stockOps, usedTxt } from './names.js';
 import { breedPick, doseField, doseTxt, headField, headsField, heldTxt, listField, moreMeds, openList, wdField, wdPenWarn, wdWarn, whoField } from './lists.js';
 import { BOX, S, el, fmt, isPhone, nHd, num, splitAmt, store, toast, why, ask, notice } from './partners.js';
-import { closeSheet, showSheet } from './sheets.js';
+import { closeSheet, nextSheet, showSheet } from './sheets.js';
 import { TI, openAnimalPage, spList } from './herd-features.js';
 import { dstr, renderHerd } from './herd-ui.js';
 import { esc } from './export.js';
@@ -89,8 +89,8 @@ export async function openAnimal(id,tab){
     live&&['dead','نفوق','broken',()=>openStatus(a,'نافق'),{cls:'bad'}],['del','حذف','trash',del,{cls:'bad'}]].filter(Boolean);
   const v=await openList({title:alabel(a),menu:true,items:M.map(m=>({id:m[0],label:m[1],icon:ic(m[2]),...(m[4]||{})}))});const m=M.find(x=>x[0]===v);if(!m)return;
   // هذي تسأل فوق الصفحة وهي مفتوحة، وبعدها نحدّثها أو نسكّرها إذا انحذف الرأس
-  if(['ram','wean','del'].includes(v)){const gone=await m[3]();closeSheet();if(gone!==true)setTimeout(()=>openAnimalPage(id,tab),90);return}
-  closeSheet();window.__retAnimal=id;window.__retTab=tab||null;setTimeout(()=>{window.__fullSheet=true;try{m[3]()}finally{window.__fullSheet=false}},30);
+  if(['ram','wean','del'].includes(v)){const gone=await m[3]();gone===true?closeSheet():nextSheet(()=>openAnimalPage(id,tab),'same');return}
+  nextSheet(()=>{window.__fullSheet=true;try{m[3]()}finally{window.__fullSheet=false}});window.__retAnimal=id;window.__retTab=tab||null;
 }
 export function openStatus(a,s){
   const f=mkSheet(s==='مذبوح'?'ذبح '+alabel(a):'نفوق '+alabel(a),`<div class="hint vwn" id="wn" role="status"></div><label for="dt">التاريخ</label><input id="dt" type="date">
@@ -136,8 +136,8 @@ export function openEditAnimal(a){
 export function openGroups(){
   const f=mkSheet('الحظائر والمجموعات','');
   if(!H.gr.length)f.append(emptyArt('fence','ما فيه حظائر','أضف حظيرة تجمع فيها حلالك.'));
-  H.gr.forEach(g=>{const n=H.an.filter(a=>a.groupId===g.id&&a.status==='موجود').length;const b=el('button','act');b.type='button';b.innerHTML='<span style="font-size:calc(22px*var(--fs,1))">🏠</span><span style="flex:1"><b style="display:block"></b><small style="color:var(--mute);font-weight:400"></small></span>';b.querySelector('b').textContent=g.name;b.querySelector('small').textContent=n+' رأس بأرقام'+(g.count?'، '+g.count+' بدون أرقام':'');b.onclick=()=>{closeSheet();setTimeout(()=>openGroupForm(g),30)};f.append(b)});
-  const add=el('button','save','+ حظيرة جديدة');add.type='button';add.onclick=()=>{closeSheet();setTimeout(()=>openGroupForm(),30)};f.append(add);
+  H.gr.forEach(g=>{const n=H.an.filter(a=>a.groupId===g.id&&a.status==='موجود').length;const b=el('button','act');b.type='button';b.innerHTML='<span style="font-size:calc(22px*var(--fs,1))">🏠</span><span style="flex:1"><b style="display:block"></b><small style="color:var(--mute);font-weight:400"></small></span>';b.querySelector('b').textContent=g.name;b.querySelector('small').textContent=n+' رأس بأرقام'+(g.count?'، '+g.count+' بدون أرقام':'');b.onclick=()=>{nextSheet(()=>openGroupForm(g))};f.append(b)});
+  const add=el('button','save','+ حظيرة جديدة');add.type='button';add.onclick=()=>{nextSheet(()=>openGroupForm())};f.append(add);
   showSheet(f);
 }
 export function openGroupForm(g){

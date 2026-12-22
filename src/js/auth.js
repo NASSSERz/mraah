@@ -3,9 +3,9 @@ import { $, BOX, BOXALIAS, FARM, MEM, S, el, nOp, num, store, toast, why, ask } 
 import { esc } from './export.js';
 import { openFarm, stopData } from './data-sync.js';
 import { H, HS, farmSp, spPick } from './herd-core.js';
-import { closeSheet, head, showSheet } from './sheets.js';
+import { closeSheet, head, nextSheet, showSheet } from './sheets.js';
 import { render } from './finance-view.js';
-import { renderHerd } from './herd-ui.js';
+import { leaveCat, renderHerd } from './herd-ui.js';
 
 const __fx = [];
 /* ---- شاشات الدخول والتسجيل ---- */
@@ -117,7 +117,7 @@ export function openFarmSettings(){
           if(old&&old!==em&&(FARM.pendingInvites||{})[old])args.push(new FP('pendingInvites',old),FV.delete());
           args.push(new FP('pendingInvites',em),m.id);
           ok.disabled=true;try{await fref().update(...args);if(old&&old!==em)await fref().update('inviteEmails',FV.arrayRemove(old));await fref().update('inviteEmails',FV.arrayUnion(em));
-            toast('تم ✓');closeSheet();setTimeout(()=>inviteNote(m.name||'الشريك',em),300)}catch(x){ee.textContent=why(x&&x.code)}ok.disabled=false};
+            toast('تم ✓');nextSheet(()=>inviteNote(m.name||'الشريك',em))}catch(x){ee.textContent=why(x&&x.code)}ok.disabled=false};
         rw.append(ei,ee,ok);nm.append(rw);ei.focus()};nm.append(eb)}
     const i=el('input');i.type='text';i.inputMode='decimal';i.value=m.share!=null?m.share:'';i.disabled=!own||!!m.disabled;inputs[m.id]=i;r.append(nm,i);
     if(own&&!m.disabled)i.addEventListener('input',()=>rebalance(m.id));
@@ -240,6 +240,6 @@ __fx.push(()=>{['gesturestart','gesturechange','gestureend'].forEach(t=>document
 __fx.push(()=>{document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});});
 
 // زر رجوع في الشريط العلوي للصفحات الفرعية (مثل آيفون)
-__fx.push(()=>{(function(){const t=document.getElementById('hTtl');const tb=t&&t.closest('.topbar');if(!tb||tb.querySelector('.tbk'))return;const b=document.createElement('button');b.type='button';b.className='tbk';b.setAttribute('aria-label','رجوع');b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg>';b.onclick=()=>{HS.cat=null;renderHerd()};tb.prepend(b)})();});
+__fx.push(()=>{(function(){const t=document.getElementById('hTtl');const tb=t&&t.closest('.topbar');if(!tb||tb.querySelector('.tbk'))return;const b=document.createElement('button');b.type='button';b.className='tbk';b.setAttribute('aria-label','رجوع');b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg>';b.onclick=()=>leaveCat();tb.prepend(b)})();});
 
 export function init_auth() { __fx.forEach(f => f()); }

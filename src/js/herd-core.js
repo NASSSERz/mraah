@@ -2,7 +2,7 @@ import { $, FARM, IC, MEM, PIDS, S, WHO, db, el, fmt, nHd, num, pn, splitAmt, st
 import { auth, fc } from './firebase.js';
 import { renderHerd, setSec } from './herd-ui.js';
 import { openGroupForm, openGroups, openHealth, openSale, openWeights } from './herd-ops.js';
-import { closeSheet, showSheet } from './sheets.js';
+import { closeSheet, nextSheet, showSheet } from './sheets.js';
 import { openAnimalPage, openBreeding } from './herd-features.js';
 import { openCredit } from './credits.js';
 import { openForm } from './forms.js';
@@ -128,7 +128,7 @@ export function herdAddMenu(){
    ['💰','بيع حلال','يسجل البيع ويضيف الدخل في المالية',()=>openSale([])],
    ['💉','تطعيم / علاج','مع تكلفة اختيارية وموعد قادم',()=>openHealth()],
    ['🍼','تسجيل تزاوج','حمل وموعد ولادة متوقع',()=>openBreeding()],
-   ['⚖','تسجيل أوزان','أوزان عدة رؤوس مرة وحدة',()=>openWeights()]].forEach(([ic,t,d,fn])=>{const b=el('button','act');b.type='button';b.innerHTML='<span style="font-size:calc(24px*var(--fs,1))"></span><span style="flex:1"><b style="display:block"></b><small style="color:var(--mute);font-weight:400"></small></span>';b.children[0].textContent=ic;b.querySelector('b').textContent=t;b.querySelector('small').textContent=d;b.onclick=()=>{closeSheet();setTimeout(fn,30)};f.append(b)});
+   ['⚖','تسجيل أوزان','أوزان عدة رؤوس مرة وحدة',()=>openWeights()]].forEach(([ic,t,d,fn])=>{const b=el('button','act');b.type='button';b.innerHTML='<span style="font-size:calc(24px*var(--fs,1))"></span><span style="flex:1"><b style="display:block"></b><small style="color:var(--mute);font-weight:400"></small></span>';b.children[0].textContent=ic;b.querySelector('b').textContent=t;b.querySelector('small').textContent=d;b.onclick=()=>{nextSheet(fn)};f.append(b)});
   showSheet(f);
 }
 __fx.push(()=>{$('#add').onclick=()=>{if(document.body.dataset.sec==='herd')herdAddMenu();else if(S.tab==='cr')openCredit();else openForm(S.tab==='inc'||S.tab==='box'?'inc':'exp')};});
