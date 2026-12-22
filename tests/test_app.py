@@ -212,6 +212,33 @@ def test_vaccine_calendar(app):
     assert r[:2] == ['1', '1'] and r[2] in (29, 30), r
 
 
+def test_date_picker(app):
+    """التاريخ: زر واضح، أزرار سريعة، تقويم، شهر وسنة، وكتابة. والقيمة المحفوظة ما تغير شكلها"""
+    app.clock.set_fixed_time('2026-12-22T09:00:00'); seed(app, ANIMALS)
+    R = lambda s: app.evaluate("s=>readDate(s)", s)
+    assert [R('22/12'), R('5-3-2024'), R('٠٥٠٣٢٠٢٤'), R('1/2/25'), R('31/2/2026'), R('12')] == ['2026-12-22', '2024-03-05', '2024-03-05', '2025-02-01', '', '']
+    app.evaluate("()=>openForm('exp')"); app.wait_for_timeout(500)
+    b = app.locator('#sheet .dtb'); v = lambda: app.input_value('#sheet #dt'); close = lambda: app.wait_for_timeout(350)
+    assert b.count() == 1 and b.inner_text() == 'اليوم، 22 ديسمبر'
+    b.click(); app.locator('.lsw .dpc .chip', has_text='قبل أمس').click(); close(); assert v() == '2026-12-20' and b.inner_text() == '20 ديسمبر'
+    b.click(); app.click('.lsw .vcd[data-d="2026-12-03"]'); close(); assert v() == '2026-12-03'
+    b.click(); app.click('.lsw .vcp'); app.click('.lsw [aria-label="السنة السابقة"]'); app.locator('.lsw .dpm .chip', has_text='مارس').click()
+    app.click('.lsw .vcd[data-d="2025-03-16"]'); close(); assert v() == '2025-03-16' and b.inner_text() == '16 مارس 2025'
+    b.click(); app.fill('.lsw .dpt', '7/11/2026'); app.click('.lsw .dpo'); close(); assert v() == '2026-11-07'
+    b.click(); app.click('.lsw .dpt'); app.keyboard.type('05032024'); assert app.input_value('.lsw .dpt') == '05/03/2024'; app.keyboard.press('Enter'); close(); assert v() == '2024-03-05'
+    b.click(); app.click('.lsw .dpt'); app.keyboard.type('0711'); app.keyboard.press('Enter'); close(); assert v() == '2026-11-07'
+    b.click(); app.locator('.lsx').click(); close(); assert v() == '2026-11-07' and app.locator('#sheet').is_visible()
+    # الموعد القادم: يتغير مع زر التكرار، وينمسح
+    app.evaluate("()=>{closeSheet();openHealth()}"); app.wait_for_timeout(500)
+    n = app.locator('#sheet .dtb').nth(1); assert n.inner_text() == 'اختر'
+    app.locator('#sheet #nq .chip', has_text='3 أشهر').click(); assert n.inner_text() == '22 مارس 2027'
+    n.click(); app.click('.lsw .dpx'); close(); assert app.input_value('#sheet #nx') == '' and n.inner_text() == 'اختر'
+    # هجري: التقويم والشهور هجرية، والمحفوظ ميلادي
+    app.evaluate("()=>{store('hijri','1');closeSheet();openForm('exp')}"); app.wait_for_timeout(500)
+    app.locator('#sheet .dtb').click(); app.click('.lsw .vcp'); app.click('.lsw [aria-label="السنة السابقة"]'); app.locator('.lsw .dpm .chip', has_text='رمضان').click(); app.locator('.lsw .vcd').first.click(); close()
+    assert app.evaluate("()=>[hjf(document.querySelector('#sheet #dt').value,{day:'numeric'}),hjf(document.querySelector('#sheet #dt').value,{month:'long'})]") == ['1', 'رمضان']
+
+
 PHARM = [['items', 'p1', {'type': 'pharm', 'name': 'أوكسي تتراسيكلين', 'qty': 3, 'unit': 'علبة', 'expiry': '2026-01-01', 'createdAt': 1}]]
 
 
@@ -644,8 +671,8 @@ def test_head_page_like_snap(app):
     app.click('#sheet .snp', position={'x': 200, 'y': 200}); app.wait_for_timeout(450); assert r('.snp')[1] == h
     app.click('#sheet .hbar [aria-label="خيارات الرأس"]'); _row(app, 'حذف الصورة'); app.click('.dlg:not(.bye) .dlgy'); app.wait_for_timeout(500)
     assert app.evaluate("()=>aById('m1').photo") == '' and app.locator('#sheet .snp img').count() == 0
-    app.locator('#sheet .snav .snq', has_text='المزيد').click(); _row(app, 'الأوزان'); app.wait_for_timeout(400)
-    assert app.locator('#sheet .snav [aria-pressed=true]').inner_text() == 'الأوزان' and app.locator('#sheet .snav .snq').count() == 5
+    app.locator('#sheet .snav .snq', has_text='الأوزان').click(); app.wait_for_timeout(400)
+    assert app.locator('#sheet .snav [aria-pressed=true]').inner_text() == 'الأوزان' and app.locator('#sheet .snav .snq').count() == 7
     app.click('#sheet .bigbtn'); app.wait_for_timeout(500); app.evaluate("()=>closeSheet()"); app.wait_for_timeout(500)
     assert app.locator('#sheet .snav [aria-pressed=true]').inner_text() == 'الأوزان'
 

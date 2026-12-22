@@ -929,3 +929,23 @@ select{max-width:100%}
 :root:not(#z):not(#zz) #login .lnk.sm{color:#225145!important;margin:6px 0 0!important;min-height:44px!important;padding:0 14px!important}
 :root:not(#z):not(#zz):not(#zzz) #login .lnk.sm+#lbtn{margin-top:6px!important}
 @media(max-height:720px){:root:not(#z):not(#zz) #login .emb:not(.sm){width:100px!important;height:100px!important;margin-bottom:8px!important}:root:not(#z):not(#zz) #login h2.wimg img{width:140px!important}}
+/* ===== اختيار التاريخ ===== */
+:root:not(#z):not(#zz):not(#zzz):not(#zzzz):not(#y) input.dth{position:absolute!important;width:1px!important;min-width:0!important;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;opacity:0!important;pointer-events:none!important;flex:none!important}
+.dth~.hjh{display:none}.gview .dtb,#hView .dtb{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0 14px;border:0;border-radius:16px;background:var(--bg);color:var(--ink);font:inherit;font-size:calc(15px*var(--fs,1));text-align:start}
+.lsl.lsd{padding-top:0}.dpc{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 6px}.dpc::-webkit-scrollbar{display:none}
+:root:not(#z):not(#zz) .lsd .chip{flex:1 0 auto;min-height:40px;padding:0 12px;border:0;border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:calc(15px*var(--fs,1));box-shadow:none;white-space:nowrap}
+:root:not(#z):not(#zz) .lsd .chip.on{background:var(--acc);color:var(--on)}
+.lsd .vch{margin:0 0 4px}.vcp{justify-self:center;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:0;background:none;color:var(--ink);font:inherit;font-size:calc(17px*var(--fs,1));font-weight:600;cursor:pointer}.vcp svg{width:16px;height:16px;color:var(--accT)}
+.lsd .vcd{height:44px;justify-content:center}.lsd .vcd b{width:40px;height:40px}.lsd .vcd[aria-pressed=true] b{background:var(--acc);color:var(--on)}
+.dpm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:4px 0 8px}:root:not(#z):not(#zz) .dpm .chip{min-height:48px;padding:0 4px}
+.dpf{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}.dpt{min-width:0;height:48px;padding:0 16px;border:0;border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:max(16px,calc(16px*var(--fs,1)));text-align:start}
+.dpo{height:48px;padding:0 22px;border:0;border-radius:999px;background:var(--acc);color:var(--on);font:inherit;font-weight:600}.dpo:disabled{background:var(--bg);color:var(--mute)}
+.dpx{grid-column:1/-1;min-height:44px;border:0;background:none;color:var(--bad);font:inherit;font-size:calc(16px*var(--fs,1))}
+/* ===== صفحة الرأس: الرقم مثل البطاقات، والسجلات شريط ===== */
+:root:not(#z):not(#zz) .snn .htg{width:60px!important;height:66px!important;margin:0!important;padding-top:4px!important;border-radius:14px 14px 22px 22px!important;font-size:calc(20px*var(--fs,1))!important;font-weight:700}:root:not(#z):not(#zz) .snn .htg.sm{font-size:calc(16px*var(--fs,1))!important}
+:root:not(#z):not(#zz) .snn .htg::before{width:25px!important;height:11px!important;top:-8px!important;border-radius:8px 8px 0 0}:root:not(#z):not(#zz) .snn .htg::after{width:7px!important;height:7px!important;top:-4px!important;background:var(--bg)}
+.snav{display:flex;gap:8px;margin:16px 0 0;padding:0 20px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.snav::-webkit-scrollbar{display:none}.snav .snq{flex:0 0 calc((100% - 32px)/5.5);min-width:58px}
+.hct{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 4px 10px}.hct b{font-size:calc(17px*var(--fs,1));font-weight:600}.hct span{font-size:calc(13px*var(--fs,1));color:var(--mute)}
+:root:not(#z):not(#zz) .tg.tgk .kh .kf{flex-wrap:wrap;gap:4px!important}:root:not(#z):not(#zz) .tg.tgk .kmo{margin:0;font-weight:700}
+:root:not(#z):not(#zz) .tg.tgk .kh .kf{justify-content:flex-end!important}
+.lsd .vcg,.dpm{min-height:290px;align-content:start;box-sizing:border-box}:root:not(#z):not(#zz):not(#zzz) .dpm .chip{min-height:62px!important;border-radius:16px}
