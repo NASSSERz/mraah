@@ -138,3 +138,31 @@ def test_edit_health_keeps_payer(app):
     h = store(app, 'health')[0]
     assert h['note'] == 'ملاحظة' and h['payer'] == 'p1'
     assert [e['amount'] for e in store(app, 'expenses')] == [450]
+
+
+def _vacc_rows(app):
+    app.evaluate("()=>{setSec('home');openCat('vacc')}"); app.wait_for_timeout(200)
+    return app.evaluate("()=>Object.fromEntries([...document.querySelectorAll('.vrow')].map(r=>[r.querySelector('b').textContent,r.querySelector('.vst').textContent]))")
+
+
+def test_vaccine_program(app):
+    """برنامج التحصينات: الحالة حسب الشهر، والتسجيل يعبّي النموذج، والفاصل ينبّه"""
+    app.clock.set_fixed_time('2026-10-10T09:00:00')
+    seed(app, ANIMALS + [['health', 'h1', {'date': '2026-10-01', 'kind': 'تطعيم', 'name': 'حمى قلاعية', 'target': {'t': 'all'}, 'cost': 0, 'next': '', 'createdAt': 1, 'expIds': []}]])
+    r = _vacc_rows(app)
+    assert r['الجدري'] == 'وقته الحين' and r['حمى قلاعية'] == 'تم ✓' and r['الطاعون'] == 'أبريل أو مايو', r
+    assert r['التسمم الدموي'] == 'فات موعده', r
+    assert 'وقت تطعيم الجدري' in app.evaluate("()=>herdAlerts().map(a=>a.t)")
+    app.locator('.vrow', has_text='الجدري').first.click(); app.wait_for_timeout(200)
+    assert app.input_value('#sheet #nm') == 'الجدري' and app.input_value('#sheet #nx') == '2027-10-01'
+    assert 'الفاصل قليل' in app.inner_text('#sheet #vw')      # 9 أيام بعد القلاعية، والمطلوب 21
+    app.fill('#sheet #dt', '2026-10-22'); app.dispatch_event('#sheet #dt', 'change')
+    assert app.inner_text('#sheet #vw') == ''
+    app.fill('#sheet #dt', '2026-10-10'); app.click('#sheet #sv'); app.wait_for_timeout(300)
+    assert _vacc_rows(app)['الجدري'] == 'تم ✓'
+
+
+def test_vaccine_on_one_head_is_not_whole_flock(app):
+    app.clock.set_fixed_time('2026-10-10T09:00:00')
+    seed(app, ANIMALS + [['health', 'h1', {'date': '2026-10-05', 'kind': 'تطعيم', 'name': 'جدري', 'target': {'t': 'ids', 'ids': ['a1']}, 'cost': 0, 'next': '', 'createdAt': 1, 'expIds': []}]])
+    assert _vacc_rows(app)['الجدري'] == 'وقته الحين (1 من 2)'

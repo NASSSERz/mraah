@@ -1,7 +1,8 @@
 import { H, HKI, HKINDS, HS, SXI, aById, addDays, alabel, alive, breedList, chipRow, chipsInto, commit, dayDiff, emptyArt, gById, groupChips, lastWeights, mkSheet, nDay, nid, payerList, payerPick, picker, pregOf, spArt, spOf, spPick, targetLabel, today, val } from './herd-core.js';
+import { vOf, vWarn, vaccProgram } from './vaccines.js';
 import { BOX, S, el, fmt, isPhone, nHd, num, splitAmt, store, toast, why, ask, notice } from './partners.js';
 import { closeSheet, showSheet } from './sheets.js';
-import { TI, earTag, openBr, openBreeding } from './herd-features.js';
+import { TI, earTag, openBr, openBreeding, spList } from './herd-features.js';
 import { ageClass, amon, dstr, renderHerd, tcol } from './herd-ui.js';
 import { esc } from './export.js';
 import { agMid, ageClassField, colorChips } from './herd-extra.js';
@@ -161,7 +162,7 @@ export function openHealth(pre,edit,doneOf){
 <label>على مين؟</label><div class="seg" id="tg"><button type="button" data-t="ids">رؤوس محددة</button><button type="button" data-t="group">حظيرة</button><button type="button" data-t="all">كل القطيع</button></div>
 <div id="tb1"><div id="pkb"></div></div><div id="tb2" style="display:none"><div class="chips" id="gg"></div></div>
 <div class="row2"><div><label for="dt">التاريخ</label><input id="dt" type="date"></div><div><label for="nx">الموعد القادم</label><input id="nx" type="date"></div></div>
-<div class="chips" id="nq" style="margin-top:8px"></div>
+<div class="chips" id="nq" style="margin-top:8px"></div><div class="hint vwn" id="vw" role="status"></div>
 <label for="co">التكلفة <small>(اختياري، تضاف كمصروف علاجات في المالية)</small></label><input id="co" class="big-in" style="font-size:calc(24px*var(--fs,1))!important" type="text" inputmode="decimal" placeholder="0" size="1">
 <div id="pyb"><label>مين دفع؟</label><div class="chips" id="py"></div></div>
 <label for="nt">ملاحظة</label><input id="nt" type="text" size="1">
@@ -169,15 +170,16 @@ export function openHealth(pre,edit,doneOf){
   const q=x=>f.querySelector(x);
   q('#dt').value=edit?edit.date||today():today();q('#nx').value=edit?(edit.next||''):'';q('#nm').value=src?(src.name||''):'';q('#co').value=edit&&edit.cost?edit.cost:'';q('#nt').value=edit?edit.note||'':'';
   const kds=HKINDS.filter(x=>x[0]!=='مرض').map(([k,i])=>[k,i+' '+k]);const kg=()=>chipsInto(q('#kd'),kds,k=>st.kind===k,k=>{st.kind=k;kg();nl()});kg();
-  const nl=()=>{q('#hnl').innerHTML=[...new Set([...H.he.filter(h=>h.kind===st.kind).map(h=>h.name).filter(Boolean),...(st.kind==='تطعيم'?['الجرب','الجدري','معوي','دموي','تسمم','حمى قلاعية','طاعون المجترات','البروسيلا']:[])])].map(n=>'<option value="'+esc(n)+'">').join('')};nl();
+  const nl=()=>{q('#hnl').innerHTML=[...new Set([...H.he.filter(h=>h.kind===st.kind).map(h=>h.name).filter(Boolean),...(st.kind==='تطعيم'?['الجرب','الجدري','التسمم المعوي','التسمم الدموي','حمى قلاعية','الطاعون','أبو رمح (الكفت)','البروسيلا']:[])])].map(n=>'<option value="'+esc(n)+'">').join('')};nl();
   const gi=H.gr.map(g=>[g.id,g.name]);const gg=()=>chipsInto(q('#gg'),gi,k=>st.gid===k,k=>{st.gid=k;gg()});gg();
   picker(q('#pkb'),alive(),st.sel);
   const nq=[['30','يتكرر بعد 30 يوم'],['90','3 أشهر'],['180','6 أشهر'],['365','سنة'],['','بدون تكرار']];
-  const ng=()=>chipsInto(q('#nq'),nq,k=>q('#nx').value===(k?addDays(q('#dt').value||today(),+k):''),k=>{q('#nx').value=k?addDays(q('#dt').value||today(),+k):'';ng()});ng();q('#nx').onchange=ng;q('#dt').onchange=ng;
+  const ng=()=>chipsInto(q('#nq'),nq,k=>q('#nx').value===(k?addDays(q('#dt').value||today(),+k):''),k=>{q('#nx').value=k?addDays(q('#dt').value||today(),+k):'';ng()});ng();q('#nx').onchange=ng;
+  const vw=()=>{q('#vw').textContent=st.kind==='تطعيم'?vWarn(vOf(q('#nm').value),q('#dt').value,edit?edit.id:''):''};q('#nm').oninput=vw;q('#dt').onchange=()=>{ng();vw()};q('#kd').addEventListener('click',vw);
   const paint=()=>{q('#tg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===st.t)));q('#tb1').style.display=st.t==='ids'?'block':'none';q('#tb2').style.display=st.t==='group'?'block':'none';q('#pyb').style.display=num(q('#co').value)>0?'block':'none'};
   q('#tg').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.t=b.dataset.t;paint()});q('#co').oninput=paint;
   if(PF){q('#nm').value=PF.name||'';q('#co').value=PF.cost||'';q('#dt').value=PF.date||today();if(PF.next)q('#nx').value=PF.next;ng()}
-  payerPick(q('#py'),st,true);paint();
+  vw();payerPick(q('#py'),st,true);paint();
   q('#sv').onclick=async()=>{
     const er=q('#er');er.textContent='';const nm=val(f,'#nm'),cost=num(q('#co').value)||0;
     if(!nm){er.textContent='اكتب الاسم (مثال: جدري).';return}
@@ -201,6 +203,7 @@ export function healthView(){
   const ks=[['all','الكل'],...HKINDS.filter(x=>x[0]!=='مرض').map(([k,i])=>[k,i+' '+k])];
   v.append(chipRow(ks,HS.hk,k=>{HS.hk=k;renderHerd()}));
   const nb=el('button','bigbtn','+ تسجيل تطعيم / علاج');nb.type='button';nb.onclick=()=>openHealth();v.append(nb);
+  if(HS.hk==='تطعيم'&&spList().includes('غنم'))v.append(vaccProgram());
   const up=H.he.filter(h=>h.next&&!h.nextDone).sort((x,y)=>x.next.localeCompare(y.next));
   if(up.length){const c=el('section','card2');c.append(el('h2',null,'📅 المواعيد القادمة'));up.slice(0,8).forEach(h=>{const d=dayDiff(today(),h.next);const b=el('button','al');b.type='button';b.innerHTML='<span class="ai"></span><span class="at"><b></b><span></span></span>';b.querySelector('.ai').textContent=HKI[h.kind]||'💉';b.querySelector('b').textContent=(h.name||h.kind)+'، '+targetLabel(h);const s=b.querySelector('.at span');s.textContent=dstr(h.next)+'، '+(d<0?'متأخر '+nDay(-d):d===0?'اليوم':'بعد '+nDay(d));if(d<0)s.style.color='var(--bad)';b.onclick=()=>doneHealth(h);c.append(b)});v.append(c)}
   const arr=H.he.filter(h=>h.kind!=='مرض'&&(HS.hk==='all'||h.kind===HS.hk)).sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.createdAt||0)-(x.createdAt||0));

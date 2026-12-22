@@ -607,3 +607,11 @@ select{max-width:100%}
 @keyframes dlgin{from{opacity:0}}
 :focus-visible{outline:2px solid var(--accT);outline-offset:2px}input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* برنامج التحصينات */
+.vrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:right}
+.vprog h2+.vrow{border-top:0}.vtx{flex:1;min-width:0}.vtx b{display:block;font-size:calc(15px*var(--fs,1))}.vtx small{display:block;font-size:calc(12px*var(--fs,1));color:var(--fnt);line-height:1.6}.vtx .vw,.vwn{color:var(--warnT)!important}
+.vst{flex:none;max-width:42%;padding:5px 12px;border-radius:999px;font-size:calc(12px*var(--fs,1));font-weight:700;background:var(--pill);color:var(--ink)}
+.vst.now{background:#78B9A8;color:#10251F}.vst.late{background:color-mix(in srgb,#D98A1F 18%,var(--card));color:var(--warnT)}.vst.done{background:color-mix(in srgb,#78B9A8 20%,var(--card));color:var(--accT)}
+.vprog summary{padding:12px 0;border-top:1px solid var(--line);font-size:calc(14px*var(--fs,1));font-weight:600;cursor:pointer}.vprog ul{margin:0;padding-inline-start:20px;font-size:calc(13px*var(--fs,1));line-height:1.9}
+.vtg{display:flex;align-items:center;gap:10px;min-height:44px;font-size:calc(14px*var(--fs,1))}.vtg input{width:20px;height:20px;accent-color:#78B9A8}

@@ -1,6 +1,7 @@
 import { H, HKI, HS, aById, addDays, ageStr, alabel, alive, chipRow, chipsInto, commit, dayDiff, farmSp, gestOf, gname, lastWeights, mkSheet, nDay, nid, openWean, pregOf, spArt, spOf, targetLabel, today, val, weanLeft } from './herd-core.js';
 import { closeSheet, showSheet } from './sheets.js';
 import { S, el, fmt, nHd, toast, why, ask, notice } from './partners.js';
+import { openVacc, vAlerts } from './vaccines.js';
 import { needXlsx } from './export.js';
 import { HCATS, ageClass, amon, births, donut, dstr, openBell, openCat, renderHerd, setSec, shrink, tcol } from './herd-ui.js';
 import { doneHealth, openAnimal, openHealth, openItem, openSick, openWeights, pickOne, summaryReport } from './herd-ops.js';
@@ -122,9 +123,10 @@ export function herdAlerts(){
     else if(b.status==='مقرعة'){const g=dayDiff(b.date,t);if(g>=35)out.push({k:'m',d:-g,b,ic:'🐏',t:'تأكيد الحمل: '+alabel(f),s:'مقرّعة من '+nDay(g)+'، أكّد إذا صارت دافع'})}});
   alive().forEach(a=>{const d=weanLeft(a);if(d!==null&&d<=7)out.push({k:'w',d,a,ic:'🍼',t:'فطام: '+alabel(a),s:d<0?'متأخر '+nDay(-d):d===0?'اليوم':'بعد '+nDay(d)})});
   feedItems().filter(feedLow).forEach(i=>out.push({k:'f',d:0,i,ic:'🌾',t:i.name+' قارب يخلص',s:'المتوفر '+feedQty(i)+' '+(i.unit||'')+'، الحد '+i.min}));
+  out.push(...vAlerts());
   return out.sort((x,y)=>x.d-y.d);
 }
-export function alertRow(a){const b=el('button','al');b.type='button';b.innerHTML='<span class="ai"></span><span class="at"><b></b><span></span></span>';b.querySelector('.ai').textContent=a.ic;b.querySelector('b').textContent=a.t;const sp=b.querySelector('.at span');sp.textContent=a.s;if(a.d<0&&a.k!=='m')sp.style.color='var(--bad)';b.onclick=()=>a.k==='h'?doneHealth(a.h):a.k==='m'?openBreedActions(a.b):a.k==='f'?openFeedItem(a.i):a.k==='w'?openWean(a.a,()=>renderHerd()):openBirth(a.b);return b}
+export function alertRow(a){const b=el('button','al');b.type='button';b.innerHTML='<span class="ai"></span><span class="at"><b></b><span></span></span>';b.querySelector('.ai').textContent=a.ic;b.querySelector('b').textContent=a.t;const sp=b.querySelector('.at span');sp.textContent=a.s;if(a.d<0&&a.k!=='m')sp.style.color='var(--bad)';b.onclick=()=>a.k==='h'?doneHealth(a.h):a.k==='v'?openVacc(a.v):a.k==='m'?openBreedActions(a.b):a.k==='f'?openFeedItem(a.i):a.k==='w'?openWean(a.a,()=>renderHerd()):openBirth(a.b);return b}
 
 /* ================= فلتر النوع في الرئيسية ================= */
 export const inSp=a=>!HS.hsp||HS.hsp==='all'||spOf(a)===HS.hsp;
