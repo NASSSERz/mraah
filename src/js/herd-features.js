@@ -1,3 +1,4 @@
+import { enter, swing } from './live.js';
 import { svgOf } from './icons.js';
 import { headHero } from './head-hero.js';
 import { openList } from './lists.js';
@@ -313,7 +314,7 @@ export function openAnimalPage(id,tab){
   const T={prod:[fem?'إنتاجها':'إنتاجه','sheep'],births:['الولادات','bottle'],mate:['التقريع','rings'],preg:['الدافع','heart'],vacc:['التطعيم','syringe'],sick:['العلاج','pill'],weight:['الأوزان','scale'],health:['الوقائية','drop'],notes:['ملاحظات','doc']};
   const main=fem?['prod',ob&&ob.status==='حامل'?'preg':'mate','vacc','sick']:['vacc','sick','prod','mate'],more=Object.keys(T).filter(k=>!main.includes(k)&&(fem||(k!=='births'&&k!=='preg')));
   const tb=el('div','snav');tb.setAttribute('role','group');tb.setAttribute('aria-label','السجلات');const body=el('div','abody');
-  const pickTab=k=>{if(!k||tab===k)return;tab=k;paint();rise(body)};
+  const pickTab=k=>{if(!k||tab===k)return;tab=k;paint();rise(body);enter(body)};
   const nav=()=>{if(!tb.children.length)[...main,...more].forEach(k=>{const b=el('button','snq'),c=el('span','sno');b.type='button';b.dataset.k=k;c.innerHTML=svgOf(T[k][1],22);b.append(c,el('small',null,T[k][0]));b.onclick=()=>pickTab(k);tb.append(b)});
     [...tb.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===tab)));const on=tb.querySelector('[aria-pressed=true]');if(on&&tb.clientWidth){const r=on.getBoundingClientRect(),t=tb.getBoundingClientRect();if(r.left<t.left+20)tb.scrollLeft-=t.left+56-r.left;else if(r.right>t.right-20)tb.scrollLeft+=r.right-t.right+56}};
   const mine=fn=>H.he.filter(h=>fn(h)&&(h.target&&(h.target.t==='all'||(h.target.t==='ids'&&(h.target.ids||[]).includes(id))||(h.target.t==='group'&&h.target.id===a.groupId)))).sort((x,y)=>(y.date||'').localeCompare(x.date||''));
@@ -393,7 +394,7 @@ export function openAnimalPage(id,tab){
       if(pg.children.length)body.append(pg);else body.append(el('div','empty','ما فيه إنتاج مسجل'));
       const nt=kids.filter(k=>!k.tag&&k.status==='موجود');if(nt.length){body.append(el('div','grp','بدون رقم'));nt.forEach(k=>body.append(kidRow(k)))}}
   };
-  w.append(tb,body);paint();showSheet(f,true);size();nav();
+  w.append(tb,body);paint();showSheet(f,true);size();nav();swing(f.querySelector('.htg'),260);
 }
 
 /* ================= التقارير ================= */

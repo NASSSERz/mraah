@@ -1,3 +1,4 @@
+import { enter, roll } from './live.js';
 import { $, BOX, BOXALIAS, CATS, CICON, IC, MEM, MON, S, WHO, calc, ck, cls, el, fmt, nMov, nOp, newer, pn, renderDash, sh, sorted, zero, ask } from './partners.js';
 import { dstr, renderHerd } from './herd-ui.js';
 import { rise } from './motion.js';
@@ -10,7 +11,7 @@ import { doExcel, pdfPicker } from './export.js';
 const __fx = [];
 /* ---- rows ---- */
 export function row(e,type,signed,inBox){
-  const r=el('div','row');
+  const r=el('div','row'+(seen&&!seen.has(e.id)?' fresh':''));
   r.append(el('div','ic',type==='inc'?'💰':type==='wd'?'💸':(CICON[e.category]||'🧾')));
   const main=el('button','main');main.type='button';
   main.append(el('div','d',e.desc||(type==='inc'?'بيع':type==='wd'?'سحب من الصندوق':(e.category||'مصروف'))));
@@ -140,13 +141,19 @@ export function boxView(){
   else{v.append(el('div','grp',nMov(all.length)));v.append(rows(all,({e,type})=>row(e,type,true,true),'box'))}
   return v;
 }
+// العمليات اللي انرسمت قبل: الجديدة بس تلمع لحظة. ومع خروجك من الحساب ترجع من الصفر
+let seen=null;const NUMS=['#cashV','#cashIn','#cashOut','#tExp','#tInc','#tMon'];
 export function render(){
+  if(!(S.loaded.exp&&S.loaded.inc&&S.loaded.wd))seen=null;
   {const g=S.tab+'|'+S.flt+'|'+S.bflt;if(g!==sig){sig=g;resetRows()}}
-  renderDash();
+  const ns=NUMS.map($),old=ns.map(n=>n.textContent);renderDash();
+  // رقم تغير وأنت تشوفه: يتحرك
+  if(seen)ns.forEach((n,i)=>{if(n.textContent!==old[i])roll(n)});
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab));
   const vw=S.tab==='sum'?summary():S.tab==='box'?boxView():S.tab==='cr'?creditView():list(S.tab);
   if(S.tab==='sum')vw.append(backupCard('export'));
   $('#view').replaceChildren(vw);
+  if(S.loaded.exp&&S.loaded.inc&&S.loaded.wd)seen=new Set([S.exp,S.inc,S.wd].flatMap(a=>a.map(e=>e.id)));
   if(typeof renderHerd==='function')renderHerd();
 }
 export async function saveFile(blob,fn){
@@ -178,7 +185,7 @@ export function backupCard(only){
     catch(e){say('الملف مو نسخة احتياطية صالحة، فما تم الاسترجاع.',1)}};
   return c;
 }
-__fx.push(()=>{document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(S.tab===b.dataset.t)return;S.tab=b.dataset.t;render();rise($('#view'))});});
+__fx.push(()=>{document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(S.tab===b.dataset.t)return;S.tab=b.dataset.t;render();rise($('#view'));enter($('#view'))});});
 // تحديثات قاعدة البيانات تجي ورا بعض، فنجمعها في رسمة وحدة. والمالية ما تنرسم إلا وهي مفتوحة (setSec يرسمها إذا فتحتها)
 let lt=0;
 export function liveRender(){if(!lt)lt=setTimeout(()=>{lt=0;liveNow()},30)}

@@ -1,3 +1,4 @@
+import { enter, pop } from './live.js';
 import { H, HS, ageStr, alive, chipRow, dayDiff, nDay, emptyArt, farmSp, gname, mkSheet, spArt, spOf, today, weanList } from './herd-core.js';
 import { AS, alertRow, alertSec, brState, breedView, herdAlerts, homePage, inSp, mateList, nearList, openBr, pushList, reportView, tagCard, vaccDue, xlsOut } from './herd-features.js';
 import { feedView, healthView, moreView, openGroups, sickView, weightView } from './herd-ops.js';
@@ -56,9 +57,9 @@ const pgKey=()=>(HS.cat||'')+'|'+HS.page;
 function goPage(kind,set){const o=pgKey(),v=$('#hView');set();if(pgKey()===o){window.scrollTo(0,0);renderHerd();return}pageMove(v,kind,o,pgKey(),renderHerd);const t=$('#hTtl');if(t)fade(t,0,1,240)}
 export function setSec(s){
   const was=document.body.dataset.sec;popCat();
-  if(s==='fin'){document.body.classList.remove('nofab');document.body.dataset.sec='fin';store('sec','fin');updNav();window.scrollTo(0,0);resetRows();render();if(was!=='fin')rise($('#fin'));return}
+  if(s==='fin'){document.body.classList.remove('nofab');document.body.dataset.sec='fin';store('sec','fin');updNav();window.scrollTo(0,0);resetRows();render();if(was!=='fin'){rise($('#fin'));enter($('#fin'));pop($('#add'))}return}
   document.body.dataset.sec='herd';store('sec',s);
-  if(was!=='herd'){HS.page=s;HS.cat=null;updNav();window.scrollTo(0,0);renderHerd();if(was)rise($('#herd'));return}
+  if(was!=='herd'){HS.page=s;HS.cat=null;updNav();window.scrollTo(0,0);renderHerd();if(was){rise($('#herd'));enter($('#hView'))}return}
   goPage('tab',()=>{HS.page=s;HS.cat=null;updNav()});
 }
 // رجوع من صفحة داخلية. pop: المتصفح رجع بنفسه، still: بدون حركة
@@ -74,7 +75,7 @@ export function openCat(k){HS.cq='';const c=CATM[k];if(c[4].act){leaveCat();c[4]
 function goCat(k){HS.hk='';pushCat();document.body.dataset.sec==='herd'?goPage('in',()=>{HS.cat=k}):(HS.cat=k)}
 
 export function vmode(){if(!HS.vm){try{HS.vm=localStorage.getItem('hvm')||'tag';if(HS.vm==='sq')HS.vm='list'}catch(e){HS.vm='tag'}}return HS.vm}
-export function vmSwitch(re){const w=el('div','vms');const cur=HS.numOnly?'num':(vmode()==='list'||vmode()==='sq'?'list':'tag');[['tag','بطاقات'],['list','قائمة'],['num','أرقام']].forEach(([k,t])=>{const b=el('button',cur===k?'on':'',t);b.type='button';b.onclick=()=>{if(k==='num')HS.numOnly=true;else{HS.numOnly=false;HS.vm=k;try{localStorage.setItem('hvm',k)}catch(e){}}re()};w.append(b)});return w}
+export function vmSwitch(re){const w=el('div','vms');const cur=HS.numOnly?'num':(vmode()==='list'||vmode()==='sq'?'list':'tag');[['tag','بطاقات'],['list','قائمة'],['num','أرقام']].forEach(([k,t])=>{const b=el('button',cur===k?'on':'',t);b.type='button';b.onclick=()=>{if(k==='num')HS.numOnly=true;else{HS.numOnly=false;HS.vm=k;try{localStorage.setItem('hvm',k)}catch(e){}}re();const s=document.querySelector('#hView .vms'),g=s&&(s.nextElementSibling||s.parentElement.nextElementSibling);if(g)enter(g)};w.append(b)});return w}
 export function tgMode(){const v=vmode();return HS.numOnly?true:(v==='list'||v==='sq'?'sq':'tag')}
 export function gridCls(){const v=vmode();return 'tgrid'+(HS.numOnly?' num':(v==='list'||v==='sq')?' sqs':' tags')}
 export function gridInto(box,list,note,noTg){
@@ -168,6 +169,7 @@ export function openAppearance(){
   card('التاريخ',segRow([['0','ميلادي'],['1','هجري']],store('hijri')==='1'?'1':'0',k=>{store('hijri',k);renderHerd();render()}));
   showSheet(f)}
 
+let wait=false; // أول ما توصل البيانات ندخّل الصفحة بحركة
 export function renderHerd(){
   if(document.body.dataset.sec!=='herd')return;
   $('#hToday').textContent=dfull(today());updNav();
@@ -175,7 +177,8 @@ export function renderHerd(){
    if(t)t.textContent=nm||(HS.page==='more'?'الإعدادات':HS.page==='home'?'الرئيسية':'الحلال');document.body.classList.toggle('subpg',!!nm)}document.body.classList.toggle('nofab',HS.page==='more'||(typeof HS.cat==='string'&&HS.cat.startsWith('x:')));
   const bl=$('#hBell');if(bl){const n=herdAlerts().length;bl.dataset.n=n>99?'99+':String(n||'')}
   const v=$('#hView');v.replaceChildren();
-  if(!Object.values(H.loaded).every(Boolean)){v.append(el('div','empty','جارٍ التحميل…'));return}
+  if(!Object.values(H.loaded).every(Boolean)){v.append(el('div','empty','جارٍ التحميل…'));wait=true;return}
+  if(wait){wait=false;queueMicrotask(()=>enter(v))}
   if(HS.cat&&HS.cat.startsWith('x:')){const e=EXTRA[HS.cat.slice(2)];v.append(pageHead(e[0]),e[1]());return}
   if(HS.cat){v.append(catPage(HS.cat));return}
   v.append(HS.page==='flock'?flockPage():HS.page==='more'?morePage():homePage());

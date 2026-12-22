@@ -1,3 +1,4 @@
+import { enter } from './live.js';
 /* ================= الحركة والانتقالات =================
    الصفحة الجديدة تدخل من اليسار (اتجاه التطبيق عربي)، والرجوع يرجّعها من وين جت. */
 const EASE='cubic-bezier(.32,.72,0,1)';
@@ -22,6 +23,6 @@ export function pageMove(v,kind,oldKey,newKey,draw){
   const to=kind==='back'?spots[newKey]||0:0;window.scrollTo(0,to);
   g.style.cssText='top:'+(top+(window.scrollY-y)/z)+'px;left:'+left+'px;width:'+w+'px';v.after(g);gv=g;
   const o={easing:EASE,fill:'forwards'},c=calm();
-  if(kind==='tab'||c){fade(g,1,0,c?160:120);rise(v)}
-  else{const d=kind==='in'?1:-1;anim(g,[{opacity:1,transform:'none'},{opacity:0,transform:'translateX('+d*30+'%)'}],OUT,o);anim(v,[{opacity:0,transform:'translateX('+d*-45+'%)'},{opacity:1,transform:'none',offset:1}],IN)}
+  if(kind==='tab'||c){fade(g,1,0,c?160:120);c?rise(v):enter(v)}
+  else{const d=kind==='in'?1:-1;anim(g,[{opacity:1,transform:'none'},{opacity:0,transform:'translateX('+d*30+'%)'}],OUT,o);anim(v,[{opacity:0,transform:'translateX('+d*-45+'%)'},{opacity:1,transform:'none',offset:1}],IN);if(kind==='in')enter(v,60)}
   setTimeout(()=>{g.remove();if(gv===g)gv=null},OUT)}

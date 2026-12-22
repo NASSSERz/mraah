@@ -962,3 +962,14 @@ select{max-width:100%}
 .lsp .dpv{margin:0 0 2px}.lsp .dpc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;overflow:visible}
 /* باقي العمليات: ينضاف مع السحب، والزر احتياط */
 .rmore{display:block;width:100%;min-height:48px;margin:4px 0 0;border:0;background:none;color:var(--accT);font:inherit;font-size:calc(15px*var(--fs,1))}
+/* ===== حركة حية ===== */
+.rol{display:inline-block;direction:ltr;unicode-bidi:isolate;white-space:pre}.rol>span{display:inline-block}
+.gld{position:relative!important;isolation:isolate}.gldi{position:absolute;z-index:0;pointer-events:none}
+:root:not(#z):not(#zz):not(#zzz):not(#zzzz) .gld>button{background:transparent!important;box-shadow:none!important;position:relative;z-index:1;transition:none!important}
+/* الضغط: ينكمش بسرعة ويرجع بنطّة خفيفة */
+:where(.save,.bigbtn,.chip,.cat,.tgk,.tsq,.fab,.gb,.glass,.abn,.pkf:not(.fv),.sno,.mrow,.dpk,.hic,.vcd,button.card2){transition:scale .28s cubic-bezier(.34,1.6,.5,1)}
+:where(.save,.bigbtn,.chip,.cat,.tgk,.tsq,.fab,.gb,.glass,.abn,.mrow,.dpk,.hic,.vcd,button.card2):active{scale:.95;transition-duration:.08s}
+.snq:active .sno{scale:.9;transition-duration:.08s}
+@media(hover:none){.fr:active,.lsl button:not(.chip):active,#fin .rows .row:active,.srow:active{background-color:color-mix(in srgb,var(--ink) 6%,transparent)}}
+#fin .rows .row.fresh{animation:fresh 1.6s ease-out}@keyframes fresh{0%{opacity:0;translate:0 -14px;background:color-mix(in srgb,var(--acc) 34%,transparent)}20%{opacity:1;translate:0 0}60%{background:color-mix(in srgb,var(--acc) 22%,transparent)}}
+@media(prefers-reduced-motion:reduce){#fin .rows .row.fresh{animation:none}:where(.save,.bigbtn,.chip,.cat,.tgk,.tsq,.fab,.gb,.glass,.abn,.mrow,.dpk,.hic,.vcd,button.card2,.sno){transition:none}}

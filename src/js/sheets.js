@@ -1,3 +1,4 @@
+import { enter } from './live.js';
 import { $, BOXN, CICON, COL, IC, S, db, el, fmt, pn, store, toast, why, ask, notice } from './partners.js';
 import { openAnimalPage } from './herd-features.js';
 import { dfull, dstr, leaveCat, setSec } from './herd-ui.js';
@@ -58,7 +59,7 @@ function enterSheet(was){const g=ghost,full=!!sheet.dataset.full;if(was)return;
   if(g&&(g.dataset.go||hold==='back')){exitGhost();return}
   if(g&&hold==='same'){const y=+g.firstChild.dataset.y||0;dropGhost();sheet.scrollTop=y;return}
   if(g){g.classList.add('un');if(!calm())anim(g.firstChild,[{transform:'none'},{transform:g.firstChild.dataset.full?'translateX(25%)':'none'}],IN,{fill:'forwards'});setTimeout(()=>{g.remove();if(ghost===g)ghost=null},IN)}
-  anim(ov,[{backgroundColor:'rgba(0,0,0,0)'},{}],IN);slideIn(sheet,full?'translateX(-100%)':'translateY(100%)')}
+  anim(ov,[{backgroundColor:'rgba(0,0,0,0)'},{}],IN);slideIn(sheet,full?'translateX(-100%)':'translateY(100%)');enter(sheet,70)}
 /* نافذة بدال نافذة: القديمة تبقى تحت لين تغطيها الجديدة. how: next (قدّام)، back (راجعين)، same (تحديث نفس الصفحة) */
 export function nextSheet(fn,how='next'){hold=how;try{closeSheet()}finally{setTimeout(()=>{hold=how;try{fn()}finally{hold='';if(!ov.classList.contains('on'))exitGhost()}},0)}}
 export function closeSheet(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();if(still)dropGhost();else takeGhost();const h=hold;hold='';

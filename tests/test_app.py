@@ -525,7 +525,7 @@ def test_pages_move_and_leave_nothing(app):
     """كل انتقال فيه حركة، والصفحة القديمة تبقى تحت لين تكتمل الجديدة، وبعدها ما يبقى منها شي"""
     seed(app, FLOCK)
     app.evaluate("()=>setSec('home')"); app.wait_for_timeout(400)
-    assert app.evaluate("()=>{setSec('flock');return document.querySelectorAll('.gview').length&&document.querySelector('#hView').getAnimations().length}")
+    assert app.evaluate("()=>{setSec('flock');return document.querySelectorAll('.gview').length&&document.querySelector('#hView').getAnimations({subtree:true}).length}")
     app.wait_for_timeout(450); assert _ghosts(app) == 0
     assert app.evaluate("()=>{openAnimalPage('f1');return document.querySelector('#sheet').getAnimations().length}")
     app.wait_for_timeout(450)
@@ -537,6 +537,26 @@ def test_pages_move_and_leave_nothing(app):
     app.wait_for_timeout(400); assert _ghosts(app) == 0
     app.evaluate("()=>closeSheet()"); app.wait_for_timeout(400)
     assert _ghosts(app) == 0 and not app.is_visible('#ov')
+
+
+def test_live_motion(app):
+    """الحركة: القيم صحيحة من أول لحظة، تشتغل مع الفتح مهوب مع تحديث البيانات، وما يبقى منها شي، وتقليل الحركة يوقفها"""
+    X = lambda i, a: ['expenses', f'm{i}', {'date': '2026-12-0%d' % i, 'desc': f'علف {i}', 'amount': a, 'payer': 'box', 'category': 'أعلاف', 'createdAt': i}]
+    N = "document.querySelector('#hView').getAnimations({subtree:true}).length"
+    seed(app, FLOCK + [X(1, 100), X(2, 250)]); app.wait_for_timeout(1200)
+    app.evaluate("()=>setSec('home')"); app.wait_for_timeout(1300)
+    assert app.evaluate("()=>{setSec('fin');roll(document.querySelector('#tExp'));return document.querySelector('#tExp').textContent}") == '350'
+    assert app.evaluate("()=>document.querySelectorAll('.rol').length") > 0
+    app.locator('.tabs [data-t=sum]').click(); assert app.evaluate("()=>S.tab") == 'sum'
+    app.locator('.tabs [data-t=exp]').click(); app.wait_for_timeout(1300)
+    clean = lambda: app.evaluate("()=>[document.querySelectorAll('.rol,.gldi,.gld').length,document.querySelectorAll('#view .fresh').length]")
+    assert clean() == [0, 0]
+    # عملية جديدة: هي بس اللي تلمع، والمجموع يتحرك
+    seed(app, [X(3, 50)]); assert clean()[1] == 1 and 'علف 3' in app.inner_text('#view .fresh') and app.evaluate("()=>document.querySelector('#tExp').textContent") == '400'
+    app.wait_for_timeout(900); assert app.evaluate("()=>document.querySelectorAll('.rol').length") == 0
+    app.evaluate("()=>setSec('flock')"); app.wait_for_timeout(1300)
+    assert app.evaluate("()=>{renderHerd();return " + N + "}") == 0
+    app.emulate_media(reduced_motion='reduce'); app.evaluate("()=>setSec('fin')"); assert app.evaluate("()=>document.querySelectorAll('.rol,.gldi').length") == 0
 
 
 def test_back_button_leaves_inner_page(app):
