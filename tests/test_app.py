@@ -73,6 +73,10 @@ def test_herd_list_sorted_by_tag_asc(app):
     assert tags[:6] == ['12', '14', '18', '20', '41', '101'], tags
 
 
+def _pick(app, name):
+    app.locator('#sheet .npk .chip', has_text=name).first.click()
+
+
 def _open_health(app):
     app.evaluate("()=>openHealth()"); app.wait_for_timeout(300)
     app.evaluate("()=>{document.querySelector('#sheet [data-t=all]').click()}")
@@ -107,7 +111,7 @@ def test_finger_scroll_still_closes_keyboard(app):
 def test_phone_number_is_not_saved_as_cost(app):
     """التعبئة التلقائية ممكن تحط رقم الجوال في التكلفة"""
     _open_health(app)
-    app.fill('#sheet #nm', 'الجدري'); app.fill('#sheet #co', '0500000000')
+    _pick(app, 'الجدري'); app.fill('#sheet #co', '0500000000')
     app.evaluate("()=>{document.querySelector('#sheet #py button').click();document.querySelector('#sheet #sv').click()}")
     app.wait_for_timeout(300)
     assert 'جوال' in app.inner_text('#sheet #er')
@@ -166,3 +170,41 @@ def test_vaccine_on_one_head_is_not_whole_flock(app):
     app.clock.set_fixed_time('2026-10-10T09:00:00')
     seed(app, ANIMALS + [['health', 'h1', {'date': '2026-10-05', 'kind': 'تطعيم', 'name': 'جدري', 'target': {'t': 'ids', 'ids': ['a1']}, 'cost': 0, 'next': '', 'createdAt': 1, 'expIds': []}]])
     assert _vacc_rows(app)['الجدري'] == 'وقته الحين (1 من 2)'
+
+
+PHARM = [['items', 'p1', {'type': 'pharm', 'name': 'أوكسي تتراسيكلين', 'qty': 3, 'unit': 'علبة', 'expiry': '2026-01-01', 'createdAt': 1}]]
+
+
+def test_health_name_is_linked_to_kind(app):
+    """الاسم اختيار مربوط بالنوع: لقاحات للتطعيم، والصيدلية للعلاج"""
+    app.clock.set_fixed_time('2026-12-22T09:00:00')
+    seed(app, ANIMALS + PHARM); _open_health(app)
+    assert not app.is_visible('#sheet #nm')
+    _pick(app, 'الطاعون')
+    assert app.input_value('#sheet #nx') == '2027-04-01'          # الموعد من البرنامج
+    app.locator('#sheet #kd .chip', has_text='علاج').click()
+    assert app.input_value('#sheet #nm') == '' and app.input_value('#sheet #nx') == ''
+    assert app.locator('#sheet .npk .chip', has_text='الطاعون').count() == 0
+    _pick(app, 'أوكسي تتراسيكلين')
+    assert 'منتهي' in app.inner_text('#sheet .npk ~ .vwn >> nth=0')
+    app.click('#sheet #sv'); app.wait_for_timeout(300)
+    h = store(app, 'health')[0]
+    assert (h['kind'], h['name']) == ('علاج', 'أوكسي تتراسيكلين')
+
+
+def test_mistyped_name_is_corrected(app):
+    seed(app, ANIMALS); _open_health(app)
+    _pick(app, 'اسم ثاني'); app.fill('#sheet #nm', 'الطاعن')
+    assert app.inner_text('#sheet .nfix') == 'تقصد الطاعون؟'
+    app.click('#sheet .nfix')
+    assert app.input_value('#sheet #nm') == 'الطاعون' and not app.is_visible('#sheet #nm')
+    _pick(app, 'اسم ثاني'); app.fill('#sheet #nm', 'جدري الاغنام')
+    app.click('#sheet #sv'); app.wait_for_timeout(300)
+    assert store(app, 'health')[0]['name'] == 'الجدري'            # نفس اللقاح ينحفظ باسم واحد
+
+
+def test_picker_sorted_by_tag(app):
+    seed(app, [['animals', f'a{t}', {'tag': str(t), 'sex': 'ذكر', 'status': 'موجود', 'createdAt': i}] for i, t in enumerate([14, 86, 12, 101])])
+    app.evaluate("()=>openHealth()"); app.wait_for_timeout(200)
+    t = app.evaluate("()=>[...document.querySelectorAll('#sheet .pk label')].map(l=>l.textContent.match(/#(\\d+)/)[1])")
+    assert t == ['12', '14', '86', '101']

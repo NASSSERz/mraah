@@ -112,8 +112,9 @@ export function paintFlock(box){
 /* ---------- small UI kits ---------- */
 export function mkSheet(title,html){const f=el('div');f.innerHTML='<div class="shh"><h3></h3><button class="x" type="button" aria-label="إغلاق">'+IC.x+'</button></div>'+html;f.querySelector('h3').textContent=title;f.querySelector('.x').onclick=closeSheet;return f}
 export function chipsInto(box,items,isOn,pick){box.replaceChildren();items.forEach(([k,t])=>{const b=el('button','chip',t);b.type='button';b.setAttribute('aria-pressed',String(isOn(k)));b.onclick=()=>pick(k);box.append(b)})}
+export const byTag=a=>a.slice().sort((x,y)=>!x.tag-!y.tag||String(x.tag||'').localeCompare(String(y.tag||''),undefined,{numeric:true})); // الأصغر أول، وبدون رقم آخر شي
 export function picker(box,arr,sel,onChange,sub){ // multi-select list with search
-  box.innerHTML='<input class="hsr" type="text" placeholder="🔍 بحث برقم الرأس" style="margin:0"><div class="pk"></div>';
+  box.innerHTML='<input class="hsr" type="text" placeholder="ابحث برقم الرأس" style="margin:0"><div class="pk"></div>';arr=byTag(arr);
   const s=box.querySelector('input'),pk=box.querySelector('.pk');
   const paint=()=>{pk.replaceChildren();const q=s.value.trim();const a=arr.filter(x=>!q||[x.tag,x.name,x.breed].some(y=>y&&String(y).includes(q)));
     if(!a.length){pk.append(el('div','empty','ما فيه نتائج'));return}

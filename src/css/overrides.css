@@ -615,3 +615,9 @@ select{max-width:100%}
 .vst.now{background:#78B9A8;color:#10251F}.vst.late{background:color-mix(in srgb,#D98A1F 18%,var(--card));color:var(--warnT)}.vst.done{background:color-mix(in srgb,#78B9A8 20%,var(--card));color:var(--accT)}
 .vprog summary{padding:12px 0;border-top:1px solid var(--line);font-size:calc(14px*var(--fs,1));font-weight:600;cursor:pointer}.vprog ul{margin:0;padding-inline-start:20px;font-size:calc(13px*var(--fs,1));line-height:1.9}
 .vtg{display:flex;align-items:center;gap:10px;min-height:44px;font-size:calc(14px*var(--fs,1))}.vtg input{width:20px;height:20px;accent-color:#78B9A8}
+
+/* اختيار الاسم */
+.nfix{border:0;border-radius:999px;min-height:38px;padding:0 16px;background:color-mix(in srgb,#D98A1F 18%,var(--card));color:var(--warnT);font:inherit;font-size:calc(13px*var(--fs,1));font-weight:700}
+#sheet input.hsr{padding-inline:16px!important}
+/* آيفون من الشاشة الرئيسية: النظام يغبّش اللي تحت شريط الساعة، فننزل العنوان شوي */
+@media (display-mode:standalone){@supports (-webkit-touch-callout:none){.sheet[data-full]{--tbtop:76px}}}
