@@ -187,6 +187,31 @@ def test_vaccine_on_one_head_is_not_whole_flock(app):
     assert _vacc_rows(app)['الجدري'] == 'وقته الحين (1 من 2)'
 
 
+def test_vaccine_calendar(app):
+    """تقويم التطعيمات: المسجل والموعد والمتأخر كل واحد بيومه، والموعد يفتح للتسجيل، والتنقل بين الشهور يشتغل"""
+    app.clock.set_fixed_time('2026-10-10T09:00:00')
+    H = lambda i, d, n, nx, **k: ['health', i, {'date': d, 'kind': 'تطعيم', 'name': n, 'target': {'t': 'all'}, 'cost': 0, 'next': nx, 'createdAt': 1, 'expIds': [], **k}]
+    seed(app, ANIMALS + [H('h1', '2026-04-05', 'الطاعون', '2026-10-05'), H('h2', '2026-10-01', 'الجدري', '2026-11-20'), H('h3', '2026-05-01', 'حمى قلاعية', '2026-10-20'),
+                         H('h4', '2026-05-02', 'التسمم المعوي', '2026-10-21', nextDone=True), H('h5', '2026-10-02', 'دواء', '', kind='علاج')])
+    app.evaluate("()=>{setSec('home');openCat('vacc')}"); app.wait_for_timeout(200)
+    marks = lambda: app.evaluate("()=>Object.fromEntries([...document.querySelectorAll('.vcd')].filter(x=>x.querySelector('u')).map(x=>[x.dataset.d,[...x.querySelectorAll('u')].map(u=>u.className).join()]))")
+    assert marks() == {'2026-10-01': 'done', '2026-10-05': 'late', '2026-10-20': 'due'}
+    assert app.locator('.vcd').count() == 31 and 'الجدري' in app.inner_text('.vcs')
+    app.click('[aria-label="الشهر التالي"]'); assert marks() == {'2026-11-20': 'due'} and app.locator('.vcd').count() == 30
+    app.click('.vct'); app.click('.vcd[data-d="2026-10-20"]')
+    assert 'حمى قلاعية' in app.inner_text('.vce') and 'بعد 10 أيام' in app.inner_text('.vce')
+    app.click('.vce .vrow'); app.wait_for_timeout(300)
+    assert app.input_value('#sheet #nm') == 'حمى قلاعية'
+    app.click('#sheet #sv'); app.wait_for_timeout(400)
+    assert marks() == {'2026-10-01': 'done', '2026-10-05': 'late', '2026-10-10': 'done'}
+    # تسجيل بتاريخ فات
+    app.click('.vcd[data-d="2026-10-03"]'); app.click('.vce .medadd'); app.wait_for_timeout(300)
+    assert app.input_value('#sheet #dt') == '2026-10-03'
+    app.evaluate("()=>{closeSheet();store('hijri','1');renderHerd()}"); app.wait_for_timeout(400)
+    r = app.evaluate("()=>{const r=calRange(today());return [hjf(r.a,{day:'numeric'}),hjf(addDays(r.b,1),{day:'numeric'}),document.querySelectorAll('.vcd').length]}")
+    assert r[:2] == ['1', '1'] and r[2] in (29, 30), r
+
+
 PHARM = [['items', 'p1', {'type': 'pharm', 'name': 'أوكسي تتراسيكلين', 'qty': 3, 'unit': 'علبة', 'expiry': '2026-01-01', 'createdAt': 1}]]
 
 

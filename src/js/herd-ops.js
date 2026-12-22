@@ -1,3 +1,4 @@
+import { vaccCalendar } from './vcal.js';
 import { svgOf } from './icons.js';
 import { H, HKI, HKINDS, HS, SXI, aById, addDays, alabel, alive, breedList, chipRow, chipsInto, commit, dayDiff, emptyArt, gById, groupChips, lastWeights, mkSheet, nDay, nid, payerList, payerPick, openWean, pregOf, spArt, spOf, spPick, targetLabel, today, val, weanLeft } from './herd-core.js';
 import { vOf, vState, vWarn, vaccProgram } from './vaccines.js';
@@ -214,8 +215,9 @@ export function healthView(){
   const v=el('div');
   const ks=[['all','الكل'],...HKINDS.filter(x=>x[0]!=='مرض').map(([k])=>[k,k])];
   {const r=chipRow(ks,HS.hk,k=>{HS.hk=k;renderHerd()});r.className='hsg';v.append(r)}
-  const hk=HS.hk==='all'?'':HS.hk,nb=el('button','bigbtn','+ تسجيل '+(hk&&hk!=='أخرى'?hk:'تطعيم / علاج'));nb.type='button';nb.onclick=()=>{if(hk)window._hk=hk;openHealth()};v.append(nb);
-  const bb=el('button','medadd ctr','+ سجّل أكثر من واحد دفعة وحدة');bb.type='button';bb.onclick=()=>openBatch(hk?[{kind:hk},{kind:hk}]:null);v.append(bb);
+  const hk=HS.hk==='all'?'':HS.hk,nb=el('button','bigbtn','+ تسجيل '+(hk&&hk!=='أخرى'?hk:'تطعيم / علاج'));nb.type='button';nb.onclick=()=>{if(hk)window._hk=hk;openHealth()};
+  const bb=el('button','bigbtn','+ دفعة وحدة');bb.setAttribute('aria-label','سجّل أكثر من واحد دفعة وحدة');bb.type='button';bb.onclick=()=>openBatch(hk?[{kind:hk},{kind:hk}]:null);{const r=el('div','hadd');r.append(nb,bb);v.append(r)}
+  if(HS.hk==='تطعيم')v.append(vaccCalendar(spList().includes('غنم')));
   if(HS.hk==='تطعيم'&&spList().includes('غنم'))v.append(vaccProgram());
   const up=H.he.filter(h=>h.next&&!h.nextDone).sort((x,y)=>x.next.localeCompare(y.next));
   if(up.length){const c=el('section','card2');c.append(el('h2',null,'📅 المواعيد القادمة'));up.slice(0,8).forEach(h=>{const d=dayDiff(today(),h.next);const b=el('button','al');b.type='button';b.innerHTML='<span class="ai"></span><span class="at"><b></b><span></span></span>';b.querySelector('.ai').append(el('span',null,HKI[h.kind]||'💉'));b.querySelector('b').textContent=(h.name||h.kind)+'، '+targetLabel(h);const s=b.querySelector('.at span');s.textContent=dstr(h.next)+'، '+(d<0?'متأخر '+nDay(-d):d===0?'اليوم':'بعد '+nDay(d));if(d<0)s.style.color='var(--bad)';b.onclick=()=>doneHealth(h);c.append(b)});v.append(c)}

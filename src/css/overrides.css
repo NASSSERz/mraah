@@ -852,8 +852,8 @@ select{max-width:100%}
 :root:not(#z):not(#zz) :is(#hView,.gview) .grp{font-size:calc(17px*var(--fs,1))!important;font-weight:600!important;margin:20px 4px 10px!important}
 :root:not(#z):not(#zz) :is(#hView,.gview) .grp::before{display:none!important}
 :root:not(#z):not(#zz) :is(#hView,.gview) .row,:root:not(#z):not(#zz) :is(#sheet,.gsheet) :is(.act,.arow,.nrow){position:relative}
-:root:not(#z):not(#zz):not(#zzz) :is(#hView,.gview) .row:has(+.row),:root:not(#z):not(#zz):not(#zzz) #sheet .act:has(+.act),:root:not(#z):not(#zz):not(#zzz) #sheet .arow:has(+.arow),:root:not(#z):not(#zz):not(#zzz) #sheet .nrow:has(+.nrow){margin-bottom:0!important;border-end-start-radius:0!important;border-end-end-radius:0!important;box-shadow:none!important}
-:root:not(#z):not(#zz):not(#zzz) :is(#hView,.gview) .row+.row,:root:not(#z):not(#zz):not(#zzz) #sheet .act+.act,:root:not(#z):not(#zz):not(#zzz) #sheet .arow+.arow,:root:not(#z):not(#zz):not(#zzz) #sheet .nrow+.nrow{margin-top:0!important;border-start-start-radius:0!important;border-start-end-radius:0!important;box-shadow:none!important}
+:root:not(#z):not(#zz):not(#zzz) :is(#hView,.gview) .row:has(+.row),:root:not(#z):not(#zz):not(#zzz) #sheet .act:has(+.act),:root:not(#z):not(#zz):not(#zzz) #sheet .arow:has(+.arow),:root:not(#z):not(#zz):not(#zzz) #sheet .nrow:has(+.nrow){margin-bottom:0!important;border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;box-shadow:none!important}
+:root:not(#z):not(#zz):not(#zzz) :is(#hView,.gview) .row+.row,:root:not(#z):not(#zz):not(#zzz) #sheet .act+.act,:root:not(#z):not(#zz):not(#zzz) #sheet .arow+.arow,:root:not(#z):not(#zz):not(#zzz) #sheet .nrow+.nrow{margin-top:0!important;border-top-left-radius:0!important;border-top-right-radius:0!important;box-shadow:none!important}
 :root:not(#z):not(#zz):not(#zzz) :is(#hView,.gview) .row+.row::after,:root:not(#z):not(#zz):not(#zzz) #sheet :is(.act+.act,.arow+.arow,.nrow+.nrow)::after{content:'';position:absolute;top:0;inset-inline:16px;height:1px;background:var(--line)}
 :root:not(#z):not(#zz) :is(#hView,.gview) .row{min-height:68px!important;padding:10px 16px!important}
 :root:not(#z):not(#zz) :is(#hView,.gview) .row .d,:root:not(#z):not(#zz) :is(#sheet,.gsheet) :is(.act b,.arow>span:first-child){font-size:calc(17px*var(--fs,1))!important;line-height:24px!important;font-weight:500!important}
@@ -889,13 +889,43 @@ select{max-width:100%}
 :root:not(#z):not(#zz) .sheet .grp{font-size:calc(17px*var(--fs,1))!important;font-weight:600!important;margin:20px 4px 10px!important}:root:not(#z):not(#zz) .sheet .grp::before{display:none!important}
 :root:not(#z):not(#zz) .sheet .vcard{border:0!important;border-radius:24px!important;padding:14px 16px!important;box-shadow:0 4px 20px -2px rgba(45,42,38,.04)!important}
 :root:not(#z):not(#zz) .vd{color:var(--accT)!important}:root:not(#z):not(#zz) .vcard.late .vd{color:var(--bad)!important}
-:root:not(#z):not(#zz):not(#zzz):not(#zzzz):not(#y) #sheet :is(.act,.arow,.nrow):not(.act+.act,.arow+.arow,.nrow+.nrow){border-start-start-radius:24px!important;border-start-end-radius:24px!important}
-:root:not(#z):not(#zz):not(#zzz):not(#zzzz):not(#y) #sheet :is(.act:not(:has(+.act)),.arow:not(:has(+.arow)),.nrow:not(:has(+.nrow))){border-end-start-radius:24px!important;border-end-end-radius:24px!important}
-:root:not(#z):not(#zz):not(#zzz):not(#zzzz):not(#y) #sheet :is(.act:has(+.act),.arow:has(+.arow),.nrow:has(+.nrow)){border-end-start-radius:0!important;border-end-end-radius:0!important}
-:root:not(#z):not(#zz):not(#zzz):not(#zzzz):not(#y) #sheet :is(.act+.act,.arow+.arow,.nrow+.nrow){border-start-start-radius:0!important;border-start-end-radius:0!important}
+:root:not(#z):not(#zz):not(#zzz):not(#zzzz):not(#y) #sheet :is(.act,.arow,.nrow):not(.act+.act,.arow+.arow,.nrow+.nrow){border-top-left-radius:24px!important;border-top-right-radius:24px!important}
+:root:not(#z):not(#zz):not(#zzz):not(#zzzz):not(#y) #sheet :is(.act:not(:has(+.act)),.arow:not(:has(+.arow)),.nrow:not(:has(+.nrow))){border-bottom-left-radius:24px!important;border-bottom-right-radius:24px!important}
+:root:not(#z):not(#zz):not(#zzz):not(#zzzz):not(#y) #sheet :is(.act:has(+.act),.arow:has(+.arow),.nrow:has(+.nrow)){border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
+:root:not(#z):not(#zz):not(#zzz):not(#zzzz):not(#y) #sheet :is(.act+.act,.arow+.arow,.nrow+.nrow){border-top-left-radius:0!important;border-top-right-radius:0!important}
 @media(max-width:350px){:root:not(#z):not(#zz):not(#zzz):not(#zzzz):not(#y) .sheet .fr>input.fv[type=date]{min-width:0!important;max-width:150px;padding:0 10px!important;font-size:calc(15px*var(--fs,1))!important}}
 :root:not(#z):not(#zz):not(#zzz):not(#zzzz) .sheet .save{border-radius:999px!important}
 /* الألوان: كل الصفوف في بطاقة وحدة */
 :root:not(#z):not(#zz) .sheet .pcrow{background:var(--card);margin:0!important;padding:12px 16px!important}
-:root:not(#z):not(#zz) .sheet .pcrow:not(.pcrow+.pcrow){border-start-start-radius:24px;border-start-end-radius:24px}
-:root:not(#z):not(#zz) .sheet .pcrow:not(:has(+.pcrow)){border-end-start-radius:24px;border-end-end-radius:24px;border-bottom:0!important}
+:root:not(#z):not(#zz) .sheet .pcrow:not(.pcrow+.pcrow){border-top-left-radius:24px;border-top-right-radius:24px}
+:root:not(#z):not(#zz) .sheet .pcrow:not(:has(+.pcrow)){border-bottom-left-radius:24px;border-bottom-right-radius:24px;border-bottom:0!important}
+/* ===== تقويم التطعيمات ===== */
+.hadd{display:grid;grid-template-columns:3fr 2fr;gap:10px;margin:0 0 12px}:root:not(#z):not(#zz) .hadd .bigbtn{margin:0!important;width:100%!important;padding-inline:8px!important}
+.vch{position:relative;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin:-4px -8px 4px}:root:not(#z):not(#zz) .vcal .vch h2{margin:0!important;text-align:center;font-size:calc(17px*var(--fs,1))!important;font-weight:600!important}
+.vcn{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--accT);cursor:pointer}
+.vct{position:absolute;inset-inline-end:44px;top:4px;height:36px;padding:0 12px;border:0;border-radius:999px;background:var(--bg);color:var(--accT);font:inherit;font-size:calc(13px*var(--fs,1));font-weight:600;cursor:pointer}
+.vcg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}.vcg small{font-size:calc(12px*var(--fs,1));color:var(--mute);padding:2px 0 6px;white-space:nowrap}
+.vcd{height:46px;padding:0;border:0;background:none;color:var(--ink);font:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.vcd b{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-size:calc(17px*var(--fs,1));font-weight:400}
+.vcd.tod b{color:var(--accT);font-weight:700}.vcd[aria-pressed=true] b{background:var(--pill);font-weight:600}.vcd.tod[aria-pressed=true] b{background:var(--acc);color:var(--on)}
+.vcd i{display:flex;gap:3px;height:6px}.vcal u{width:6px;height:6px;border-radius:50%;flex:none;text-decoration:none}.vcal u.done{background:#2F8F5B}.vcal u.due{background:#D98A1F}.vcal u.late{background:#D9402F}
+.vcl{display:flex;gap:16px;justify-content:center;margin-top:8px;font-size:calc(12px*var(--fs,1));color:var(--mute)}.vcl span{display:flex;align-items:center;gap:6px}
+.vcs{margin:12px 0 0;font-size:calc(13px*var(--fs,1));line-height:1.6;color:var(--mute)}.vcs b{color:var(--ink);font-weight:600}
+.vce{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.vcy{font-size:calc(15px*var(--fs,1));font-weight:600}.vcy+.vrow{border-top:0}.vcz{margin:6px 0 0;font-size:calc(15px*var(--fs,1));color:var(--mute)}
+.vst.due{background:color-mix(in srgb,#D98A1F 18%,var(--card));color:var(--warnT)}.vcal .vst.late{background:color-mix(in srgb,#D9402F 14%,var(--card));color:var(--bad)}
+/* الحالة تحت الاسم مباشرة، فتتساوى بطاقات الحلال */
+:root:not(#z):not(#zz) .tg.tgk .kh .kf{margin:3px 0 0!important}:root:not(#z):not(#zz) .tg.tgk{min-height:86px!important}.tg.tgk .kst{white-space:nowrap}:root:not(#z):not(#zz) .tg.tgk .kt{height:auto!important}
+.vcd{height:50px}
+/* ===== الدخول: الحقول صفوف في بطاقة وحدة ===== */
+:root:not(#z):not(#zz) #login .lcard{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+:root:not(#z):not(#zz) #login .lcard .fl0{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0!important}
+:root:not(#z):not(#zz) #login .fld{margin:0!important;background:#FCFBF7!important;border:0!important;border-radius:24px!important;box-shadow:none!important;overflow:hidden}
+:root:not(#z):not(#zz) #login .fld:has(~.fld){border-radius:24px 24px 0 0!important}
+:root:not(#z):not(#zz) #login .fld~.fld{border-radius:0 0 24px 24px!important}
+:root:not(#z):not(#zz) #login .fld~.fld{border-top:1px solid #EAE3D7!important}
+:root:not(#z):not(#zz):not(#zzz) #login .fld input{height:52px!important;min-height:52px!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;font-size:calc(17px*var(--fs,1))!important}
+#login .fld:focus-within{outline:2px solid #78B9A8;outline-offset:-2px}
+:root:not(#z):not(#zz):not(#zzz) #login :is(#lbtn,#gr,#vr){height:52px!important;min-height:52px!important;border-radius:999px!important;box-shadow:none!important;color:#14251F!important;font-size:calc(17px*var(--fs,1))!important;font-weight:600!important;margin-top:16px!important}
+:root:not(#z):not(#zz) #login .lnk.sm{color:#225145!important;margin:6px 0 0!important;min-height:44px!important;padding:0 14px!important}
+:root:not(#z):not(#zz):not(#zzz) #login .lnk.sm+#lbtn{margin-top:6px!important}
+@media(max-height:720px){:root:not(#z):not(#zz) #login .emb:not(.sm){width:100px!important;height:100px!important;margin-bottom:8px!important}:root:not(#z):not(#zz) #login h2.wimg img{width:140px!important}}

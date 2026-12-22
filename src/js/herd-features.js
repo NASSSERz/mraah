@@ -60,7 +60,7 @@ ${edit&&!['مقرعة','حامل'].includes(edit.status)?'':'<label>الحالة
   // المسجل من قبل يظل ظاهر حتى لو انباع
   [[fem,st.f],[mal,st.m]].forEach(([l,id])=>{const a=id&&aById(id);if(a&&!l.includes(a))l.push(a)});
   const rt=()=>{q('#rtw').style.display=st.m?'none':''};
-  headField(q('#fb'),'الأنثى',fem,()=>st.f,v=>{st.f=v;hint()});headField(q('#mb'),'الفحل',mal,()=>st.m,v=>{st.m=v;rt()},'غير معروف / فحل خارجي');rt();hint();
+  headField(q('#fb'),'الأنثى',fem,()=>st.f,v=>{st.f=v;hint()});headField(q('#mb'),'الفحل',mal,()=>st.m,v=>{st.m=v;rt()},'غير معروف / خارجي');rt();hint();
   q('#sv').onclick=async()=>{if(!st.f){q('#er').textContent='اختر الأنثى.';return}
     const id=edit?edit.id:nid('b'),date=q('#dt').value||today(),rec={femaleId:st.f,maleId:st.m,ramTag:st.m?'':val(f,'#rt'),date,expected:exp(),status:st.s,note:val(f,'#nt'),createdAt:edit?edit.createdAt||Date.now():Date.now()};
     if(st.s==='حامل'&&!(edit&&edit.confirmedAt))rec.confirmedAt=today();
@@ -249,7 +249,7 @@ export function tagCard(a,compact){
     const m=el('div','km');m.append(document.createTextNode([a.sex||'—',a.birth?ageClass(amon(a.birth),spOf(a)):'',youngAge(a)].filter(Boolean).join('، ')));nm.append(m);{const mo=a.motherId&&aById(a.motherId);if(mo&&amon(a.birth)!==null&&amon(a.birth)<12)nm.append(el('div','kmo','الأم '+(mo.tag?'#'+mo.tag:'بدون رقم')))}hd.append(nm);b.append(hd);
     const ft=el('div','kf');if(s)ft.append(el('span','kst '+s.c,s.t));else if(a.status!=='موجود')ft.append(el('span','kst bad',a.status));else{const w=weanLeft(a);if(w!==null&&w<=7)ft.append(el('span',w<0?'kst bad':'kst warn',w<0?'فطام متأخر':'فطام قريب'))}
     if(spList().length>1){const si=el('span','ksp');si.innerHTML=spArt(spOf(a));ft.append(si)}
-    if(ft.childNodes.length)b.append(ft)}
+    if(ft.childNodes.length)nm.append(ft)}
   else if(compact==='sq'){b.classList.remove('tgl');b.classList.add('tlr');
     const sq=el('span','tsqn',a.tag||'—');sq.style.background=col;sq.style.color=(typeof tagInk==='function'?tagInk(col):'#fff');
     const tx=el('span','tlt');const l1=el('span','tl1');l1.append(el('b',null,a.breed||'سلالة غير محددة'));const sub=[a.sex,a.birth?ageClass(amon(a.birth),spOf(a)):''].filter(Boolean).join('، ');if(sub)l1.append(el('small',null,' ('+sub+')'));
