@@ -33,8 +33,8 @@ function wheel(name,items,at,loop,onMove,onStop){
   return {el:w,start:()=>{go(mid+at);draw()},get:()=>idx()%n,
     // أقرب نسخة من العنصر k
     to:k=>go(idx()-idx()%n+k,true),dim:m=>all.forEach((x,i)=>x.classList.toggle('no',i%n>=m))}}
-export function pickDate({title,value,opt,fut}){
-  return openList({title,items:[],body:(box,end)=>{const t=today(),v=value||t,[y,m,d]=parts(v),ty=parts(t)[0];
+export function pickDate({title,value,opt,fut,at}){
+  return openList({title,items:[],at,body:(box,end,hd)=>{const t=today(),v=value||t,[y,m,d]=parts(v),ty=parts(t)[0];
     const ch=el('div','dpc');(fut?[['بعد أسبوع',7],['بعد أسبوعين',14],['بعد شهر',30],['بعد 6 أشهر',180]]:[['اليوم',0],['أمس',-1],['قبل أمس',-2],['قبل أسبوع',-7]]).forEach(([l,n])=>{const k=addDays(t,n),b=el('button','chip'+(k===value?' on':''),l);b.type='button';b.dataset.d=k;b.onclick=()=>end(k);ch.append(b)});
     const y0=Math.min(y,ty-20),y1=Math.max(y,ty+10),ys=[];for(let i=y0;i<=y1;i++)ys.push(String(i));
     const ms=HJ()?Array.from({length:12},(_,i)=>hjf(monthOf(ty,i+1).a,{month:'long'})):MON,ds=Array.from({length:HJ()?30:31},(_,i)=>String(i+1));
@@ -44,7 +44,7 @@ export function pickDate({title,value,opt,fut}){
     // يوم ما هو موجود في الشهر (31 فبراير) يرجع لآخر يوم فيه
     const fix=()=>{const r=range(),n=dayDiff(r.a,r.b);if(D.get()>n)D.to(n);live()};
     const D=wheel('اليوم',ds,d-1,true,live,fix),M=wheel('الشهر',ms,m-1,true,live,fix),Y=wheel('السنة',ys,y-y0,false,live,fix);
-    const g=el('div','whg');g.append(D.el,M.el,Y.el);const ok=el('button','save','تم');ok.type='button';ok.onclick=()=>end(cur());box.append(ch,tx,g,ok);
+    const g=el('div','whg');g.append(D.el,M.el,Y.el);const ok=el('button','dpk','تم');ok.type='button';ok.onclick=()=>end(cur());hd.append(ok);box.append(tx,g,ch);
     if(opt&&value){const c=el('button','dpx','مسح التاريخ');c.type='button';c.onclick=()=>end('');box.append(c)}
     [D,M,Y].forEach(w=>w.start());live()}})}
 let seq=0;
@@ -56,6 +56,6 @@ function dress(i){if(i.dataset.dp)return;i.dataset.dp='1';const b=el('button','p
   i.addEventListener('input',paint);i.addEventListener('change',paint);
   if(i.classList.contains('fv')){i.classList.remove('fv');b.classList.add('fv')}
   i.classList.add('dth');i.tabIndex=-1;i.setAttribute('aria-hidden','true');i.before(b);paint();
-  b.onclick=async()=>{const full=l?l.textContent:'',fut=FUT.test(full),v=await pickDate({title:name(),value:i.value,fut,opt:fut||/اختياري|^من|^إلى/.test(full)});if(v===undefined||v===i.value)return;i.value=v;['input','change'].forEach(n=>i.dispatchEvent(new Event(n,{bubbles:true})))}}
+  b.onclick=async()=>{const full=l?l.textContent:'',fut=FUT.test(full),v=await pickDate({at:b,title:name(),value:i.value,fut,opt:fut||/اختياري|^من|^إلى/.test(full)});if(v===undefined||v===i.value)return;i.value=v;['input','change'].forEach(n=>i.dispatchEvent(new Event(n,{bubbles:true})))}}
 __fx.push(()=>{const all=n=>{if(n.nodeType!==1)return;if(n.matches('input[type=date]'))dress(n);else n.querySelectorAll('input[type=date]').forEach(dress)};all(document.body);new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(all))).observe(document.body,{childList:true,subtree:true})});
 export function init_date_pick(){__fx.forEach(f=>f())}

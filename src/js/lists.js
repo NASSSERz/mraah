@@ -11,13 +11,16 @@ let listEnd=null;
 export function listBack(){if(!listEnd)return false;listEnd();try{history.pushState({hs:1},'')}catch(_){}return true}
 const CHEV='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 /* items: [{id,label,sub,bad}]. multi: يرجع مصفوفة. all: سطر "الكل" يفضّي الاختيار. make(q): أسطر إضافية حسب المكتوب. يرجع undefined إذا سكّرها */
-export function openList({title,items,multi,many,menu,info,sel=[],all,make,search,empty,body}){if(listEnd)listEnd();return new Promise(ok=>{
+export function openList({title,items,multi,many,menu,info,sel=[],all,make,search,empty,body,at}){if(listEnd)listEnd();return new Promise(ok=>{
   const back=document.activeElement,cur=new Set(sel),w=el('div','lsw'),b=el('div','lsb'),hd=el('div','lsh'),x=el('button','lsx','إلغاء'),box=el('div','lsl');
   if(back&&back.blur)back.blur();
   b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');b.setAttribute('aria-label',title);b.tabIndex=-1;x.type='button';hd.append(el('b',null,title),x);b.append(hd);
+  // at: مربع عايم مكان الخانة بدل قائمة من تحت
+  if(at)w.classList.add('lsp');
   // سحب المقبض لتحت يسكّر القائمة
-  {let y0=null,d=0;hd.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;d=0},{passive:true});hd.addEventListener('touchmove',e=>{if(y0===null)return;d=Math.max(0,e.touches[0].clientY-y0);if(e.cancelable)e.preventDefault();b.style.translate='0 '+d+'px'},{passive:false});const up=()=>{if(y0===null)return;y0=null;if(d>90)end();else b.style.translate=''};hd.addEventListener('touchend',up);hd.addEventListener('touchcancel',up)}
-  const vv=window.visualViewport,fit=()=>{if(!vv)return;const z=parseFloat(document.documentElement.style.zoom)||1;w.style.top=vv.offsetTop/z+'px';w.style.height=vv.height/z+'px'};
+  if(!at){let y0=null,d=0;hd.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;d=0},{passive:true});hd.addEventListener('touchmove',e=>{if(y0===null)return;d=Math.max(0,e.touches[0].clientY-y0);if(e.cancelable)e.preventDefault();b.style.translate='0 '+d+'px'},{passive:false});const up=()=>{if(y0===null)return;y0=null;if(d>90)end();else b.style.translate=''};hd.addEventListener('touchend',up);hd.addEventListener('touchcancel',up)}
+  const vv=window.visualViewport,fit=()=>{if(!vv)return;const z=parseFloat(document.documentElement.style.zoom)||1;w.style.top=vv.offsetTop/z+'px';w.style.height=vv.height/z+'px';place()};
+  const place=()=>{if(!at||!at.isConnected)return;const r=w.getBoundingClientRect(),k=r.height/w.offsetHeight||1,a=at.getBoundingClientRect(),c=getComputedStyle(w),lo=parseFloat(c.paddingTop),hi=w.clientHeight-parseFloat(c.paddingBottom)-b.offsetHeight,y=((a.top+a.bottom)/2-r.top)/k-b.offsetHeight/2,t=Math.max(lo,Math.min(hi,y));b.style.top=t+'px';b.style.transformOrigin='50% '+(((a.top+a.bottom)/2-r.top)/k-t)+'px'};
   const end=v=>{if(listEnd!==end)return;listEnd=null;document.removeEventListener('keydown',key,true);if(vv){vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit)}leave(w,b);if(back&&back.isConnected&&back.tagName==='BUTTON')back.focus({preventScroll:true});ok(v)};
   const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end()}else if(e.key==='Tab'){const bs=[...b.querySelectorAll('button,input,[tabindex="0"]')],i=bs.indexOf(document.activeElement);e.preventDefault();bs[(i+(e.shiftKey?-1:1)+bs.length)%bs.length].focus()}};
   listEnd=end;x.onclick=()=>end();w.onclick=e=>{if(e.target===w)end()};
@@ -35,7 +38,7 @@ export function openList({title,items,multi,many,menu,info,sel=[],all,make,searc
     okb.textContent=cur.size?'تم ('+cur.size+')':all?'تم ('+all+')':'تم'};
   if(q)q.oninput=()=>{paint();box.scrollTop=0};
   if(body)box.classList.add('lsd');b.append(box);if(multi)b.append(okb);w.append(b);document.body.append(w);document.addEventListener('keydown',key,true);if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
-  fit();body?body(box,end):paint();b.focus({preventScroll:true});const on=box.querySelector('[aria-pressed=true]');if(on&&!multi)on.scrollIntoView({block:'center'})})}
+  body?body(box,end,hd):paint();fit();place();b.focus({preventScroll:true});const on=box.querySelector('[aria-pressed=true]');if(on&&!multi)on.scrollIntoView({block:'center'})})}
 // سطر الخانة نفسه. set(نص، فاضي؟)
 export function pickField(b,open){b.type='button';b.classList.add('pkf');b.setAttribute('aria-haspopup','dialog');const t=el('span'),c=el('i');c.innerHTML=CHEV;b.replaceChildren(t,c);b.onclick=open;return (v,ph,dot)=>{t.textContent=v||ph||'اختر';if(dot){const d=el('i','cdot');d.style.background=dot;t.prepend(d)}b.classList.toggle('ph',!v);const r=b.getRootNode(),l=b.id&&r.querySelector&&r.querySelector('label[for="'+b.id+'"]');if(l)b.setAttribute('aria-label',l.textContent.trim()+': '+(v||ph||'اختر'))}}
 // خانة اختيار جاهزة داخل box. items دالة، وget/set للقيمة. ترجع دالة تحديث

@@ -10,7 +10,7 @@ export const slideOut=(n,to,ms=OUT)=>calm()?anim(n,[{opacity:1},{opacity:0}],160
 export const fade=(n,a,b,ms=220)=>anim(n,[{opacity:a},{opacity:b}],ms,{easing:'ease',fill:b?'none':'forwards'});
 export const rise=n=>calm()?fade(n,0,1,180):anim(n,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],240);
 // نافذة تنسحب بعد ما تتسكر: تبقى لحظة للشكل بس، وما تستقبل ضغط
-export function leave(w,box){w.classList.add('bye');w.inert=true;w.setAttribute('aria-hidden','true');if(box)slideOut(box,'translateY(100%)',240);fade(w,1,0,240);setTimeout(()=>w.remove(),240)}
+export function leave(w,box){w.classList.add('bye');w.inert=true;w.setAttribute('aria-hidden','true');if(box)slideOut(box,w.classList.contains('lsp')?'scale(.9)':'translateY(100%)',240);fade(w,1,0,240);setTimeout(()=>w.remove(),240)}
 
 /* ---------- صفحات الأقسام ---------- */
 let gv=null;const spots={};
