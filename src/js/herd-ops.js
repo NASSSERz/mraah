@@ -1,6 +1,7 @@
 import { H, HKI, HKINDS, HS, SXI, aById, addDays, alabel, alive, breedList, chipRow, chipsInto, commit, dayDiff, emptyArt, gById, groupChips, lastWeights, mkSheet, nDay, nid, payerList, payerPick, picker, pregOf, spArt, spOf, spPick, targetLabel, today, val, byTag } from './herd-core.js';
 import { vOf, vState, vWarn, vaccProgram } from './vaccines.js';
-import { canon, namePick, qf, stockOps, useField, usedTxt } from './names.js';
+import { canon, namePick, qf, stockOps, usedTxt } from './names.js';
+import { breedPick, doseField, doseTxt, headsField, heldBy, heldTxt, wdField, wdPenWarn, wdWarn, whoField } from './lists.js';
 import { BOX, S, el, fmt, isPhone, nHd, num, splitAmt, store, toast, why, ask, notice } from './partners.js';
 import { closeSheet, showSheet } from './sheets.js';
 import { TI, earTag, openBr, openBreeding, spList } from './herd-features.js';
@@ -36,7 +37,7 @@ export function openSale(pre){
   q('#am').oninput=paint;q('#gn').oninput=paint;
   const cpaint=()=>{q('#cm').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.c==='1')===st.cr)));q('#cbx').style.display=st.cr?'block':'none'};
   q('#cm').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.cr=b.dataset.c==='1';cpaint()});cpaint();
-  picker(q('#pkb'),avail,st.sel,paint);
+  picker(q('#pkb'),avail,st.sel,paint,a=>{const h=heldBy(a.id,today());return h?heldTxt(h):a.breed||''});
   const gi=H.gr.filter(g=>g.count>0).map(g=>[g.id,g.name+'، '+g.count]);
   const ggo=()=>chipsInto(q('#gg'),gi,k=>st.gid===k,k=>{st.gid=k;ggo()});ggo();
   paint();
@@ -44,6 +45,7 @@ export function openSale(pre){
     const er=q('#er');er.textContent='';const n=count(),a=num(q('#am').value);
     if(!n){er.textContent=st.mode==='tag'?'اختر رأس واحد على الأقل.':'اكتب العدد المباع.';return}
     if(!(a>0)){er.textContent='اكتب المبلغ.';return}
+    {const d=q('#dt').value||today(),g=st.mode==='grp'?gById(st.gid):null,w=st.mode==='tag'?wdWarn([...st.sel],d):g?wdPenWarn(g,d):'';if(w&&!await ask(w+'. تكمل البيع؟'))return}
     const total=st.pm==='head'?a*n:a,date=q('#dt').value||today(),now=Date.now(),iid=nid('x'),ops=[];
     let desc=val(f,'#by')||'بيع';
     if(st.mode==='tag'){
@@ -94,12 +96,13 @@ export function openAnimal(id){
   showSheet(f);
 }
 export function openStatus(a,s){
-  const f=mkSheet(s==='مذبوح'?'ذبح '+alabel(a):'نفوق '+alabel(a),`<label for="dt">التاريخ</label><input id="dt" type="date">
+  const f=mkSheet(s==='مذبوح'?'ذبح '+alabel(a):'نفوق '+alabel(a),`<div class="hint vwn" id="wn" role="status"></div><label for="dt">التاريخ</label><input id="dt" type="date">
 ${s==='مذبوح'?'<label for="am">مبلغ الذبيحة <small>(اختياري، يضاف كدخل في المالية)</small></label><input id="am" class="big-in" type="text" inputmode="decimal" placeholder="0" size="1"><label for="ds">التفاصيل</label><input id="ds" type="text" size="1" value="ذبيحة">':''}
 <label for="nt">ملاحظة / السبب</label><input id="nt" type="text" size="1">
 <div class="err" id="er"></div><button class="save" id="sv" type="button">تأكيد</button>`);
   const q=x=>f.querySelector(x);q('#dt').value=today();
-  q('#sv').onclick=async()=>{const date=q('#dt').value||today(),ops=[['animals',a.id,{status:s,endAt:date,endNote:val(f,'#nt')},true]];
+  const wn=()=>s==='مذبوح'?wdWarn([a.id],q('#dt').value||today()):'',wp=()=>{q('#wn').textContent=wn()};q('#dt').onchange=wp;wp();
+  q('#sv').onclick=async()=>{if(wn()&&!await ask(wn()+'. تكمل الذبح؟'))return;const date=q('#dt').value||today(),ops=[['animals',a.id,{status:s,endAt:date,endNote:val(f,'#nt')},true]];
     if(s==='مذبوح'){const am=num(q('#am').value);if(am>0){const iid=nid('x');ops.push(['income',iid,{date,desc:val(f,'#ds')||'ذبيحة',amount:am,payer:BOX,createdAt:Date.now(),src:'herd',animals:[a.id]}]);ops[0][2].saleId=iid;ops[0][2].salePrice=am}}
     q('#sv').disabled=true;try{await commit(ops);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}q('#sv').disabled=false};
   showSheet(f);
@@ -120,10 +123,11 @@ export function openEditAnimal(a){
   q('#brl').innerHTML=breedList().map(b=>'<option value="'+esc(b)+'">').join('');
   const ps=()=>q('#sx').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===st.sex)));ps();
   q('#sx').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.sex=b.dataset.s;ps()});
-  const acf=()=>ageClassField(q('#acb'),st,q('#bd'),()=>st.sp[0]);groupChips(q('#gp'),st);spPick(q('#spk'),st.sp,false,()=>{st.ac='';acf()});colorChips(q('#tcl'),st);q('#bd').onchange=acf;acf();
+  const acf=()=>ageClassField(q('#acb'),st,q('#bd'),()=>st.sp[0]);groupChips(q('#gp'),st);breedPick(q('#br'),()=>st.sp[0]);spPick(q('#spk'),st.sp,false,()=>{st.ac='';acf()});colorChips(q('#tcl'),st);q('#bd').onchange=acf;acf();
   st.pp=a.purpose||'';const pps=[['','بدون'],['تربية','تربية'],['وليمة','وليمة / للذبح'],['للبيع','للبيع'],['فحل','فحل']];const pg=()=>chipsInto(q('#pp'),pps,k=>st.pp===k,k=>{st.pp=k;pg()});pg();
   const sts=['موجود','مباع','نافق','مذبوح'].map(x=>[x,x]);const go=()=>chipsInto(q('#stc'),sts,k=>st.status===k,k=>{st.status=k;go()});go();
   q('#sv').onclick=async()=>{const tg=val(f,'#tg');if(tg&&H.an.some(x=>x.id!==a.id&&x.tag===tg&&x.status==='موجود'&&st.status==='موجود')){q('#er').textContent='الرقم '+tg+' مسجل لرأس ثاني.';return}
+    if(st.status!==a.status&&/مباع|مذبوح/.test(st.status)){const w=wdWarn([a.id],today());if(w&&!await ask(w+'. تكمل؟'))return}
     if(st.status==='مباع'&&a.status!=='مباع'&&!a.saleId&&!await ask('تغيير الحالة لـ"مباع" من هنا ما يسجل دخل في الصندوق. الأفضل تستخدم زر البيع عشان ينحسب المبلغ. تكمل بدون تسجيل دخل؟'))return;
     if(a.status==='مباع'&&st.status!=='مباع'&&a.saleId&&!await ask('هذا الرأس مرتبط بعملية بيع في المالية، وتغيير حالته ما يحذف الدخل. احذف البيع من المالية إذا كان غلط. تكمل؟'))return;
     const bdv=q('#bd').value,mid=st.ac?agMid(st.sp[0],st.ac):null,est=!bdv&&mid!==null,birth=bdv||(est?(a.ageEst&&a.ageClass===st.ac?a.birth:addDays(today(),-Math.round(mid*30.4))):'');
@@ -153,15 +157,13 @@ export function openGroupForm(g){
 /* ---------- health ---------- */
 export function openHealth(pre,edit,doneOf){
   const src=edit||doneOf||null;
-  const st={kind:src?src.kind:(window._hk||'تطعيم'),t:src&&src.target?src.target.t:'ids',sel:new Set(src&&src.target&&src.target.ids?src.target.ids:(pre||[])),gid:src&&src.target&&src.target.id||'',payer:edit&&edit.cost>0?edit.payer||'':'',next:edit?(edit.next||''):''};
-  st.pk=(pre&&pre.length)||(src&&st.t==='ids')?'ids':st.t;
+  const st={kind:src?src.kind:(window._hk||'تطعيم'),t:src&&src.target?src.target.t:pre&&pre.length?'ids':'all',sel:new Set(src&&src.target&&src.target.ids?src.target.ids:(pre||[])),gid:src&&src.target&&src.target.id||'',payer:edit&&edit.cost>0?edit.payer||'':'',next:edit?(edit.next||''):''};
   const PF=(window._pf&&window._pf.k==='health')?window._pf:null;window._pf=null;
   if(PF){st.kind=PF.kind||st.kind;st.t=PF.t||'ids';st.sel=new Set(PF.ids||[]);st.gid=PF.gid||'';st.payer=PF.payer||''}
   window._hk=null;const f=mkSheet(edit?'تعديل سجل صحي':'تطعيم / علاج',`
 <label>النوع</label><div class="chips" id="kd"></div>
 <label for="nm">الاسم</label><input id="nm" type="text" size="1">
-<label>على مين؟</label><div class="seg" id="tg"><button type="button" data-t="ids">رؤوس محددة</button><button type="button" data-t="group">حظيرة</button><button type="button" data-t="all">كل القطيع</button></div>
-<div id="tb1"><div id="pkb"></div></div><div id="tb2" style="display:none"><div class="chips" id="gg"></div></div>
+<label>على مين؟</label><div id="whb"></div>
 <div class="row2"><div><label for="dt">التاريخ</label><input id="dt" type="date"></div><div><label for="nx">الموعد القادم</label><input id="nx" type="date"></div></div>
 <div class="chips" id="nq" style="margin-top:8px"></div><div class="hint vwn" id="vw" role="status"></div>
 <label for="co">التكلفة <small>(اختياري، تضاف كمصروف علاجات في المالية)</small></label><input id="co" class="big-in" style="font-size:calc(24px*var(--fs,1))!important" type="text" inputmode="decimal" placeholder="0" size="1">
@@ -171,28 +173,29 @@ export function openHealth(pre,edit,doneOf){
   const q=x=>f.querySelector(x);
   q('#dt').value=edit?edit.date||today():today();q('#nx').value=edit?(edit.next||''):'';q('#nm').value=src?(src.name||''):'';q('#co').value=edit&&edit.cost?edit.cost:'';q('#nt').value=edit?edit.note||'':'';
   const kds=HKINDS.filter(x=>x[0]!=='مرض').map(([k,i])=>[k,i+' '+k]);const kg=()=>chipsInto(q('#kd'),kds,k=>st.kind===k,k=>{st.kind=k;kg();np.kindChanged()});kg();
-  const gi=H.gr.map(g=>[g.id,g.name]);const gg=()=>chipsInto(q('#gg'),gi,k=>st.gid===k,k=>{st.gid=k;gg()});gg();
-  picker(q('#pkb'),alive(),st.sel);
   const nq=[['30','يتكرر بعد 30 يوم'],['90','3 أشهر'],['180','6 أشهر'],['365','سنة'],['','بدون تكرار']];
   const ng=()=>chipsInto(q('#nq'),nq,k=>q('#nx').value===(k?addDays(q('#dt').value||today(),+k):''),k=>{q('#nx').value=k?addDays(q('#dt').value||today(),+k):'';ng()});ng();q('#nx').onchange=ng;
-  const vw=()=>{q('#vw').textContent=st.kind==='تطعيم'?vWarn(vOf(q('#nm').value),q('#dt').value,edit?edit.id:''):''};q('#dt').onchange=()=>{ng();vw()};
+  const vw=()=>{q('#vw').textContent=st.kind==='تطعيم'?vWarn(vOf(q('#nm').value),q('#dt').value,edit?edit.id:''):''};q('#dt').onchange=()=>{ng();vw();wf.paint()};
   // اختيار لقاح من البرنامج يحط موعده القادم، إلا إذا المستخدم حدد الموعد بنفسه
-  let autoNx='';const np=namePick(q('#nm'),()=>st.kind,()=>{const v=st.kind==='تطعيم'?vOf(q('#nm').value):null,nx=v&&vState(v).nx?vState(v).nx.a:'';if(!edit&&q('#nx').value===autoNx){q('#nx').value=autoNx=nx;ng()}vw();uf.paint()});
-  const uf=useField(np.tip,()=>st.kind==='فحص'?'':q('#nm').value,edit);uf.paint();
-  const paint=()=>{q('#tg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===st.t)));q('#tb1').style.display=st.t==='ids'?'block':'none';q('#tb2').style.display=st.t==='group'?'block':'none';q('#pyb').style.display=num(q('#co').value)>0?'block':'none'};
-  q('#tg').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.t=b.dataset.t;paint()});q('#co').oninput=paint;
-  if(PF){q('#nm').value=PF.name||'';q('#co').value=PF.cost||'';q('#dt').value=PF.date||today();if(PF.next)q('#nx').value=PF.next;ng();np.set();uf.paint()}
+  let autoNx='';const np=namePick(q('#nm'),()=>st.kind,()=>{const v=st.kind==='تطعيم'?vOf(q('#nm').value):null,nx=v&&vState(v).nx?vState(v).nx.a:'';if(!edit&&q('#nx').value===autoNx){q('#nx').value=autoNx=nx;ng()}vw();uf.calc();wf.fill()});
+  const medN=()=>st.kind==='فحص'?'':q('#nm').value,sv0=q('#sv');let wh=null;
+  const uf=doseField(np.tip,medN,edit,()=>wh?wh.n():0),wf=wdField(uf.el,medN,()=>q('#dt').value,edit);
+  const paint=()=>{q('#pyb').style.display=num(q('#co').value)>0?'block':'none'};
+  q('#co').oninput=paint;
+  if(PF){q('#nm').value=PF.name||'';q('#co').value=PF.cost||'';q('#dt').value=PF.date||today();if(PF.next)q('#nx').value=PF.next;ng();np.set();wf.fill()}
+  const t0=st.t==='ids'?{t:'ids',ids:[...st.sel]}:st.t==='group'?{t:'group',id:st.gid}:{t:'all'};
+  // سجل قديم ما تغيرت رؤوسه ينحفظ حتى لو الحظيرة صارت فاضية
+  wh=whoField(q('#whb'),edit?{...t0,keep:JSON.stringify(t0)}:t0,()=>{const n=wh?wh.n():0;sv0.textContent=n?'حفظ على '+nHd(n):'حفظ';if(wh)uf.calc()});sv0.textContent=wh.n()?'حفظ على '+nHd(wh.n()):'حفظ';uf.paint();
   vw();payerPick(q('#py'),st,true);paint();
   q('#sv').onclick=async()=>{
     const er=q('#er');er.textContent='';const nm=canon(st.kind,val(f,'#nm')),cost=num(q('#co').value)||0;
     if(!nm){er.textContent='اختر الاسم.';return}
-    let target;if(st.t==='ids'){if(!st.sel.size){er.textContent='اختر رأس واحد على الأقل.';return}target={t:'ids',ids:[...st.sel]}}
-    else if(st.t==='group'){if(!st.gid){er.textContent='اختر الحظيرة.';return}target={t:'group',id:st.gid}}else target={t:'all'};
+    if(wh.err()){er.textContent=wh.err();return}const target=wh.target();
     if(isPhone(q('#co').value)){er.textContent='التكلفة كأنها رقم جوال، تأكد منها.';return}
     if(cost>0&&!st.payer){er.textContent='اختر مين دفع التكلفة.';return}
     const us=uf.read();if(us.err){er.textContent=us.err;return}
     const date=q('#dt').value||today(),now=Date.now(),id=edit?edit.id:nid('h'),ops=[];
-    const rec={date,kind:st.kind,name:nm,target,cost,payer:cost>0?st.payer:'',next:q('#nx').value||'',nextDone:false,note:val(f,'#nt'),createdAt:edit?edit.createdAt||now:now,expIds:[],...us.rec};ops.push(...us.ops);
+    const rec={date,kind:st.kind,name:nm,target,cost,payer:cost>0?st.payer:'',next:q('#nx').value||'',nextDone:false,note:val(f,'#nt'),createdAt:edit?edit.createdAt||now:now,expIds:[],...us.rec,...wf.read(target,date)};ops.push(...us.ops);
     if(edit&&edit.expIds)edit.expIds.forEach(e=>ops.push(['expenses',e,null]));
     if(cost>0){const ps=payerList(st.payer);ps.forEach((p,i)=>{const eid=nid('x')+i;rec.expIds.push(eid);ops.push(['expenses',eid,{date,desc:st.kind+' '+nm+'، '+targetLabel(rec),amount:splitAmt(cost,ps)[i],payer:p,...(ps.length>1?{grp:'g'+now.toString(36)+'h'}:{}),category:'علاجات وبيطري',createdAt:now+i,src:'herd',healthId:id}])})}
     ops.push(['health',id,rec]);
@@ -213,7 +216,7 @@ export function healthView(){
   const arr=H.he.filter(h=>h.kind!=='مرض'&&(HS.hk==='all'||h.kind===HS.hk)).sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.createdAt||0)-(x.createdAt||0));
   if(!arr.length){v.append(el('div','empty','ما فيه سجلات صحية.'));return v}
   v.append(el('div','grp',arr.length+' سجل، التكلفة '+fmt(arr.reduce((s,h)=>s+(+h.cost||0),0))));
-  arr.forEach(h=>{const r=el('div','row');r.append(el('div','ic',HKI[h.kind]||'💉'));const mn=el('button','main');mn.type='button';mn.append(el('div','d',(h.name||h.kind)),el('div','m',[dstr(h.date),targetLabel(h),usedTxt(h)].filter(Boolean).join('، ')));mn.onclick=()=>h.kind==='مرض'?openSick(null,h):openHealth(null,h);r.append(mn);if(h.cost>0)r.append(el('div','a','−'+fmt(h.cost)));v.append(r)});
+  arr.forEach(h=>{const r=el('div','row');r.append(el('div','ic',HKI[h.kind]||'💉'));const mn=el('button','main');mn.type='button';mn.append(el('div','d',(h.name||h.kind)),el('div','m',[dstr(h.date),targetLabel(h),doseTxt(h),usedTxt(h),h.wdEnd>today()?heldTxt(h):''].filter(Boolean).join('، ')));mn.onclick=()=>h.kind==='مرض'?openSick(null,h):openHealth(null,h);r.append(mn);if(h.cost>0)r.append(el('div','a','−'+fmt(h.cost)));v.append(r)});
   return v;
 }
 
@@ -257,7 +260,7 @@ export function openSick(pre,edit){
   const st={sel:new Set(edit&&edit.target&&edit.target.ids?edit.target.ids:(pre||[])),ds:edit?edit.dstatus||'تحت العلاج':'تحت العلاج',payer:edit&&edit.cost>0?edit.payer||'':''};
   const f=mkSheet(edit?'تعديل حالة مرضية':'تسجيل حالة مرضية',`
 <label for="nm">المرض / الحالة</label><input id="nm" type="text" size="1">
-<label>الرؤوس المصابة</label><div id="pkb"></div>
+<label for="hds">الرؤوس المصابة</label><button id="hds"></button>
 <label for="sy">الأعراض</label><input id="sy" type="text" size="1">
 <label for="tr">العلاج المعطى</label><input id="tr" type="text" size="1">
 <div class="row2"><div><label for="dt">تاريخ الإصابة</label><input id="dt" type="date"></div><div><label for="nx">متابعة بتاريخ</label><input id="nx" type="date"></div></div>
@@ -267,8 +270,8 @@ export function openSick(pre,edit){
 <div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>${edit?'<button class="save alt" id="dl" type="button" style="color:var(--bad)">حذف</button>':''}`);
   const q=x=>f.querySelector(x);
   q('#nm').value=edit?edit.name||'':'';q('#sy').value=edit?edit.symptoms||'':'';q('#tr').value=edit?edit.treat||'':'';q('#dt').value=edit?edit.date:today();q('#nx').value=edit?edit.next||'':'';q('#co').value=edit&&edit.cost?edit.cost:'';
-  picker(q('#pkb'),alive(),st.sel);
-  namePick(q('#nm'),()=>'مرض');const tp=namePick(q('#tr'),()=>'علاج',()=>uf.paint()),uf=useField(tp.tip,()=>q('#tr').value,edit);uf.paint();
+  namePick(q('#nm'),()=>'مرض');const tp=namePick(q('#tr'),()=>'علاج',()=>{uf.calc();wf.fill()},'العلاج'),trN=()=>q('#tr').value,uf=doseField(tp.tip,trN,edit,()=>st.sel.size),wf=wdField(uf.el,trN,()=>q('#dt').value,edit);q('#dt').onchange=()=>wf.paint();
+  headsField(q('#hds'),st.sel,()=>uf.calc());
   const sg=()=>chipsInto(q('#ss'),SKS.map(x=>[x,x]),k=>st.ds===k,k=>{st.ds=k;sg()});sg();
   const paint=()=>{q('#pyb').style.display=num(q('#co').value)>0?'block':'none'};q('#co').oninput=paint;payerPick(q('#py'),st,true);paint();
   q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';const nm=canon('مرض',val(f,'#nm')),cost=num(q('#co').value)||0;
@@ -277,7 +280,7 @@ export function openSick(pre,edit){
     if(cost>0&&!st.payer){er.textContent='اختر مين دفع.';return}
     const us=uf.read();if(us.err){er.textContent=us.err;return}
     const date=q('#dt').value||today(),now=Date.now(),id=edit?edit.id:nid('h'),ops=[...us.ops];
-    const rec={date,kind:'مرض',name:nm,target:{t:'ids',ids:[...st.sel]},symptoms:val(f,'#sy'),treat:canon('علاج',val(f,'#tr')),dstatus:st.ds,cost,payer:cost>0?st.payer:'',next:st.ds==='تحت العلاج'?(q('#nx').value||''):'',nextDone:false,createdAt:edit?edit.createdAt||now:now,expIds:[],...us.rec};
+    const target={t:'ids',ids:[...st.sel]},rec={date,kind:'مرض',name:nm,target,symptoms:val(f,'#sy'),treat:canon('علاج',val(f,'#tr')),dstatus:st.ds,cost,payer:cost>0?st.payer:'',next:st.ds==='تحت العلاج'?(q('#nx').value||''):'',nextDone:false,createdAt:edit?edit.createdAt||now:now,expIds:[],...us.rec,...wf.read(target,date)};
     if(edit&&edit.expIds)edit.expIds.forEach(e=>ops.push(['expenses',e,null]));
     if(cost>0)payerList(st.payer).forEach((p,i,a)=>{const eid=nid('x')+i;rec.expIds.push(eid);ops.push(['expenses',eid,{date,desc:'علاج '+nm+'، '+targetLabel(rec),amount:splitAmt(cost,a)[i],payer:p,...(a.length>1?{grp:'g'+now.toString(36)+'h'}:{}),category:'علاجات وبيطري',createdAt:now+i,src:'herd',healthId:id}])});
     ops.push(['health',id,rec]);
@@ -379,20 +382,20 @@ export function openItem(type,edit,preId){
 <label for="dt">التاريخ</label><input id="dt" type="date"><div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>${edit?'<button class="save alt" id="dl" type="button" style="color:var(--bad)">حذف</button>':''}`:`
 <label for="nm">الاسم</label><input id="nm" type="text" size="1" placeholder="${type==='pharm'?'مثال: بنسلين، إيفرمكتين':'مثال: مغذي، ماكينة تبريد'}">
 <div class="row2"><div><label for="qt">${type==='pharm'?'الكمية المتوفرة':'العدد'}</label><input id="qt" type="text" inputmode="decimal" size="1"></div><div><label for="un">${type==='pharm'?'الوحدة':'القيمة'}</label><input id="un" type="text" size="1" ${type==='pharm'?'placeholder="علبة / مل"':'inputmode="decimal"'}></div></div>
-${type==='pharm'?'<label for="ex">تاريخ الانتهاء</label><input id="ex" type="date">':''}
+${type==='pharm'?'<label for="pk">العلبة فيها كم مل؟ <small>(اختياري، عشان ينحسب الخصم بالجرعة)</small></label><input id="pk" type="text" inputmode="decimal" size="1" placeholder="مثال: 100"><label for="ex">تاريخ الانتهاء</label><input id="ex" type="date">':''}
 <label for="dt">${type==='pharm'?'تاريخ الشراء':'تاريخ الشراء'}</label><input id="dt" type="date">
 <label for="co">${edit?'':'سعر الشراء '}<small>${edit?'':'(اختياري، يضاف مصروف في المالية)'}</small></label>${edit?'':'<input id="co" class="big-in" style="font-size:calc(24px*var(--fs,1))!important" type="text" inputmode="decimal" placeholder="0" size="1"><div id="pyb"><label>مين دفع؟</label><div class="chips" id="py"></div></div>'}
 <div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>${edit?'<button class="save alt" id="dl" type="button" style="color:var(--bad)">حذف</button>':''}`);
   const q=x=>f.querySelector(x);q('#dt').value=edit?edit.date||today():today();
   const sel=new Set(edit&&edit.animalId?[edit.animalId]:(preId?[preId]:[]));
   if(type==='note'){q('#tx').value=edit?edit.text||'':'';picker(q('#pkb'),alive(),sel)}
-  else{q('#nm').value=edit?edit.name||'':'';q('#qt').value=edit?(edit.qty?qf(edit.qty):''):'';q('#un').value=edit?(type==='pharm'?edit.unit||'':edit.value||''):'';if(type==='pharm')q('#ex').value=edit?edit.expiry||'':'';
+  else{q('#nm').value=edit?edit.name||'':'';q('#qt').value=edit?(edit.qty?qf(edit.qty):''):'';q('#un').value=edit?(type==='pharm'?edit.unit||'':edit.value||''):'';if(type==='pharm')q('#ex').value=edit?edit.expiry||'':'';if(type==='pharm')q('#pk').value=edit&&edit.pack?qf(edit.pack):'';
     if(!edit){const paint=()=>{q('#pyb').style.display=num(q('#co').value)>0?'block':'none'};q('#co').oninput=paint;payerPick(q('#py'),st,true);paint()}}
   q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';const date=q('#dt').value||today(),now=Date.now(),id=edit?edit.id:nid('i'),ops=[];let rec;
     if(type==='note'){const tx=val(f,'#tx');if(!tx){er.textContent='اكتب الملاحظة.';return}rec={type,text:tx,date,animalId:[...sel][0]||'',pinned:!!(edit&&edit.pinned),createdAt:edit?edit.createdAt||now:now}}
     else{const nm=val(f,'#nm');if(!nm){er.textContent='اكتب الاسم.';return}const cost=edit?0:(num(q('#co').value)||0);if(cost>0&&!st.payer){er.textContent='اختر مين دفع.';return}
       rec={type,name:nm,qty:num(q('#qt').value)||0,date,createdAt:edit?edit.createdAt||now:now,expIds:edit?edit.expIds||[]:[]};
-      if(type==='pharm'){rec.unit=val(f,'#un');rec.expiry=q('#ex').value||''}else rec.value=num(q('#un').value)||0;
+      if(type==='pharm'){rec.unit=val(f,'#un');rec.expiry=q('#ex').value||'';rec.pack=num(q('#pk').value)||0}else rec.value=num(q('#un').value)||0;
       if(cost>0)payerList(st.payer).forEach((p,i,a)=>{const eid=nid('x')+i;rec.expIds.push(eid);ops.push(['expenses',eid,{date,desc:(type==='pharm'?'شراء دواء ':'شراء ')+nm,amount:splitAmt(cost,a)[i],payer:p,...(a.length>1?{grp:'g'+now.toString(36)+'h'}:{}),category:type==='pharm'?'علاجات وبيطري':'معدات وأجهزة',createdAt:now+i,src:'herd',itemId:id}])})}
     ops.push(['items',id,rec]);q('#sv').disabled=true;try{await commit(ops);closeSheet()}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
   if(edit)q('#dl').onclick=async()=>{if(!await ask('حذف؟'))return;const ops=[['items',edit.id,null]];

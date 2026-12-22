@@ -2,6 +2,7 @@ import { H, HKI, HS, aById, addDays, ageStr, alabel, alive, chipRow, chipsInto, 
 import { closeSheet, showSheet } from './sheets.js';
 import { S, el, fmt, nHd, toast, why, ask, notice } from './partners.js';
 import { openVacc, vAlerts } from './vaccines.js';
+import { heldBy, heldTxt } from './lists.js';
 import { needXlsx } from './export.js';
 import { HCATS, ageClass, amon, births, donut, dstr, openBell, openCat, renderHerd, setSec, shrink, tcol } from './herd-ui.js';
 import { doneHealth, openAnimal, openHealth, openItem, openSick, openWeights, pickOne, summaryReport } from './herd-ops.js';
@@ -289,6 +290,7 @@ export function openAnimalPage(id,tab){
   const chips=el('div','idch');const chip=(t,c)=>chips.append(el('span','idchip'+(c?' '+c:''),t));
   chip(a.sex||'الجنس غير محدد');const m=amon(a.birth);if(m!==null)chip(ageClass(m,sp)+(a.ageEst?' تقريباً':''));chip(sp);
   if(a.status!=='موجود')chip(a.status,'bad');else{const s0=brState(ob);if(s0)chip(s0.t,s0.c)}
+  {const hw=a.status==='موجود'&&heldBy(id,today());if(hw)chip(heldTxt(hw),'hold')}
   if(a.purpose)chip(a.purpose,'dark');
   idt.append(chips);if(a.name||a.tag2)idt.append(el('div','idn',[a.name,a.tag2?'الرقم الثانوي: '+a.tag2:''].filter(Boolean).join('، ')));
   idc.append(idt);f.append(idc);

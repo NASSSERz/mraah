@@ -8,6 +8,7 @@ import { openCredit } from './credits.js';
 import { openForm } from './forms.js';
 import { esc } from './export.js';
 import { agMid, ageClassField, colorChips } from './herd-extra.js';
+import { breedPick, openList, pickField } from './lists.js';
 
 const __fx = [];
 /* ---- data (Firebase) ---- */
@@ -125,7 +126,7 @@ export function payerPick(box,st,withBoth){const items=WHO().map(k=>[k,pn(k)]);i
 export function payerList(p){return p==='AN'||p==='ALL'?PIDS():[p]}
 export const val=(f,s)=>f.querySelector(s).value.trim();
 export function breedList(){return [...new Set(H.an.map(a=>a.breed).filter(Boolean))]}
-export function groupChips(box,st){const items=[['','بدون حظيرة'],...H.gr.map(g=>[g.id,g.name])];const go=()=>chipsInto(box,items,k=>(st.grp||'')===k,k=>{st.grp=k;go()});go()}
+export function groupChips(box,st){const b=el('button');b.id='gpF';box.className='';box.replaceChildren(b);const set=pickField(b,async()=>{const v=await openList({title:'الحظيرة',items:H.gr.map(g=>({id:g.id,label:g.name})),sel:[st.grp||''],all:'بدون حظيرة'});if(v===undefined)return;st.grp=v;go()});const go=()=>set(st.grp?gname(st.grp):'','بدون حظيرة');go()}
 
 /* ---------- add menu ---------- */
 export function herdAddMenu(){
@@ -177,7 +178,7 @@ export function openAddAnimals(mode){
   q('#sx').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.sex=b.dataset.s;paint()});
   q('#pm').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.pm=b.dataset.p;paint()});
   ['#n','#am','#tg'].forEach(s=>q(s).oninput=paint);
-  groupChips(q('#gp'),st);payerPick(q('#py'),st,true);paint();
+  breedPick(q('#br'),()=>st.sp[0]);groupChips(q('#gp'),st);payerPick(q('#py'),st,true);paint();
   q('#sv').onclick=async()=>{
     const er=q('#er');er.textContent='';
     const tags=q('#tg').value.split(/[\s,،;]+/).filter(Boolean);
