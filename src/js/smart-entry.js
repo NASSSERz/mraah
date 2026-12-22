@@ -1,6 +1,7 @@
-import { H, addDays, alabel, alive, chipsInto, commit, mkSheet, nid, payerList, payerPick, pregOf, today, val } from './herd-core.js';
+import { H, addDays, alabel, alive, commit, mkSheet, nid, payerList, payerPick, pregOf, today, val } from './herd-core.js';
 import { BOX, CATS, MEM, el, num, splitAmt, store, why, notice } from './partners.js';
 import { closeSheet, showSheet } from './sheets.js';
+import { listField } from './lists.js';
 import { openBirth } from './herd-features.js';
 import { openHealth, openWeights } from './herd-ops.js';
 import { auth, fc } from './firebase.js';
@@ -81,7 +82,7 @@ export function openSmartExpense(r){
   const st={payer:r.payer||'',cat:r.cat||'أخرى'};
   const f=mkSheet('تأكيد المصروف',`<label for="am">المبلغ</label><input id="am" class="big-in" style="font-size:26px!important" type="text" inputmode="decimal" size="1"><label for="ds">التفاصيل</label><input id="ds" type="text" size="1"><label for="dt">التاريخ</label><input id="dt" type="date"><label>التصنيف</label><div class="chips" id="ct"></div><label>مين دفع؟</label><div class="chips" id="py"></div><div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ المصروف</button>`);
   const q=x=>f.querySelector(x);q('#am').value=r.amount||'';q('#ds').value=r.desc||'';q('#dt').value=r.date||today();
-  const cg=()=>chipsInto(q('#ct'),CATS.map(c=>[c,c]),k=>st.cat===k,k=>{st.cat=k;cg()});cg();payerPick(q('#py'),st,true);
+  listField(q('#ct'),{title:'التصنيف',items:()=>CATS.map(c=>({id:c,label:c})),get:()=>st.cat,set:k=>{st.cat=k}});payerPick(q('#py'),st,true);
   q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';const am=num(q('#am').value);if(!(am>0)){er.textContent='اكتب المبلغ.';return}if(!st.payer){er.textContent='اختر مين دفع.';return}
     const date=q('#dt').value||today(),now=Date.now(),ps=payerList(st.payer);
     q('#sv').disabled=true;try{await commit((()=>{const sp=splitAmt(am,ps);return ps.map((p,i)=>['expenses',nid('x')+i,{date,desc:val(f,'#ds')||st.cat,amount:sp[i],payer:p,...(ps.length>1?{grp:'g'+now.toString(36)}:{}),category:st.cat,createdAt:now+i}])})());closeSheet()}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};

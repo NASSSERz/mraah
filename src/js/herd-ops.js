@@ -1,7 +1,7 @@
-import { H, HKI, HKINDS, HS, SXI, aById, addDays, alabel, alive, breedList, chipRow, chipsInto, commit, dayDiff, emptyArt, gById, groupChips, lastWeights, mkSheet, nDay, nid, payerList, payerPick, picker, pregOf, spArt, spOf, spPick, targetLabel, today, val, byTag } from './herd-core.js';
+import { H, HKI, HKINDS, HS, SXI, aById, addDays, alabel, alive, breedList, chipRow, chipsInto, commit, dayDiff, emptyArt, gById, groupChips, lastWeights, mkSheet, nDay, nid, payerList, payerPick, pregOf, spArt, spOf, spPick, targetLabel, today, val } from './herd-core.js';
 import { vOf, vState, vWarn, vaccProgram } from './vaccines.js';
 import { canon, namePick, qf, stockOps, usedTxt } from './names.js';
-import { breedPick, doseField, doseTxt, headsField, heldBy, heldTxt, wdField, wdPenWarn, wdWarn, whoField } from './lists.js';
+import { breedPick, doseField, doseTxt, headField, headsField, heldTxt, listField, wdField, wdPenWarn, wdWarn, whoField } from './lists.js';
 import { BOX, S, el, fmt, isPhone, nHd, num, splitAmt, store, toast, why, ask, notice } from './partners.js';
 import { closeSheet, showSheet } from './sheets.js';
 import { TI, earTag, openBr, openBreeding, spList } from './herd-features.js';
@@ -14,7 +14,7 @@ export function openSale(pre){
   const st={sel:new Set(pre),pm:'head',mode:'tag',gid:'',cr:false};
   const f=mkSheet('بيع حلال',`
 <div class="seg" id="sm"><button type="button" data-m="tag">رؤوس بأرقامها</button><button type="button" data-m="grp">من عدد الحظيرة</button></div>
-<div id="bx1"><label>اختر الرؤوس المباعة</label><div id="pkb"></div><div class="hint" id="cn"></div></div>
+<div id="bx1"><label for="hds">الرؤوس المباعة</label><button id="hds"></button><div class="hint" id="cn"></div></div>
 <div id="bx2" style="display:none"><label>الحظيرة</label><div class="chips" id="gg"></div><label for="gn">العدد المباع</label><input id="gn" type="text" inputmode="numeric" class="hsr" size="1" placeholder="0"></div>
 <div class="seg" id="pm"><button type="button" data-p="head">سعر الرأس</button><button type="button" data-p="tot">الإجمالي</button></div>
 <label for="am" id="aml">سعر الرأس</label><input id="am" class="big-in" type="text" inputmode="decimal" placeholder="0" size="1"><div class="hint" id="ah"></div>
@@ -24,22 +24,20 @@ export function openSale(pre){
 <div id="cbx" style="display:none"><label for="pn">المدفوع الآن <small>(اختياري)</small></label><input id="pn" type="text" inputmode="decimal" placeholder="0" size="1"><label for="du">تاريخ الاستحقاق <small>(اختياري)</small></label><input id="du" type="date"><div class="hint">المبلغ يتسجل في صفحة المالية، تبويب الآجل، ويدخل الصندوق لما تسدد.</div></div>
 <div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ البيع</button>`);
   const q=s=>f.querySelector(s);q('#dt').value=today();
-  const avail=alive();
   const count=()=>st.mode==='tag'?st.sel.size:Math.floor(num(q('#gn').value))||0;
   const paint=()=>{q('#sm').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===st.mode)));
     q('#pm').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===st.pm)));
     q('#bx1').style.display=st.mode==='tag'?'block':'none';q('#bx2').style.display=st.mode==='grp'?'block':'none';
     const n=count(),a=num(q('#am').value);q('#aml').textContent=st.pm==='head'?'سعر الرأس الواحد':'المبلغ الإجمالي';
-    q('#cn').textContent=st.mode==='tag'?(n?n+' رأس محدد':'ما حددت شي بعد'):'';
+    q('#cn').textContent=st.mode==='tag'?(n?'المختار: '+nHd(n):''):'';
     q('#ah').textContent=a>0&&n?(st.pm==='head'?'الإجمالي '+fmt(a*n)+' لـ '+nHd(n):'سعر الرأس '+fmt(a/n)):''};
   q('#sm').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.mode=b.dataset.m;paint()});
   q('#pm').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.pm=b.dataset.p;paint()});
   q('#am').oninput=paint;q('#gn').oninput=paint;
   const cpaint=()=>{q('#cm').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.c==='1')===st.cr)));q('#cbx').style.display=st.cr?'block':'none'};
   q('#cm').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.cr=b.dataset.c==='1';cpaint()});cpaint();
-  picker(q('#pkb'),avail,st.sel,paint,a=>{const h=heldBy(a.id,today());return h?heldTxt(h):a.breed||''});
-  const gi=H.gr.filter(g=>g.count>0).map(g=>[g.id,g.name+'، '+g.count]);
-  const ggo=()=>chipsInto(q('#gg'),gi,k=>st.gid===k,k=>{st.gid=k;ggo()});ggo();
+  headsField(q('#hds'),st.sel,paint);
+  listField(q('#gg'),{title:'الحظيرة',items:()=>H.gr.filter(g=>g.count>0).map(g=>({id:g.id,label:g.name,sub:nHd(+g.count)+' بدون أرقام'})),get:()=>st.gid,set:k=>{st.gid=k}});
   paint();
   q('#sv').onclick=async()=>{
     const er=q('#er');er.textContent='';const n=count(),a=num(q('#am').value);
@@ -124,8 +122,8 @@ export function openEditAnimal(a){
   const ps=()=>q('#sx').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===st.sex)));ps();
   q('#sx').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.sex=b.dataset.s;ps()});
   const acf=()=>ageClassField(q('#acb'),st,q('#bd'),()=>st.sp[0]);groupChips(q('#gp'),st);breedPick(q('#br'),()=>st.sp[0]);spPick(q('#spk'),st.sp,false,()=>{st.ac='';acf()});colorChips(q('#tcl'),st);q('#bd').onchange=acf;acf();
-  st.pp=a.purpose||'';const pps=[['','بدون'],['تربية','تربية'],['وليمة','وليمة / للذبح'],['للبيع','للبيع'],['فحل','فحل']];const pg=()=>chipsInto(q('#pp'),pps,k=>st.pp===k,k=>{st.pp=k;pg()});pg();
-  const sts=['موجود','مباع','نافق','مذبوح'].map(x=>[x,x]);const go=()=>chipsInto(q('#stc'),sts,k=>st.status===k,k=>{st.status=k;go()});go();
+  st.pp=a.purpose||'';listField(q('#pp'),{title:'الغرض',items:()=>[['تربية','تربية'],['وليمة','وليمة / للذبح'],['للبيع','للبيع'],['فحل','فحل']].map(([id,label])=>({id,label})),get:()=>st.pp,set:k=>{st.pp=k},all:'بدون'});
+  listField(q('#stc'),{title:'الحالة',items:()=>['موجود','مباع','نافق','مذبوح'].map(x=>({id:x,label:x})),get:()=>st.status,set:k=>{st.status=k}});
   q('#sv').onclick=async()=>{const tg=val(f,'#tg');if(tg&&H.an.some(x=>x.id!==a.id&&x.tag===tg&&x.status==='موجود'&&st.status==='موجود')){q('#er').textContent='الرقم '+tg+' مسجل لرأس ثاني.';return}
     if(st.status!==a.status&&/مباع|مذبوح/.test(st.status)){const w=wdWarn([a.id],today());if(w&&!await ask(w+'. تكمل؟'))return}
     if(st.status==='مباع'&&a.status!=='مباع'&&!a.saleId&&!await ask('تغيير الحالة لـ"مباع" من هنا ما يسجل دخل في الصندوق. الأفضل تستخدم زر البيع عشان ينحسب المبلغ. تكمل بدون تسجيل دخل؟'))return;
@@ -172,7 +170,7 @@ export function openHealth(pre,edit,doneOf){
 <div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>${edit?'<button class="save alt" id="dl" type="button" style="color:var(--bad)">حذف السجل</button>':''}`);
   const q=x=>f.querySelector(x);
   q('#dt').value=edit?edit.date||today():today();q('#nx').value=edit?(edit.next||''):'';q('#nm').value=src?(src.name||''):'';q('#co').value=edit&&edit.cost?edit.cost:'';q('#nt').value=edit?edit.note||'':'';
-  const kds=HKINDS.filter(x=>x[0]!=='مرض').map(([k,i])=>[k,i+' '+k]);const kg=()=>chipsInto(q('#kd'),kds,k=>st.kind===k,k=>{st.kind=k;kg();np.kindChanged()});kg();
+  listField(q('#kd'),{title:'النوع',items:()=>HKINDS.filter(x=>x[0]!=='مرض').map(([k])=>({id:k,label:k})),get:()=>st.kind,set:k=>{st.kind=k;np.kindChanged()}});
   const nq=[['30','يتكرر بعد 30 يوم'],['90','3 أشهر'],['180','6 أشهر'],['365','سنة'],['','بدون تكرار']];
   const ng=()=>chipsInto(q('#nq'),nq,k=>q('#nx').value===(k?addDays(q('#dt').value||today(),+k):''),k=>{q('#nx').value=k?addDays(q('#dt').value||today(),+k):'';ng()});ng();q('#nx').onchange=ng;
   const vw=()=>{q('#vw').textContent=st.kind==='تطعيم'?vWarn(vOf(q('#nm').value),q('#dt').value,edit?edit.id:''):''};q('#dt').onchange=()=>{ng();vw();wf.paint()};
@@ -221,19 +219,17 @@ export function healthView(){
 }
 
 /* ---------- breeding ---------- */
-export function pickOne(box,arr,get,set,extra){
-  arr=byTag(arr);box.innerHTML='<div class="pk"></div>';const pk=box.firstChild;
-  const paint=()=>{pk.replaceChildren();[...(extra?[extra]:[]),...arr].forEach(x=>{const l=document.createElement('label');const r=document.createElement('input');r.type='radio';r.checked=get()===x.id;r.onchange=()=>{set(x.id);paint()};l.append(r,document.createTextNode(x.label||((SXI[x.sex]||'')+' '+alabel(x))));if(!x.label)l.append(el('span','sub',x.breed||''));pk.append(l)});if(!arr.length&&!extra)pk.append(el('div','empty','ما فيه خيارات'))};paint();
-}
-
 /* ---------- weights ---------- */
 export function openWeights(pre){
   const arr=(pre&&pre.length?pre.map(aById).filter(Boolean):alive()).sort((x,y)=>String(x.tag||'').localeCompare(String(y.tag||''),undefined,{numeric:true}));
   const lw=lastWeights();
-  const f=mkSheet('تسجيل أوزان',`<label for="dt">التاريخ</label><input id="dt" type="date"><label>الوزن بالكيلو <small>(اترك الفاضي اللي ما انوزن)</small></label><div id="ws"></div><div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ الأوزان</button>`);
+  const f=mkSheet('تسجيل أوزان',`<label for="dt">التاريخ</label><input id="dt" type="date"><div id="wfl"><div class="row2"><div><label>الحظيرة</label><div id="wg"></div></div><div><label for="wq">بحث</label><input id="wq" type="text" size="1" placeholder="رقم الرأس"></div></div></div><label>الوزن بالكيلو <small>(اترك الفاضي اللي ما انوزن)</small></label><div id="ws"></div><div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ الأوزان</button>`);
   const q=x=>f.querySelector(x);q('#dt').value=(window._pwd)||today();window._pwd=null;
   if(!arr.length)q('#ws').append(el('div','empty','ما فيه رؤوس.'));
-  const ins=[];arr.forEach(a=>{const r=el('div','wrow');const s=el('span',null,(SXI[a.sex]||'')+' '+alabel(a));const w=lw[a.id];if(w)s.append(el('small',null,'، آخر '+w[w.length-1].kg));const i=document.createElement('input');i.type='text';i.inputMode='decimal';i.placeholder=w?String(w[w.length-1].kg):'كجم';i.size=1;const pw=window._pwt||{};if(pw[a.id])i.value=pw[a.id];ins.push([a,i]);r.append(s,i);q('#ws').append(r)});
+  const ins=[];arr.forEach(a=>{const r=el('div','wrow');const s=el('span',null,(SXI[a.sex]||'')+' '+alabel(a));const w=lw[a.id];if(w)s.append(el('small',null,'، آخر '+w[w.length-1].kg));const i=document.createElement('input');i.type='text';i.inputMode='decimal';i.placeholder=w?String(w[w.length-1].kg):'كجم';i.size=1;const pw=window._pwt||{};if(pw[a.id])i.value=pw[a.id];ins.push([a,i,r]);r.append(s,i);q('#ws').append(r)});
+  // التصفية تخفي بس، واللي كتبته ينحفظ
+  {let g='';const no=el('div','empty','ما فيه نتائج');q('#ws').append(no);const flt=()=>{const k=q('#wq').value.trim();let n=0;ins.forEach(([a,,r])=>{const on=(!g||(a.groupId||'-')===g)&&(!k||[a.tag,a.name,a.breed].some(y=>y&&String(y).includes(k)));r.style.display=on?'':'none';n+=on});no.style.display=n||!ins.length?'none':''};
+    q('#wq').oninput=flt;listField(q('#wg'),{title:'الحظيرة',items:()=>[...H.gr.map(x=>({id:x.id,label:x.name})),{id:'-',label:'بدون حظيرة'}],get:()=>g,set:v=>{g=v;flt()},all:'الكل'});flt();if(arr.length<9)q('#wfl').style.display='none'}
   q('#sv').onclick=async()=>{const date=q('#dt').value||today(),now=Date.now(),ops=[];let bad=false;
     ins.forEach(([a,i],k)=>{if(!i.value.trim())return;const kg=num(i.value);if(!(kg>0&&kg<300)){bad=true;return}ops.push(['weights',nid('w')+k,{animalId:a.id,date,kg:Math.round(kg*10)/10,createdAt:now+k}])});
     if(bad){q('#er').textContent='فيه وزن غير صحيح.';return}if(!ops.length){q('#er').textContent='اكتب وزن واحد على الأقل.';return}
@@ -272,7 +268,7 @@ export function openSick(pre,edit){
   q('#nm').value=edit?edit.name||'':'';q('#sy').value=edit?edit.symptoms||'':'';q('#tr').value=edit?edit.treat||'':'';q('#dt').value=edit?edit.date:today();q('#nx').value=edit?edit.next||'':'';q('#co').value=edit&&edit.cost?edit.cost:'';
   namePick(q('#nm'),()=>'مرض');const tp=namePick(q('#tr'),()=>'علاج',()=>{uf.calc();wf.fill()},'العلاج'),trN=()=>q('#tr').value,uf=doseField(tp.tip,trN,edit,()=>st.sel.size),wf=wdField(uf.el,trN,()=>q('#dt').value,edit);q('#dt').onchange=()=>wf.paint();
   headsField(q('#hds'),st.sel,()=>uf.calc());
-  const sg=()=>chipsInto(q('#ss'),SKS.map(x=>[x,x]),k=>st.ds===k,k=>{st.ds=k;sg()});sg();
+  listField(q('#ss'),{title:'الحالة',items:()=>SKS.map(x=>({id:x,label:x})),get:()=>st.ds,set:k=>{st.ds=k}});
   const paint=()=>{q('#pyb').style.display=num(q('#co').value)>0?'block':'none'};q('#co').oninput=paint;payerPick(q('#py'),st,true);paint();
   q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';const nm=canon('مرض',val(f,'#nm')),cost=num(q('#co').value)||0;
     if(!nm){er.textContent='اختر اسم المرض.';return}if(!st.sel.size){er.textContent='اختر رأس واحد على الأقل.';return}
@@ -388,7 +384,7 @@ ${type==='pharm'?'<label for="pk">العلبة فيها كم مل؟ <small>(اخ
 <div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>${edit?'<button class="save alt" id="dl" type="button" style="color:var(--bad)">حذف</button>':''}`);
   const q=x=>f.querySelector(x);q('#dt').value=edit?edit.date||today():today();
   const sel=new Set(edit&&edit.animalId?[edit.animalId]:(preId?[preId]:[]));
-  if(type==='note'){q('#tx').value=edit?edit.text||'':'';picker(q('#pkb'),alive(),sel)}
+  if(type==='note'){q('#tx').value=edit?edit.text||'':'';const hs=alive(),a0=aById([...sel][0]);if(a0&&!hs.includes(a0))hs.push(a0);headField(q('#pkb'),'الرأس',hs,()=>[...sel][0]||'',v=>{sel.clear();if(v)sel.add(v)},'بدون رأس')}
   else{q('#nm').value=edit?edit.name||'':'';q('#qt').value=edit?(edit.qty?qf(edit.qty):''):'';q('#un').value=edit?(type==='pharm'?edit.unit||'':edit.value||''):'';if(type==='pharm')q('#ex').value=edit?edit.expiry||'':'';if(type==='pharm')q('#pk').value=edit&&edit.pack?qf(edit.pack):'';
     if(!edit){const paint=()=>{q('#pyb').style.display=num(q('#co').value)>0?'block':'none'};q('#co').oninput=paint;payerPick(q('#py'),st,true);paint()}}
   q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';const date=q('#dt').value||today(),now=Date.now(),id=edit?edit.id:nid('i'),ops=[];let rec;

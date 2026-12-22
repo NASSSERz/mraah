@@ -8,7 +8,7 @@ import { openCredit } from './credits.js';
 import { openForm } from './forms.js';
 import { esc } from './export.js';
 import { agMid, ageClassField, colorChips } from './herd-extra.js';
-import { breedPick, openList, pickField } from './lists.js';
+import { breedPick, listField } from './lists.js';
 
 const __fx = [];
 /* ---- data (Firebase) ---- */
@@ -114,19 +114,11 @@ export function paintFlock(box){
 export function mkSheet(title,html){const f=el('div');f.innerHTML='<div class="shh"><h3></h3><button class="x" type="button" aria-label="إغلاق">'+IC.x+'</button></div>'+html;f.querySelector('h3').textContent=title;f.querySelector('.x').onclick=closeSheet;return f}
 export function chipsInto(box,items,isOn,pick){box.replaceChildren();items.forEach(([k,t])=>{const b=el('button','chip',t);b.type='button';b.setAttribute('aria-pressed',String(isOn(k)));b.onclick=()=>pick(k);box.append(b)})}
 export const byTag=a=>a.slice().sort((x,y)=>!x.tag-!y.tag||String(x.tag||'').localeCompare(String(y.tag||''),undefined,{numeric:true})); // الأصغر أول، وبدون رقم آخر شي
-export function picker(box,arr,sel,onChange,sub){ // multi-select list with search
-  box.innerHTML='<input class="hsr" type="text" placeholder="ابحث برقم الرأس" style="margin:0"><div class="pk"></div>';arr=byTag(arr);
-  const s=box.querySelector('input'),pk=box.querySelector('.pk');
-  const paint=()=>{pk.replaceChildren();const q=s.value.trim();const a=arr.filter(x=>!q||[x.tag,x.name,x.breed].some(y=>y&&String(y).includes(q)));
-    if(!a.length){pk.append(el('div','empty','ما فيه نتائج'));return}
-    a.forEach(x=>{const l=document.createElement('label');const c=document.createElement('input');c.type='checkbox';c.checked=sel.has(x.id);c.onchange=()=>{c.checked?sel.add(x.id):sel.delete(x.id);onChange&&onChange()};l.append(c,document.createTextNode((SXI[x.sex]||'')+' '+alabel(x)));const sb=el('span','sub',sub?sub(x):(x.breed||''));l.append(sb);pk.append(l)})};
-  s.oninput=paint;paint();
-}
-export function payerPick(box,st,withBoth){const items=WHO().map(k=>[k,pn(k)]);if(withBoth&&MEM.length>1)items.push(['ALL',MEM.length===2?'الاثنين حسب الحصص':'كل الشركاء حسب الحصص']);const go=()=>chipsInto(box,items,k=>st.payer===k,k=>{st.payer=k;go()});go()}
+export function payerPick(box,st,withBoth){return listField(box,{title:'مين دفع؟',items:()=>[...WHO().map(k=>({id:k,label:pn(k)})),...(withBoth&&MEM.length>1?[{id:'ALL',label:MEM.length===2?'الاثنين حسب الحصص':'كل الشركاء حسب الحصص'}]:[])],get:()=>st.payer==='AN'?'ALL':st.payer,set:k=>{st.payer=k}})}
 export function payerList(p){return p==='AN'||p==='ALL'?PIDS():[p]}
 export const val=(f,s)=>f.querySelector(s).value.trim();
 export function breedList(){return [...new Set(H.an.map(a=>a.breed).filter(Boolean))]}
-export function groupChips(box,st){const b=el('button');b.id='gpF';box.className='';box.replaceChildren(b);const set=pickField(b,async()=>{const v=await openList({title:'الحظيرة',items:H.gr.map(g=>({id:g.id,label:g.name})),sel:[st.grp||''],all:'بدون حظيرة'});if(v===undefined)return;st.grp=v;go()});const go=()=>set(st.grp?gname(st.grp):'','بدون حظيرة');go()}
+export function groupChips(box,st){return listField(box,{title:'الحظيرة',items:()=>H.gr.map(g=>({id:g.id,label:g.name})),get:()=>st.grp||'',set:k=>{st.grp=k},all:'بدون حظيرة'})}
 
 /* ---------- add menu ---------- */
 export function herdAddMenu(){

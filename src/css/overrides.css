@@ -645,3 +645,5 @@ select{max-width:100%}
 .whn{text-align:right!important;font-weight:600}
 .usef label{display:block;margin:0 4px 6px!important}.usef .row2+div{margin-top:12px}
 :root:not(#z):not(#zz):not(#zzz) .idchip.hold{background:color-mix(in srgb,#D98A1F 18%,var(--card))!important;color:var(--warnT)!important}
+.pkf .cdot,.lsr .cdot{flex:none;width:16px;height:16px}.pkf .cdot{display:inline-block;margin-inline-end:8px;vertical-align:-2px}.pkf:disabled{opacity:.6}
+:root:not(#z):not(#zz):not(#zzz) .sheet .pkf+input{margin-top:10px!important}

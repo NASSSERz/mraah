@@ -1,6 +1,7 @@
 import { BOX, CATS, S, WHO, el, fmt, num, pn, splitAmt, store, toast, why, ask } from './partners.js';
 import { kv, sec } from './finance-view.js';
-import { H, chipsInto, commit, mkSheet, nid, payerList, payerPick, today, val } from './herd-core.js';
+import { listField } from './lists.js';
+import { H, commit, mkSheet, nid, payerList, payerPick, today, val } from './herd-core.js';
 import { dstr } from './herd-ui.js';
 import { closeSheet, head, showSheet } from './sheets.js';
 
@@ -37,8 +38,7 @@ export function openCredit(kind,ed){
 <div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>`);
   const q=x=>f.querySelector(x);q('#dt').value=today();
   if(ed){q('#pt').value=ed.party||'';q('#am').value=ed.total||'';q('#ds').value=ed.desc||'';q('#dt').value=ed.date||today();q('#du').value=ed.due||'';q('#kt').style.display='none'}
-  const paint=()=>{q('#kt').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===st.t)));q('#ptl').textContent=st.t==='recv'?'المشتري':'البائع / الطرف';q('#cb').style.display=st.t==='pay'?'block':'none';
-    chipsInto(q('#cc'),CATS.map(c=>[c,c]),k=>st.cat===k,k=>{st.cat=k;paint()})};
+  const paint=()=>{q('#kt').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===st.t)));q('#ptl').textContent=st.t==='recv'?'المشتري':'البائع / الطرف';q('#cb').style.display=st.t==='pay'?'block':'none'};listField(q('#cc'),{title:'التصنيف',items:()=>CATS.map(c=>({id:c,label:c})),get:()=>st.cat,set:k=>{st.cat=k}});
   q('#kt').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.t=b.dataset.k;paint()});paint();
   q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';const am=num(q('#am').value),party=val(f,'#pt');
     if(!party){er.textContent='اكتب الاسم.';return}if(!(am>0)){er.textContent='اكتب المبلغ.';return}

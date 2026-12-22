@@ -1,9 +1,10 @@
 import { $, FID, WHO, el, fmt, nHd, num, splitAmt, store, toast, why, ask } from './partners.js';
 import { needXlsx } from './export.js';
-import { GEST, H, HS, aById, addDays, alabel, chipsInto, commit, emptyArt, farmSp, mkSheet, nid, pad2, payerList, payerPick, today, val, ymd } from './herd-core.js';
+import { GEST, H, HS, aById, addDays, alabel, commit, emptyArt, farmSp, mkSheet, nid, pad2, payerList, payerPick, today, val, ymd } from './herd-core.js';
 import { openBr } from './herd-features.js';
 import { closeSheet, fitSheet, ov, showSheet } from './sheets.js';
 import { openItem } from './herd-ops.js';
+import { listField } from './lists.js';
 import { TCOL, ageClass, amon, dstr, openBell } from './herd-ui.js';
 
 const __fx = [];
@@ -107,12 +108,12 @@ export const AGC=sp=>sp==='إبل'?['حوار','مفرود','لقي','حق','ج�
 // منتصف الفئة بالأشهر، نستخدمه نقدّر منه تاريخ الولادة إذا ما انعرف
 export function agMid(sp,c){const i=AGC(sp).indexOf(c);if(i<0)return null;if(sp==='إبل')return i*12+6;return [3,9,18,30,42,54][i]}
 export const TCOLS=['أحمر','برتقالي','أصفر','أخضر','أزرق','بنفسجي','وردي','أسود','أبيض'];
-export function colorChips(box,st){box.replaceChildren();box.classList.add('chips','ccol');[['','بدون'],...TCOLS.map(c=>[c,c])].forEach(([k,t])=>{const b=el('button','chip');b.type='button';if(k){const d=el('i','cdot');d.style.background=TCOL[k];b.append(d)}b.append(document.createTextNode(t));b.setAttribute('aria-pressed',String((st.color||'')===k));b.onclick=()=>{st.color=k;colorChips(box,st)};box.append(b)})}
+export function colorChips(box,st){return listField(box,{title:'لون الوسم',items:()=>TCOLS.map(c=>({id:c,label:c,dot:TCOL[c]})),get:()=>st.color||'',set:k=>{st.color=k},all:'بدون لون'})}
 // فئة العمر: تختارها إذا تاريخ الولادة مو معروف. إذا كتبت التاريخ، الفئة تنحسب لحالها
 export function ageClassField(box,st,dateIn,getSp){box.replaceChildren();const sp=getSp(),m=dateIn.value?amon(dateIn.value):null;
   box.append(el('label',null,'فئة العمر'));
   if(dateIn.value){st.ac='';box.append(el('div','hint',m===null?'تاريخ الولادة في المستقبل.':'من تاريخ الولادة: '+ageClass(m,sp)));return}
-  const r=el('div','chips');AGC(sp).forEach(c=>{const b=el('button','chip',c);b.type='button';b.setAttribute('aria-pressed',String(st.ac===c));b.onclick=()=>{st.ac=st.ac===c?'':c;ageClassField(box,st,dateIn,getSp)};r.append(b)});box.append(r,el('div','hint','إذا ما تعرف تاريخ الولادة، اختر الفئة ونحسب تاريخ تقريبي.'))}
+  const r=el('div');r.id='age';box.append(r,el('div','hint','إذا ما تعرف تاريخ الولادة، اختر الفئة ونحسب تاريخ تقريبي.'));listField(r,{title:'فئة العمر',items:()=>AGC(sp).map(c=>({id:c,label:c})),get:()=>st.ac,set:k=>{st.ac=k},all:'غير معروفة'})}
 
 
 /* ================= مستودع الأعلاف ================= */
@@ -146,7 +147,7 @@ export function openFeedForm(edit){
 <div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>${edit?'<button class="save alt" id="dl" type="button" style="color:var(--bad)">حذف الصنف</button>':''}`);
   const q=x=>f.querySelector(x);q('#fnl').innerHTML=['شعير','برسيم','أعلاف مركزة','ذرة','نخالة','تبن','رودس','مكعبات'].map(n=>'<option value="'+n+'">').join('');
   if(edit){q('#nm').value=edit.name||'';q('#q0').value=edit.qty0||'';q('#mn').value=edit.min||''}
-  const ug=()=>chipsInto(q('#un'),FUNITS.map(u=>[u,u]),k=>st.unit===k,k=>{st.unit=k;ug()});ug();
+  listField(q('#un'),{title:'الوحدة',items:()=>FUNITS.map(u=>({id:u,label:u})),get:()=>st.unit,set:k=>{st.unit=k},search:'ابحث أو اكتب وحدة',make:t=>FUNITS.includes(t)?[]:[{id:t,label:'أضف "'+t+'"'}]});
   q('#sv').onclick=async()=>{const nm=val(f,'#nm');if(!nm){q('#er').textContent='اكتب اسم الصنف.';return}
     if(!edit&&feedItems().some(i=>i.name===nm)){q('#er').textContent='الصنف موجود قبل.';return}
     const id=edit?edit.id:nid('i');q('#sv').disabled=true;

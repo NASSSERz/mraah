@@ -25,7 +25,7 @@ def test_credit_purchase_split_by_shares(app):
     app.evaluate("()=>openCredit('pay')");app.fill('#pt','مزرعة');app.fill('#am','3000');app.click('#sv');app.wait_for_timeout(300)
     cid=store(app,'credits')[0]['id']
     app.evaluate("(id)=>openCreditPay(id)",cid);app.fill('#am','1000')
-    app.click('#py .chip:has-text("الاثنين")');app.click('#sv');app.wait_for_timeout(300)
+    _set(app, 'pyF', 'الاثنين');app.click('#sv');app.wait_for_timeout(300)
     ex=store(app,'expenses');assert sorted(e['amount'] for e in ex)==[500,500] and len({e['grp'] for e in ex})==1
 
 def test_convert_existing_sale_to_credit(app):
@@ -83,6 +83,10 @@ def _row(app, name):
     app.locator('.lsw .lsr', has_text=name).first.click(); app.wait_for_timeout(60)
 
 
+def _set(app, field, name):
+    app.click(f'#sheet #{field}'); _row(app, name)
+
+
 def _multi(app, field, *names):
     app.click(f'#sheet #{field}')
     for n in names: app.locator('.lsw .lsr', has_text=n).first.click()
@@ -123,7 +127,7 @@ def test_phone_number_is_not_saved_as_cost(app):
     """التعبئة التلقائية ممكن تحط رقم الجوال في التكلفة"""
     seed(app, ANIMALS); _open_health(app)
     _pick(app, 'الجدري'); app.fill('#sheet #co', '0500000000')
-    app.evaluate("()=>{document.querySelector('#sheet #py button').click();document.querySelector('#sheet #sv').click()}")
+    _set(app, 'pyF', ''); app.click('#sheet #sv')
     app.wait_for_timeout(300)
     assert 'جوال' in app.inner_text('#sheet #er')
     assert store(app, 'health') == [] and store(app, 'expenses') == []
@@ -193,7 +197,7 @@ def test_health_name_is_linked_to_kind(app):
     assert not app.is_visible('#sheet #nm')
     _pick(app, 'الطاعون')
     assert app.input_value('#sheet #nx') == '2027-04-01'          # الموعد من البرنامج
-    app.locator('#sheet #kd .chip', has_text='علاج').click()
+    _set(app, 'kdF', 'علاج')
     assert app.input_value('#sheet #nm') == '' and app.input_value('#sheet #nx') == ''
     assert app.locator('#sheet .npk .chip', has_text='الطاعون').count() == 0
     _pick(app, 'أوكسي تتراسيكلين')
@@ -227,7 +231,7 @@ def test_used_medicine_is_deducted(app):
     qty = lambda: store(app, 'items')[0]['qty']
     seed(app, ANIMALS + PHARM); _open_health(app)
     assert not app.is_visible('#sheet #us')                       # تطعيم بدون دواء من الصيدلية
-    app.locator('#sheet #kd .chip', has_text='علاج').click(); _pick(app, 'أوكسي تتراسيكلين')
+    _set(app, 'kdF', 'علاج'); _pick(app, 'أوكسي تتراسيكلين')
     app.fill('#sheet #us', '5'); app.click('#sheet #sv'); app.wait_for_timeout(150)
     assert 'المتوفر' in app.inner_text('#sheet #er') and qty() == 3 and store(app, 'health') == []
     app.fill('#sheet #us', '٢'); assert 'يبقى في الصيدلية 1' in app.inner_text('#sheet .usef')
@@ -267,7 +271,7 @@ def test_filter_picks_heads(app):
     assert store(app, 'health')[0]['target'] == {'t': 'group', 'id': 'g2'}
     app.evaluate("()=>openHealth(null,H.he[0])"); app.wait_for_timeout(200)
     assert '7' in n() and 'حظيرة B' in app.inner_text('#sheet #fpn')   # التعديل يرجع نفس الاختيار
-    _multi(app, 'fpn', 'الكل'); app.click('#sheet #fsx'); _row(app, 'الإناث'); _multi(app, 'fbr', 'حري')
+    _multi(app, 'fpn', 'الكل'); _set(app, 'fsx', 'الإناث'); _multi(app, 'fbr', 'حري')
     assert 'رأسين' in n() and 'بدون أرقام' in app.inner_text('#sheet #whn')
     _multi(app, 'fex', '#2'); app.click('#sheet #sv'); app.wait_for_timeout(300)
     assert store(app, 'health')[0]['target'] == {'t': 'ids', 'ids': ['f3']}
@@ -282,8 +286,8 @@ def test_empty_filter_is_not_saved(app):
 def test_dose_times_heads_is_deducted(app):
     """جرعة الرأس × عدد الرؤوس ÷ محتوى العلبة"""
     seed(app, FLOCK + PHARM); _open_health(app)
-    app.locator('#sheet #kd .chip', has_text='علاج').click(); _pick(app, 'أوكسي تتراسيكلين')
-    app.click('#sheet #fsx'); _row(app, 'الإناث')
+    _set(app, 'kdF', 'علاج'); _pick(app, 'أوكسي تتراسيكلين')
+    _set(app, 'fsx', 'الإناث')
     app.fill('#sheet #ds1', '5'); assert app.input_value('#sheet #us') == '' and 'العلبة فيها' in app.inner_text('#sheet #ush')
     app.fill('#sheet #ds2', '10'); assert app.input_value('#sheet #us') == '1.5'
     _multi(app, 'fex', '#1'); assert app.input_value('#sheet #us') == '1'      # يتغير مع عدد الرؤوس
@@ -298,7 +302,7 @@ def test_dose_times_heads_is_deducted(app):
 def test_withdrawal_blocks_sale_and_slaughter(app):
     """فترة التحريم تنبه قبل البيع والذبح، وتظل على الرأس لو انتقل من حظيرته"""
     seed(app, FLOCK); _open_health(app)
-    app.locator('#sheet #kd .chip', has_text='علاج').click(); _pick(app, 'بنسلين')
+    _set(app, 'kdF', 'علاج'); _pick(app, 'بنسلين')
     _multi(app, 'fpn', 'حظيرة A'); app.fill('#sheet #wd', '10'); app.click('#sheet #sv'); app.wait_for_timeout(300)
     h = store(app, 'health')[0]
     assert h['wd'] == 10 and sorted(h['wdIds']) == ['f1', 'f2']
@@ -316,7 +320,7 @@ def test_withdrawal_blocks_sale_and_slaughter(app):
     app.click('.dlg .dlgy'); app.wait_for_timeout(300)
     assert app.evaluate("()=>aById('f2').status") == 'مذبوح'
     app.evaluate("()=>openHealth()"); app.wait_for_timeout(200)     # نفس الدواء: المدة تنحط لحالها
-    app.locator('#sheet #kd .chip', has_text='علاج').click(); _pick(app, 'بنسلين')
+    _set(app, 'kdF', 'علاج'); _pick(app, 'بنسلين')
     assert app.input_value('#sheet #wd') == '10'
 
 
@@ -334,3 +338,56 @@ def test_breed_and_pen_lists(app):
     app.click('#sheet #gpF'); _row(app, 'حظيرة B')
     app.click('#sheet #sv'); app.wait_for_timeout(300)
     a = app.evaluate("()=>aById('f1')"); assert a['breed'] == 'سلالة جديدة' and a['groupId'] == 'g2'
+
+
+def test_sale_heads_from_list(app):
+    """البيع: البحث بالسلالة وتحديد النتائج كلها"""
+    seed(app, FLOCK); app.evaluate("()=>openSale([])"); app.wait_for_timeout(200)
+    app.click('#sheet #hds'); app.fill('.lsw .lsq', 'حري'); _row(app, 'حدد النتائج كلها (3)')
+    app.click('.lsw .save'); app.fill('#sheet #am', '500')
+    assert '1,500' in app.inner_text('#sheet #ah') or '1500' in app.inner_text('#sheet #ah')
+    app.click('#sheet #sv'); app.wait_for_timeout(300)
+    assert sorted(store(app, 'income')[0]['animals']) == ['f2', 'f3', 'm1']
+
+
+def test_breeding_from_lists(app):
+    seed(app, FLOCK); app.evaluate("()=>openBreeding()"); app.wait_for_timeout(200)
+    assert app.is_visible('#sheet #rt')
+    app.click('#sheet #fbF'); assert app.locator('.lsw .lsr').count() == 3; _row(app, '#2')
+    _set(app, 'mbF', '#4'); assert not app.is_visible('#sheet #rt')     # الفحل من عندك: رقم الخارجي يختفي
+    _set(app, 'ssF', 'دافع'); app.click('#sheet #sv'); app.wait_for_timeout(300)
+    b = store(app, 'breeding')[0]
+    assert b['femaleId'] == 'f2' and b['maleId'] == 'm1' and b['status'] == 'حامل'
+
+
+def test_finance_form_lists(app):
+    """مين دفع: أكثر من شريك، والصندوق ما يجتمع معهم. والتصنيف ينضاف من القائمة"""
+    app.evaluate("()=>openForm('exp')"); app.wait_for_timeout(200)
+    ids = app.evaluate("()=>[pn(BOX),...PIDS().map(pn)]")
+    app.fill('#sheet #amt', '100'); app.click('#sheet #whoF')
+    on = lambda: app.evaluate("()=>[...document.querySelectorAll('.lsw .lsr[aria-pressed=true] b')].map(x=>x.textContent)")
+    for n in on(): app.locator('.lsw .lsr', has_text=n).first.click()
+    for n in ids[1:3]: app.locator('.lsw .lsr', has_text=n).first.click()
+    assert sorted(on()) == sorted(ids[1:3])
+    app.locator('.lsw .lsr', has_text=ids[0]).first.click(); assert on() == [ids[0]]
+    for n in ids[1:3]: app.locator('.lsw .lsr', has_text=n).first.click()
+    app.click('.lsw .save'); app.click('#sheet #catsF'); app.fill('.lsw .lsq', 'سباكة'); _row(app, 'أضف')
+    app.click('#sheet #save'); app.wait_for_timeout(300)
+    x = store(app, 'expenses'); assert len(x) == 2 and {e['category'] for e in x} == {'سباكة'} and sum(e['amount'] for e in x) == 100
+
+
+def test_weights_filter_keeps_values(app):
+    seed(app, FLOCK + [['animals', f'z{i}', {'tag': str(50 + i), 'sex': 'أنثى', 'groupId': 'g1', 'status': 'موجود'}] for i in range(8)])
+    app.evaluate("()=>openWeights()"); app.wait_for_timeout(200)
+    row = lambda t: app.locator('#sheet .wrow', has_text=t)
+    row('#3').locator('input').fill('40'); _set(app, 'wgF', 'حظيرة A'); assert not row('#3').is_visible()
+    row('#50').locator('input').fill('35'); app.click('#sheet #sv'); app.wait_for_timeout(300)
+    assert sorted((w['animalId'], w['kg']) for w in store(app, 'weights')) == [('f3', 40), ('z0', 35)]
+
+
+def test_edit_animal_lists(app):
+    seed(app, FLOCK); app.evaluate("()=>openEditAnimal(aById('f1'))"); app.wait_for_timeout(200)
+    app.fill('#sheet #bd', ''); app.evaluate("()=>document.querySelector('#sheet #bd').onchange()")
+    _set(app, 'tclF', 'أخضر'); assert app.get_attribute('#sheet #tclF', 'aria-label') == 'لون الوسم: أخضر'
+    _set(app, 'ageF', ''); _set(app, 'ppF', 'للبيع'); app.click('#sheet #sv'); app.wait_for_timeout(300)
+    a = app.evaluate("()=>aById('f1')"); assert a['color'] == 'أخضر' and a['purpose'] == 'للبيع' and a['status'] == 'موجود'

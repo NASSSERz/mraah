@@ -3,6 +3,7 @@ import { closeSheet, showSheet } from './sheets.js';
 import { commit, ymd } from './herd-core.js';
 import { fc } from './firebase.js';
 import { openToCredit } from './credits.js';
+import { openList, pickField } from './lists.js';
 
 const __fx = [];
 /* ---- add / edit form ---- */
@@ -15,10 +16,10 @@ export function openForm(type,e){
 <div class="seg" id="kindrow"><button type="button" data-k="exp">شراء</button><button type="button" data-k="inc">بيع</button><button type="button" data-k="wd">سحب</button></div>
 <label for="amt" id="aml">المبلغ</label><input id="amt" class="big-in" enterkeyhint="done" size="1" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
 <div class="hint" id="ahint"></div>
-<label id="whol"></label><div class="chips" id="who"></div>
+<label id="whol" for="whoF"></label><div id="who"><button id="whoF"></button></div>
 <label for="desc">التفاصيل</label><input id="desc" enterkeyhint="done" size="1" type="text" autocomplete="off">
 <label for="dt">التاريخ</label><input id="dt" type="date">
-<div id="catbox"><label>التصنيف</label><div class="chips" id="cats"></div><input id="catx" size="1" type="text" autocomplete="off" placeholder="اكتب التصنيف" style="display:none"><div id="splitbox" style="display:none"><div class="row2"><div><label for="sf">الأعلاف</label><input id="sf" size="1" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div><div><label for="ss">الرواتب</label><input id="ss" size="1" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div></div><div class="hint" id="shint"></div></div></div>
+<div id="catbox"><label for="catsF">التصنيف</label><button id="catsF"></button><input id="catx" size="1" type="text" autocomplete="off" placeholder="اكتب التصنيف" style="display:none"><div id="splitbox" style="display:none"><div class="row2"><div><label for="sf">الأعلاف</label><input id="sf" size="1" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div><div><label for="ss">الرواتب</label><input id="ss" size="1" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div></div><div class="hint" id="shint"></div></div></div>
 <div class="err" id="err"></div><button class="save" id="save" type="button">حفظ</button>`;
   const q=s=>f.querySelector(s);
   q('#fh').textContent=e?'تعديل العملية':'تسجيل جديد';q('#fx').onclick=closeSheet;
@@ -26,16 +27,17 @@ export function openForm(type,e){
   q('#amt').value=e?(grpRecs.length>1?grpRecs.reduce((s,x)=>s+(+x.amount||0),0):e.amount):'';q('#desc').value=e?e.desc||'':'';q('#dt').value=e?e.date||'':ymd(new Date());
   q('#kindrow').querySelectorAll('button').forEach(b=>b.onclick=()=>{form.k=b.dataset.k;const l=store('who');form.ws=form.k==='inc'?[BOX]:(WHO().includes(l)?[l]:[]);paint()});
   q('#amt').oninput=paint;q('#sf').oninput=paint;q('#ss').oninput=paint;
+  // مين دفع: أكثر من شريك مع بعض، أو الصندوق لحاله
+  const putW=pickField(q('#whoF'),async()=>{const wd=form.k==='wd',one=!!form.edit||wd,v=await openList({title:q('#whol').textContent.split('؟')[0]+'؟',items:(wd?PIDS():WHO()).map(n=>({id:n,label:pn(n),solo:n===BOX})),sel:form.ws,multi:!one});if(v===undefined)return;form.ws=one?[v]:v;paint()});
+  const cats=[],putC=pickField(q('#catsF'),async()=>{const v=await openList({title:'التصنيف',items:cats.map(c=>({id:c,label:c})),sel:[form.cat],search:'ابحث أو اكتب تصنيف جديد',make:t=>cats.includes(t)?[]:[{id:t,label:'أضف "'+t+'"'}]});if(v===undefined)return;form.cat=v;paint();if(v==='أخرى')q('#catx').focus()});
   function paint(){
     const exp=form.k==='exp',wd=form.k==='wd',inc=form.k==='inc';
     if(wd)form.ws=form.ws.filter(x=>x!==BOX).slice(0,1);
     if(inc)form.ws=[BOX];
-    q('#whol').style.display=inc?'none':'block';q('#who').style.display=inc?'none':'flex';
+    q('#whol').style.display=inc?'none':'block';q('#who').style.display=inc?'none':'block';
     q('#kindrow').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===form.k));
     q('#whol').textContent=wd?'مين سحب من الصندوق؟':(form.edit||MEM.length<2)?'مين دفع؟':'مين دفع؟ (تقدر تختار أكثر من شريك)';
-    const w=q('#who');w.replaceChildren();
-    (wd?PIDS():WHO()).forEach(n=>{const b=el('button','chip lg',pn(n));b.type='button';b.setAttribute('aria-pressed',form.ws.includes(n));
-      b.onclick=()=>{if(form.edit&&grpRecs.length>1)return;if(form.edit||wd||n===BOX)form.ws=[n];else{form.ws=form.ws.filter(x=>x!==BOX);form.ws.includes(n)?form.ws=form.ws.filter(x=>x!==n):form.ws.push(n)}paint()};w.append(b)});
+    putW(form.ws.map(pn).join(' و'));q('#whoF').disabled=!!(form.edit&&grpRecs.length>1);
     const a=num(q('#amt').value);
     const multi=form.ws.length>1;
     q('#aml').textContent=multi?'المبلغ الإجمالي':'المبلغ';
@@ -45,9 +47,8 @@ export function openForm(type,e){
       if(form.edit.src==='herd')h.push('مرتبطة بقسم الحلال: تعديل المبلغ هنا ما يغيّر سعر الرأس في سجل الحلال.');
       if(h.length)q('#ahint').textContent=h.join(' ')}
     q('#catbox').style.display=exp?'block':'none';
-    const cs=q('#cats');cs.replaceChildren();
-    const customs=[...new Set(S.exp.map(x=>x.category).filter(x=>x&&!CATS.includes(x)&&(x!=='أعلاف ورواتب'||(form.edit&&form.cat===x))))];
-    [...(form.edit||form.k!=='exp'?[]:['أعلاف ورواتب']),...CATS.filter(c=>c!=='أخرى'),...customs,'أخرى'].forEach(c=>{const b=el('button','chip',c);b.type='button';b.setAttribute('aria-pressed',c===form.cat);b.onclick=()=>{form.cat=c;paint();if(c==='أخرى')q('#catx').focus()};cs.append(b)});
+    cats.length=0;const customs=[...new Set(S.exp.map(x=>x.category).filter(x=>x&&!CATS.includes(x)&&(x!=='أعلاف ورواتب'||(form.edit&&form.cat===x))))];
+    [...(form.edit||form.k!=='exp'?[]:['أعلاف ورواتب']),...CATS.filter(c=>c!=='أخرى'),...customs,'أخرى'].forEach(c=>cats.push(c));putC(form.cat);
     q('#catx').style.display=(exp&&form.cat==='أخرى')?'block':'none';
     const combo=exp&&!form.edit&&form.cat==='أعلاف ورواتب';
     q('#splitbox').style.display=combo?'block':'none';

@@ -10,7 +10,7 @@ let listEnd=null;
 export function listBack(){if(!listEnd)return false;listEnd();try{history.pushState({hs:1},'')}catch(_){}return true}
 const CHEV='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 /* items: [{id,label,sub,bad}]. multi: يرجع مصفوفة. all: سطر "الكل" يفضّي الاختيار. make(q): أسطر إضافية حسب المكتوب. يرجع undefined إذا سكّرها */
-export function openList({title,items,multi,sel=[],all,make,search,empty}){if(listEnd)listEnd();return new Promise(ok=>{
+export function openList({title,items,multi,many,sel=[],all,make,search,empty}){if(listEnd)listEnd();return new Promise(ok=>{
   const back=document.activeElement,cur=new Set(sel),w=el('div','lsw'),b=el('div','lsb'),hd=el('div','lsh'),x=el('button','lsx','إلغاء'),box=el('div','lsl');
   if(back&&back.blur)back.blur();
   b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');b.setAttribute('aria-label',title);b.tabIndex=-1;x.type='button';hd.append(el('b',null,title),x);b.append(hd);
@@ -20,18 +20,25 @@ export function openList({title,items,multi,sel=[],all,make,search,empty}){if(li
   listEnd=end;x.onclick=()=>end();w.onclick=e=>{if(e.target===w)end()};
   let q=null;if(search||make||items.length>9){q=el('input','lsq');q.type='text';q.autocomplete='off';q.placeholder=typeof search==='string'?search:'ابحث';q.setAttribute('aria-label',q.placeholder);b.append(q)}
   const okb=el('button','save');okb.type='button';okb.onclick=()=>end([...cur]);
-  const row=(it,on,fn)=>{const r=el('button','lsr'+(it.make?' mk':''));r.type='button';r.setAttribute('aria-pressed',String(on));const t=el('span','lst');t.append(el('b',null,it.label));if(it.sub)t.append(el('small',null,it.sub));r.append(t);if(it.bad)r.append(el('span','lsbd',it.bad));r.append(el('i','lsc'));r.onclick=fn;box.append(r)};
-  const paint=()=>{box.replaceChildren();const s=q?q.value.trim():'',k=nrm(s),ls=k?items.filter(i=>nrm(i.label+' '+(i.sub||'')).includes(k)):items;
+  const row=(it,on,fn)=>{const r=el('button','lsr'+(it.make?' mk':''));r.type='button';r.setAttribute('aria-pressed',String(on));if(it.dot){const d=el('i','cdot');d.style.background=it.dot;r.append(d)}const t=el('span','lst');t.append(el('b',null,it.label));if(it.sub)t.append(el('small',null,it.sub));r.append(t);if(it.bad)r.append(el('span','lsbd',it.bad));r.append(el('i','lsc'));r.onclick=fn;box.append(r)};
+  const paint=()=>{box.replaceChildren();const s=q?q.value.trim():'',k=nrm(s),ls=k?items.filter(i=>nrm(i.label+' '+(i.sub||'')+' '+(i.key||'')).includes(k)):items;
     if(s&&make)make(s).forEach(i=>row({...i,make:true},false,()=>end(i.id)));
     if(all&&!s)row({label:all},!cur.size,()=>{cur.clear();multi?paint():end('')});
-    ls.forEach(i=>row(i,cur.has(i.id),()=>{if(!multi)return end(i.id);cur.has(i.id)?cur.delete(i.id):cur.add(i.id);paint()}));
+    if(multi&&many&&s&&ls.length>1&&ls.some(i=>!cur.has(i.id)))row({label:'حدد النتائج كلها ('+ls.length+')',make:true},false,()=>{ls.forEach(i=>cur.add(i.id));paint()});
+    // solo: خيار ما يجتمع مع غيره
+    ls.forEach(i=>row(i,cur.has(i.id),()=>{if(!multi)return end(i.id);if(cur.has(i.id))cur.delete(i.id);else{items.forEach(o=>{if(i.solo||o.solo)cur.delete(o.id)});cur.add(i.id)}paint()}));
     if(!box.children.length)box.append(el('div','empty',s?'ما فيه نتائج':empty||'ما فيه خيارات'));
     okb.textContent=cur.size?'تم ('+cur.size+')':all?'تم ('+all+')':'تم'};
   if(q)q.oninput=()=>{paint();box.scrollTop=0};
   b.append(box);if(multi)b.append(okb);w.append(b);document.body.append(w);document.addEventListener('keydown',key,true);if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
   fit();paint();b.focus({preventScroll:true});const on=box.querySelector('[aria-pressed=true]');if(on&&!multi)on.scrollIntoView({block:'center'})})}
 // سطر الخانة نفسه. set(نص، فاضي؟)
-export function pickField(b,open){b.type='button';b.classList.add('pkf');b.setAttribute('aria-haspopup','dialog');const t=el('span'),c=el('i');c.innerHTML=CHEV;b.replaceChildren(t,c);b.onclick=open;return (v,ph)=>{t.textContent=v||ph||'اختر';b.classList.toggle('ph',!v)}}
+export function pickField(b,open){b.type='button';b.classList.add('pkf');b.setAttribute('aria-haspopup','dialog');const t=el('span'),c=el('i');c.innerHTML=CHEV;b.replaceChildren(t,c);b.onclick=open;return (v,ph,dot)=>{t.textContent=v||ph||'اختر';if(dot){const d=el('i','cdot');d.style.background=dot;t.prepend(d)}b.classList.toggle('ph',!v);const r=b.getRootNode(),l=b.id&&r.querySelector&&r.querySelector('label[for="'+b.id+'"]');if(l)b.setAttribute('aria-label',l.textContent.trim()+': '+(v||ph||'اختر'))}}
+// خانة اختيار جاهزة داخل box. items دالة، وget/set للقيمة. ترجع دالة تحديث
+export function listField(box,{title,items,get,set,all,ph,search,make,off}){
+  const b=el('button');b.id=box.id+'F';box.className='';box.replaceChildren(b);const l=box.previousElementSibling;if(l&&l.tagName==='LABEL')l.htmlFor=b.id;
+  const put=pickField(b,async()=>{const v=await openList({title,items:items(),sel:[get()],all,search,make});if(v===undefined)return;set(v);paint()});
+  const paint=()=>{const v=get(),i=items().find(x=>x.id===v);put(i?i.label:v||'',ph||all,i&&i.dot);b.disabled=!!(off&&off())};paint();return paint}
 
 /* ---------- السلالة ---------- */
 const BREEDS={'غنم':['نعيمي','نجدي','حري','بربري','سواكني','رفيدي'],'ماعز':['عارضي','شامي','حجازي','بيشي','جبلي']};
@@ -41,11 +48,11 @@ export function breedPick(inp,spec){const b=el('button');inp.before(b);inp.style
   const paint=()=>set(inp.value.trim());paint();return paint}
 
 /* ---------- على مين؟ ---------- */
-const headItem=a=>({id:a.id,label:(SXI[a.sex]||'')+' '+alabel(a),sub:a.breed||''});
+export const headItem=a=>{const h=heldBy(a.id,today());return {id:a.id,label:(SXI[a.sex]||'')+' '+alabel(a),sub:[a.breed,a.groupId?gname(a.groupId):'',h?heldTxt(h):''].filter(Boolean).join('، '),key:(a.sex||'')+' '+spOf(a)}};
 const headTxt=ids=>!ids.length?'':ids.length===1?alabel(aById(ids[0])):ids.length<=4?ids.map(i=>{const a=aById(i);return a&&a.tag?'#'+a.tag:'بدون رقم'}).join('، '):nHd(ids.length);
 // رؤوس بأرقامها. المختار من قبل يظل في القائمة حتى لو ما عاد موجود
 export function headsField(b,sel,onChange){const paint=()=>set(headTxt([...sel]),'اختر الرؤوس');const set=pickField(b,async()=>{const more=[...sel].map(aById).filter(a=>a&&a.status!=='موجود');
-    const v=await openList({title:'الرؤوس',items:byTag([...alive(),...more]).map(headItem),multi:true,sel:[...sel],search:'ابحث برقم الرأس',empty:'ما فيه رؤوس مسجلة'});if(!v)return;sel.clear();v.forEach(i=>sel.add(i));paint();onChange&&onChange()});paint();return paint}
+    const v=await openList({title:'الرؤوس',items:byTag([...alive(),...more]).map(headItem),multi:true,many:true,sel:[...sel],search:'ابحث برقم أو سلالة أو حظيرة',empty:'ما فيه رؤوس مسجلة'});if(!v)return;sel.clear();v.forEach(i=>sel.add(i));paint();onChange&&onChange()});paint();return paint}
 const WHOM=[['lamb','البهم',()=>alive().filter(a=>{const m=amon(a.birth);return m!==null&&m<6})],['nurs','المرضعات',()=>nursList()],['push','الدافع',()=>alive().filter(a=>pregOf(a.id))],['open','غير الدافع',()=>alive().filter(a=>a.sex==='أنثى'&&!(amon(a.birth)!==null&&amon(a.birth)<6)&&!openBr(a.id))]];
 /* فلتر الرؤوس. يرجع {target(),n(),err()}. بدون فلتر = كل القطيع، وحظيرة وحدة بس = الحظيرة (مع غير المرقّم) */
 export function whoField(box,init,onChange){
@@ -54,7 +61,7 @@ export function whoField(box,init,onChange){
   const q=x=>box.querySelector(x),g=q('#tb2'),paints=[];
   const breeds=()=>breedList().sort((a,b)=>a.localeCompare(b,'ar')),spp=[...new Set(alive().map(spOf))];
   const fld=(id,lb,items,set,o={})=>{const w=el('div','whf'),l=el('label',null,lb),b=el('button');b.id=id;l.htmlFor=id;w.append(l,b);g.append(w);
-    const put=pickField(b,async()=>{const it=items(),v=await openList({title:lb,items:it,multi:true,sel:[...set],all:o.all||'الكل',search:o.search,empty:o.empty});if(!v)return;set.clear();v.forEach(i=>set.add(i));if(set!==F.ex)F.ex.clear();paint()});
+    const put=pickField(b,async()=>{const it=items(),v=await openList({title:lb,items:it,multi:true,many:!!o.search,sel:[...set],all:o.all||'الكل',search:o.search,empty:o.empty});if(!v)return;set.clear();v.forEach(i=>set.add(i));if(set!==F.ex)F.ex.clear();paint()});
     paints.push(()=>{const m=Object.fromEntries(items().map(i=>[i.id,i.label]));put(set.size?(set.size<=3?[...set].map(i=>m[i]||gname(i)).join('، '):set.size+' مختارة'):'',o.all||'الكل')})};
   const base=()=>{const who=[...F.who].map(k=>new Set(WHOM.find(x=>x[0]===k)[2]().map(a=>a.id)));return alive().filter(a=>(!F.sex||a.sex===F.sex)&&(!F.sp.size||F.sp.has(spOf(a)))&&(!F.br.size||F.br.has(a.breed))&&(!F.pen.size||F.pen.has(a.groupId||'-'))&&(!who.length||who.some(s=>s.has(a.id))))};
   {const w=el('div','whf'),l=el('label',null,'الجنس'),b=el('button');b.id='fsx';l.htmlFor='fsx';w.append(l,b);g.append(w);const put=pickField(b,async()=>{const v=await openList({title:'الجنس',items:[{id:'أنثى',label:'الإناث'},{id:'ذكر',label:'الذكور'}],sel:[F.sex],all:'الكل'});if(v===undefined)return;F.sex=v;F.ex.clear();paint()});paints.push(()=>put(F.sex==='أنثى'?'الإناث':F.sex==='ذكر'?'الذكور':'','الكل'))}
@@ -74,6 +81,9 @@ export function whoField(box,init,onChange){
   return {target,n,err:()=>init&&init.keep&&JSON.stringify(target())===init.keep?'':F.mode==='ids'?(F.sel.size?'':'اختر رأس واحد على الأقل.'):n()?'':'ما فيه رؤوس بهذا الاختيار.'}}
 export function targetIds(t){t=t||{};return t.t==='ids'?t.ids||[]:alive().filter(a=>t.t==='all'||a.groupId===t.id).map(a=>a.id)}
 export function targetN(t){t=t||{};return targetIds(t).length+(t.t==='ids'?0:H.gr.filter(g=>t.t==='all'||g.id===t.id).reduce((s,g)=>s+(+g.count||0),0))}
+
+// رأس واحد من قائمة
+export const headField=(box,title,arr,get,set,all)=>listField(box,{title,items:()=>byTag(arr).map(headItem),get,set,all,search:'ابحث برقم الرأس'});
 
 /* ---------- الجرعة والخصم من الصيدلية ---------- */
 const uk=x=>nrm(x&&x.unit).toLowerCase(),isBox=x=>/علب|عبو|قارور|زجاج|بطل|كرتون/.test(uk(x)),isL=x=>/^(ليتر|لتر|l)$/.test(uk(x));

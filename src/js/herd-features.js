@@ -1,11 +1,11 @@
-import { H, HKI, HS, aById, addDays, ageStr, alabel, alive, chipRow, chipsInto, commit, dayDiff, farmSp, gestOf, gname, lastWeights, mkSheet, nDay, nid, openWean, pregOf, spArt, spOf, targetLabel, today, val, weanLeft } from './herd-core.js';
+import { H, HKI, HS, aById, addDays, ageStr, alabel, alive, chipRow, commit, dayDiff, farmSp, gestOf, gname, lastWeights, mkSheet, nDay, nid, openWean, pregOf, spArt, spOf, targetLabel, today, val, weanLeft } from './herd-core.js';
 import { closeSheet, showSheet } from './sheets.js';
 import { S, el, fmt, nHd, toast, why, ask, notice } from './partners.js';
 import { openVacc, vAlerts } from './vaccines.js';
-import { heldBy, heldTxt } from './lists.js';
+import { headField, heldBy, heldTxt, listField } from './lists.js';
 import { needXlsx } from './export.js';
 import { HCATS, ageClass, amon, births, donut, dstr, openBell, openCat, renderHerd, setSec, shrink, tcol } from './herd-ui.js';
-import { doneHealth, openAnimal, openHealth, openItem, openSick, openWeights, pickOne, summaryReport } from './herd-ops.js';
+import { doneHealth, openAnimal, openHealth, openItem, openSick, openWeights, summaryReport } from './herd-ops.js';
 import { colorChips, feedItems, feedLow, feedQty, openFeedItem } from './herd-extra.js';
 import { saveFile } from './finance-view.js';
 import { fnm } from './firebase.js';
@@ -42,7 +42,7 @@ export function openDafe(femaleId,edit){
 export function openBreeding(femaleId,edit){
   const st={f:edit?edit.femaleId:femaleId||'',m:edit?edit.maleId||'':'',s:edit?edit.status:'مقرعة'};
   const f=mkSheet(edit?'تعديل التقريع':'تسجيل تقريع',`<label>الأنثى</label><div id="fb"></div><label>الفحل</label><div id="mb"></div>
-<label for="rt">رقم الفحل إذا خارجي <small>(اختياري)</small></label><input id="rt" type="text" size="1" placeholder="مثال: 12">
+<div id="rtw"><label for="rt">رقم الفحل إذا خارجي <small>(اختياري)</small></label><input id="rt" type="text" size="1" placeholder="مثال: 12"></div>
 <label for="dt">تاريخ التقريع</label><input id="dt" type="date">
 ${edit&&!['مقرعة','حامل'].includes(edit.status)?'':'<label>الحالة</label><div class="chips" id="ss"></div>'}
 <div class="hint" id="exh" style="text-align:right"></div>
@@ -51,9 +51,12 @@ ${edit&&!['مقرعة','حامل'].includes(edit.status)?'':'<label>الحالة
   const exp=()=>addDays(q('#dt').value||today(),gestOf(st.f));
   const hint=()=>{q('#exh').textContent=st.f?'الولادة المتوقعة: '+dstr(exp())+' (بعد '+nDay(gestOf(st.f))+' من التقريع)':''};
   q('#dt').onchange=hint;
-  const ss=q('#ss');if(ss){const paint=()=>chipsInto(ss,[['مقرعة','مقرّعة (ما تأكد الحمل)'],['حامل','دافع (الحمل مؤكد)']],k=>st.s===k,k=>{st.s=k;paint()});paint()}
+  const ss=q('#ss');if(ss){listField(ss,{title:'الحالة',items:()=>[{id:'مقرعة',label:'مقرّعة (ما تأكد الحمل)'},{id:'حامل',label:'دافع (الحمل مؤكد)'}],get:()=>st.s,set:k=>{st.s=k}})}
   const fem=alive().filter(a=>a.sex==='أنثى'&&(!openBr(a.id)||a.id===st.f)),mal=alive().filter(a=>a.sex==='ذكر');
-  pickOne(q('#fb'),fem,()=>st.f,v=>{st.f=v;hint()});pickOne(q('#mb'),mal,()=>st.m,v=>st.m=v,{id:'',label:'غير معروف / فحل خارجي'});hint();
+  // المسجل من قبل يظل ظاهر حتى لو انباع
+  [[fem,st.f],[mal,st.m]].forEach(([l,id])=>{const a=id&&aById(id);if(a&&!l.includes(a))l.push(a)});
+  const rt=()=>{q('#rtw').style.display=st.m?'none':''};
+  headField(q('#fb'),'الأنثى',fem,()=>st.f,v=>{st.f=v;hint()});headField(q('#mb'),'الفحل',mal,()=>st.m,v=>{st.m=v;rt()},'غير معروف / فحل خارجي');rt();hint();
   q('#sv').onclick=async()=>{if(!st.f){q('#er').textContent='اختر الأنثى.';return}
     const id=edit?edit.id:nid('b'),date=q('#dt').value||today(),rec={femaleId:st.f,maleId:st.m,ramTag:st.m?'':val(f,'#rt'),date,expected:exp(),status:st.s,note:val(f,'#nt'),createdAt:edit?edit.createdAt||Date.now():Date.now()};
     if(st.s==='حامل'&&!(edit&&edit.confirmedAt))rec.confirmedAt=today();
