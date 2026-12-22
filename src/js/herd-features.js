@@ -1,4 +1,5 @@
 import { svgOf } from './icons.js';
+import { headActs, headHero } from './head-hero.js';
 import { openList } from './lists.js';
 import { H, HKI, HS, aById, addDays, ageStr, alabel, alive, chipRow, commit, dayDiff, farmSp, gestOf, gname, lastWeights, mkSheet, nDay, nid, openWean, pregOf, spArt, spOf, targetLabel, today, val, weanLeft } from './herd-core.js';
 import { closeSheet, nextSheet, showSheet } from './sheets.js';
@@ -270,50 +271,42 @@ export function openAnimalPage(id,tab){
   tab=tab||(fem?'prod':'vacc');if(tab==='mate'&&fem&&ob&&ob.status==='حامل')tab='preg';
   const reopen=()=>{nextSheet(()=>openAnimalPage(id,tab),'same')};
   const f=el('div','apg');const col=tcol(a);
-  // ===== رأس الصفحة: صورة/وسم بعرض كامل مع أزرار زجاجية =====
   const ic=n=>'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+n+'</svg>';
-  const hero=el('div','ahero');hero.style.setProperty('--tc2',col);{const sb=el('div','astb');sb.style.background=col;hero.append(sb)}
-  if(a.photo){const im=new Image();im.src=a.photo;im.alt='صورة الرأس';im.className='hph';hero.append(im);hero.classList.add('hasph');
-    {const sb=hero.querySelector('.astb');const fn=e=>{if(!hero.isConnected){document.removeEventListener('scroll',fn,true);return}const t=e.target;if(!t||!t.contains||!t.contains(hero))return;const st=t===document?window.scrollY:t.scrollTop;sb.classList.toggle('on',st>hero.offsetHeight-90)};document.addEventListener('scroll',fn,true)}}
-  else{const art=el('div','hart');art.innerHTML=spArt(sp);hero.append(art);const et=earTag(a.tag,col);et.classList.add('hetag');hero.append(et)}
-  const hb=el('div','hbar');const cl=el('button','glass');cl.type='button';cl.setAttribute('aria-label','رجوع');cl.innerHTML=ic('<path d="M5 12h14M13 6l6 6-6 6"/>');cl.onclick=closeSheet;
-  const more=el('button','glass');more.type='button';more.setAttribute('aria-label','خيارات الرأس');more.innerHTML=ic('<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>');more.onclick=()=>openAnimal(id,tab);
-  hb.append(cl,more);hero.append(hb);
-  const hf=el('div','hfoot');
-  const cam=el('label','glass');cam.setAttribute('aria-label','تغيير الصورة');cam.innerHTML=ic('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>');const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.hidden=true;cam.append(fi);
-  fi.onchange=async()=>{const fl=fi.files[0];if(!fl)return;try{const d=await shrink(fl);await commit([['animals',id,{photo:d},true]]);reopen()}catch(e){notice('ما انحفظت الصورة. '+why(e&&e.code))}};
-  const lf=el('div','hfl');lf.append(cam);if(a.photo){const rm=el('button','glass');rm.type='button';rm.setAttribute('aria-label','حذف الصورة');rm.innerHTML=ic('<path d="M6 6l12 12M18 6 6 18"/>');rm.onclick=async()=>{if(!await ask('حذف الصورة؟'))return;try{await commit([['animals',id,{photo:''},true]]);reopen()}catch(e){}};lf.append(rm)}
-  if(a.buyPrice){const pb=el('div','hprice');pb.append(el('small',null,'سعر الشراء'),el('b',null,fmt(a.buyPrice)+' ريال'));hf.append(pb)}else hf.append(el('span'));
-  hf.append(lf);hero.append(hf);f.append(hero);
-  // ===== بطاقة الهوية =====
-  const idc=el('div','aidc');if(a.photo){const et=earTag(a.tag,col);et.classList.add('idtag');idc.append(et)}
-  const idt=el('div','idt');idt.append(el('h2',null,a.breed||sp));
+  const art=el('div','snart');art.innerHTML=spArt(sp);
+  const size=headHero(f,{photo:a.photo,art,tag:earTag(a.tag,col),col,title:a.breed||sp,sub:[a.name,a.tag?'رقم '+a.tag:'بدون رقم',a.tag2?'الثانوي '+a.tag2:''].filter(Boolean).join('، '),onBack:closeSheet,onMore:()=>openAnimal(id,tab)});
+  const w=el('div','snw');f.append(w);
+  // ===== الشرائح =====
   const chips=el('div','idch');const chip=(t,c)=>chips.append(el('span','idchip'+(c?' '+c:''),t));
   chip(a.sex||'الجنس غير محدد');const m=amon(a.birth);if(m!==null)chip(ageClass(m,sp)+(a.ageEst?' تقريباً':''));chip(sp);
   if(a.status!=='موجود')chip(a.status,'bad');else{const s0=brState(ob);if(s0)chip(s0.t,s0.c)}
   {const hw=a.status==='موجود'&&heldBy(id,today());if(hw)chip(heldTxt(hw),'hold')}
   if(a.purpose)chip(a.purpose,'dark');
-  idt.append(chips);if(a.name||a.tag2)idt.append(el('div','idn',[a.name,a.tag2?'الرقم الثانوي: '+a.tag2:''].filter(Boolean).join('، ')));
-  idc.append(idt);f.append(idc);
+  w.append(chips);
+  // ===== الأزرار السريعة =====
+  const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.hidden=true;
+  fi.onchange=async()=>{const fl=fi.files[0];if(!fl)return;try{const d=await shrink(fl);await commit([['animals',id,{photo:d},true]]);reopen()}catch(e){notice('ما انحفظت الصورة. '+why(e&&e.code))}};
+  // نفتح النموذج، وبعد الحفظ أو الرجوع نرجع لنفس الصفحة والتبويب
+  const go=(fn,t)=>{nextSheet(fn);window.__retAnimal=id;window.__retTab=t||tab};const live=a.status==='موجود';
+  w.append(headActs([[a.photo?'تغيير الصورة':'صورة','camera',fi],live&&['تطعيم','syringe',()=>go(()=>{window._hk='تطعيم';openHealth([id])},'vacc')],live&&['علاج','pill',()=>go(()=>{window._hk='علاج';openHealth([id])},'sick')],live&&['وزن','scale',()=>go(()=>openWeights([id]),'weight')],
+    live&&fem&&(ob&&ob.status==='حامل'?['ولادة','bottle',()=>go(()=>openBirth(ob),'births')]:!ob&&['تقريع','rings',()=>go(()=>openBreeding(id),'mate')])]));
   // ===== المعلومات =====
   const lw=lastWeights()[id];
-  const info=el('div','astats');const bx=(l,v,cls,svg)=>{const x=el('div','ib'+(cls?' '+cls:''));const ii=el('span','sic');ii.innerHTML=ic(svg||'<circle cx="12" cy="12" r="3"/>');const tx=el('div','stx');tx.append(el('small',null,l),el('b',null,v));x.append(ii,tx);info.append(x);return x};
+  const info=el('div','sni'),rel=el('div','sni rows');const bx=(l,v,cls,svg,fn)=>{const x=el(fn?'button':'div','snc'+(cls?' '+cls:''));const ii=el('span','sic');ii.innerHTML=ic(svg);const tx=el('div','stx');tx.append(el('small',null,l),el('b',null,v));x.append(ii,tx);if(fn){x.type='button';x.onclick=fn;const c=el('span','snv');c.innerHTML=ic('<path d="m14 6-6 6 6 6"/>');x.append(c)}(fn?rel:info).append(x);return x};
   const IC_CAL='<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',IC_CLK='<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',IC_BARN='<path d="M3.5 11 12 4l8.5 7v9.5h-17z"/><path d="M9 20.5v-6h6v6"/>',IC_W='<path d="M12 4v16M6 20h12M5 7.5h14"/><path d="m7 7.5-3 6.5h6zM17 7.5l-3 6.5h6z"/>',IC_B='<path d="M10 2.5h4M10.5 2.5v3M13.5 2.5v3"/><rect x="8" y="5.5" width="8" height="16" rx="2.5"/>',IC_P='<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>';
   bx('تاريخ الولادة',a.birth?(a.ageEst?'تقريبي، '+dstr(a.birth):dstr(a.birth)):'—','',IC_CAL);
   bx('العمر',m===null?'—':ageStr(a.birth),'',IC_CLK);
   bx('الحظيرة',gname(a.groupId),'',IC_BARN);
   if(lw)bx('آخر وزن',lw[lw.length-1].kg+' كجم','',IC_W);
-  if(a.birth&&a.status==='موجود'){if(a.weanedAt)bx('الفطام','انفطم '+dstr(a.weanedAt),'',IC_B);else{const wd=weanLeft(a);if(wd!==null&&wd<=60){const w=bx('الفطام',wd<0?'متأخر '+nDay(-wd):wd===0?'اليوم':'بعد '+nDay(wd),wd<=0?'st bad':'',IC_B);w.classList.add('lnk');w.onclick=()=>openWean(a,()=>openAnimalPage(a.id))}}}
-  if(a.src==='ولادة'||a.motherId||a.fatherId){const mo=aById(a.motherId),fa=aById(a.fatherId);if(mo){const x=bx('الأم',alabel(mo),'',IC_P);x.classList.add('lnk');x.onclick=()=>{nextSheet(()=>openAnimalPage(mo.id))}}if(fa){const x=bx('الأب',alabel(fa),'',IC_P);x.classList.add('lnk');x.onclick=()=>{nextSheet(()=>openAnimalPage(fa.id))}}}
-  f.append(info);
+  if(a.birth&&a.status==='موجود'){if(a.weanedAt)bx('الفطام','انفطم '+dstr(a.weanedAt),'',IC_B);else{const wd=weanLeft(a);if(wd!==null&&wd<=60){bx('الفطام',wd<0?'متأخر '+nDay(-wd):wd===0?'اليوم':'بعد '+nDay(wd),wd<=0?'bad':'',IC_B,()=>openWean(a,()=>openAnimalPage(a.id)))}}}
+  if(a.src==='ولادة'||a.motherId||a.fatherId){const mo=aById(a.motherId),fa=aById(a.fatherId);if(mo)bx('الأم',alabel(mo),'',IC_P,()=>nextSheet(()=>openAnimalPage(mo.id)));if(fa)bx('الأب',alabel(fa),'',IC_P,()=>nextSheet(()=>openAnimalPage(fa.id)));}
+  if(a.buyPrice)bx('سعر الشراء',fmt(a.buyPrice)+' ريال','','<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M14.5 9.5c-.5-1-4.5-1.3-4.5.6 0 2.2 4.6 1 4.6 3.4 0 1.900-4.300 1.700-4.900.4"/>');
+  w.append(el('h3','sns','المعلومات'),info);if(rel.children.length)w.append(rel);w.append(el('h3','sns','السجلات'));
   const kids=H.an.filter(x=>fem?x.motherId===id:x.fatherId===id);
   const tabs=fem?[['prod','إنتاجها'],['births','الولادات'],['mate','التقريع'],['preg','الدافع'],['vacc','التطعيم'],['sick','المرض والعلاج'],['weight','الأوزان'],['health','الوقائية'],['notes','ملاحظات']]
                :[['vacc','التطعيم'],['sick','المرض والعلاج'],['prod','إنتاجه'],['mate','التقريع'],['weight','الأوزان'],['health','الوقائية'],['notes','ملاحظات']];
   const tb=el('div','atabs');const body=el('div','abody');
   const mine=fn=>H.he.filter(h=>fn(h)&&(h.target&&(h.target.t==='all'||(h.target.t==='ids'&&(h.target.ids||[]).includes(id))||(h.target.t==='group'&&h.target.id===a.groupId)))).sort((x,y)=>(y.date||'').localeCompare(x.date||''));
   const rowsOf=(arr,fn,empty)=>{arr.length?arr.forEach(x=>body.append(fn(x))):body.append(el('div','empty',empty||'ما فيه شي مسجل'))};
-  // نفتح النموذج، وبعد الحفظ أو الرجوع نرجع لنفس الصفحة والتبويب
-  const go=fn=>{nextSheet(fn);window.__retAnimal=id;window.__retTab=tab};
   const hrow=h=>{const r=el('button','arow');r.type='button';r.append(el('span',null,(HKI[h.kind]||'💉')+' '+(h.name||h.kind)),el('small',null,dstr(h.date)+(h.next&&!h.nextDone?'، القادم '+dstr(h.next):'')+(h.dstatus?'، '+h.dstatus:'')));r.onclick=()=>go(()=>h.kind==='مرض'?openSick(null,h):openHealth(null,h));return r};
   const addBtn=(t,fn)=>{const b=el('button','bigbtn',t);b.type='button';b.onclick=()=>go(fn);body.append(b)};
   const brRow=b=>{const r=el('button','arow');r.type='button';const s=brState(b);r.append(el('span',null,(fem?'':alabel(aById(b.femaleId))+'، ')+(s?s.t:brl(b.status))+(b.kidsTotal?'، '+nHd(b.kidsTotal):'')),el('small',null,'تقريع '+dstr(b.date)));r.onclick=()=>{openBreedActions(b)};return r};
@@ -390,7 +383,7 @@ export function openAnimalPage(id,tab){
       const nt=kids.filter(k=>!k.tag&&k.status==='موجود');if(nt.length){body.append(el('div','grp','بدون رقم'));nt.forEach(k=>body.append(kidRow(k)))}}
   };
   tabs.forEach(([k,t])=>{const b=el('button','atab',t);b.type='button';b.dataset.t=k;b.onclick=()=>{if(tab===k)return;tab=k;paint();rise(body)};tb.append(b)});
-  f.append(tb,body);paint();showSheet(f,true);
+  w.append(tb,body);paint();showSheet(f,true);size();
   setTimeout(()=>{const c=tb.querySelector('[aria-pressed=true]');c&&c.scrollIntoView({block:'nearest',inline:'center'})},50);
 }
 

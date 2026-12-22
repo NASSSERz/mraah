@@ -4,6 +4,9 @@ import { TI } from './herd-features.js';
 /* ================= أيقونات التطبيق =================
    كل أيقونة مرسومة بنفس الخط. الرموز اللي في النصوص (💉 🧾 …) مفاتيح تتحول لأيقونة وقت الرسم */
 const P={
+ dots:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+ camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ image:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 4 3 3-2.5 4.5 3.5"/>',
  pill:'<rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="m9.2 9.2 5.6 5.6"/>',
  pin:'<path d="M9 3h6l-1 6 3 3.5H7L10 9zM12 12.5V21"/>',
  cart:'<path d="M3 4h2.5l2.3 11h10l2-8H6.3"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>',

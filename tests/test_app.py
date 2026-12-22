@@ -565,3 +565,57 @@ def test_one_identity(app):
     app.evaluate("()=>closeSheet()"); app.wait_for_timeout(350)
     for js in ("setSec('home')", "openCat('vacc')", "openCat2('more')", "openCat2('rep')", "openCat2('store')", "setSec('more')", "setSec('fin')", "setSec('flock')"):
         app.evaluate("j=>{window.eval(j)}", js); app.wait_for_timeout(380); assert app.evaluate(EMO) == [], js
+
+
+def test_top_never_blurred(app):
+    """شروط الآيفون عشان ما يغبّش العنوان: ما فيه black-translucent، وشريط ثابت مصمت بعرض الشاشة فوق كل شي"""
+    assert app.locator('meta[name="apple-mobile-web-app-status-bar-style"]').get_attribute('content') == 'default'
+    app.set_viewport_size({'width': 393, 'height': 852}); seed(app, FLOCK)
+    app.evaluate("()=>{Object.defineProperty(navigator,'standalone',{value:true,configurable:true});applyFs()}")
+    STRIP = """()=>{const s=document.querySelector('#sbar'),c=getComputedStyle(s),r=s.getBoundingClientRect();s.style.pointerEvents='auto';
+      const top=document.elementFromPoint(innerWidth/2,4)===s;s.style.pointerEvents='';
+      return [c.position,c.visibility,+c.opacity,/^rgb\\(/.test(c.backgroundColor),r.top===0&&r.width>=innerWidth*.95&&r.height>10,top]}"""
+    ok = ['fixed', 'visible', 1, True, True, True]
+    for js in ("setSec('home')", "openCat('vacc')", "openHealth()", "closeSheet();herdAddMenu()", "setSec('fin')"):
+        app.evaluate("j=>{window.eval(j)}", js); app.wait_for_timeout(420); assert app.evaluate(STRIP) == ok, js
+    app.keyboard.press('Escape'); app.reload(); app.wait_for_timeout(500); assert app.evaluate(STRIP) == ok, 'شاشة الدخول'
+
+
+def test_header_spacing_by_install(app):
+    """التركيب الجديد: العنوان ملاصق للساعة. القديم: ينزل تحت منطقة التغبيش"""
+    app.set_viewport_size({'width': 393, 'height': 852}); seed(app, FLOCK)
+    app.evaluate("()=>{Object.defineProperty(navigator,'standalone',{value:true,configurable:true});applyFs();setSec('home')}")
+    app.wait_for_timeout(400); T = "()=>[...document.querySelectorAll('.topbar')].flatMap(x=>[...x.querySelectorAll('button')]).find(x=>x.offsetHeight).getBoundingClientRect().top"
+    assert 5 < app.evaluate(T) < 20
+    app.context.new_cdp_session(app).send('Emulation.setSafeAreaInsetsOverride', {'insets': {'top': 62}})
+    app.evaluate("()=>applyFs()"); app.wait_for_timeout(300); assert app.evaluate(T) >= 105
+    app.evaluate("()=>openHealth()"); app.wait_for_timeout(450)
+    assert app.evaluate("()=>document.querySelector('#sheet .shh .x').getBoundingClientRect().top") >= 105
+
+
+def test_head_page_like_snap(app):
+    """الصورة ثابتة فوق، والأزرار ما تتحرك، والاسم يطلع بالشريط لما ينزل، والسحب لتحت يكبّر الصورة"""
+    app.set_viewport_size({'width': 393, 'height': 852}); seed(app, FLOCK)
+    app.evaluate("""async()=>{const c=document.createElement('canvas');c.width=300;c.height=450;const x=c.getContext('2d');x.fillStyle='rgb(200,40,40)';x.fillRect(0,0,300,450);
+      await commit([['animals','m1',{photo:c.toDataURL('image/png')},true]]);openAnimalPage('m1')}"""); app.wait_for_timeout(700)
+    R = "s=>{const r=document.querySelector('#sheet '+s).getBoundingClientRect();return [Math.round(r.top),Math.round(r.height),Math.round(r.width)]}"
+    r = lambda s: app.evaluate(R, s)
+    on = lambda: app.evaluate("()=>document.querySelector('#sheet .snb').classList.contains('on')")
+    strip = lambda: app.evaluate("()=>getComputedStyle(document.querySelector('#sbar')).backgroundColor")
+    assert app.evaluate("()=>getComputedStyle(document.querySelector('#sheet .snx h2')).color") == 'rgb(255, 255, 255)'
+    assert len({b['y'] for b in [x.bounding_box() for x in app.locator('#sheet .snq').all()]}) == 1, 'الأزرار على خط واحد'
+    top, h, w = r('.snp'); back = r('.hbar [aria-label=رجوع]'); assert top == 0 and w == 393 and not on() and strip() == 'rgb(200, 40, 40)'
+    app.evaluate("()=>{document.querySelector('#sheet').scrollTop=120}"); app.wait_for_timeout(250)
+    assert r('.snp')[0] == 0 and r('.hbar [aria-label=رجوع]') == back and not on()
+    app.evaluate("()=>{document.querySelector('#sheet').scrollTop=9999}"); app.wait_for_timeout(350)
+    assert on() and r('.hbar [aria-label=رجوع]') == back and app.evaluate("()=>getComputedStyle(document.querySelector('#sheet .snt')).opacity") == '1' and strip() != 'rgb(200, 40, 40)'
+    app.evaluate("()=>{document.querySelector('#sheet').scrollTop=0}"); app.wait_for_timeout(350); assert not on() and r('.snp')[1] == h
+    PULL = """d=>{const t=document.querySelector('#sheet .snp'),ev=(n,y)=>{const o=new Touch({identifier:1,target:t,clientX:200,clientY:y});t.dispatchEvent(new TouchEvent(n,{bubbles:true,cancelable:true,touches:n==='touchend'?[]:[o],changedTouches:[o]}))};
+      ev('touchstart',200);ev('touchmove',210);ev('touchmove',200+d);ev('touchend',200+d)}"""
+    app.evaluate(PULL, 30); app.wait_for_timeout(450); assert r('.snp')[1] == h, 'سحبة خفيفة ترجع'
+    app.evaluate(PULL, 220); app.wait_for_timeout(450); assert r('.snp')[1] > h + 100
+    app.click('#sheet .snp', position={'x': 200, 'y': 200}); app.wait_for_timeout(450); assert r('.snp')[1] == h
+    app.click('#sheet .hbar [aria-label="خيارات الرأس"]'); _row(app, 'حذف الصورة'); app.click('.dlg:not(.bye) .dlgy'); app.wait_for_timeout(500)
+    assert app.evaluate("()=>aById('m1').photo") == '' and app.locator('#sheet .snp img').count() == 0
+    app.locator('#sheet .snq', has_text='وزن').click(); app.wait_for_timeout(500); assert app.is_visible('#sheet #sv')
+    app.evaluate("()=>closeSheet()"); app.wait_for_timeout(500); assert app.locator('#sheet .atabs [aria-pressed=true]').inner_text() == 'الأوزان'

@@ -245,17 +245,7 @@
 :root:not(#z) :is(#hView,.gview) .fsl .fsp{margin-top:8px!important}
 :root:not(#z) :is(#hView,.gview) .sgrp .srow::before{display:none!important}
 /* صفحة الحيوان */
-:root:not(#z) .apg .ahero{background:var(--tc2,#27AE60)!important;padding-top:42px!important}
-:root:not(#z) .apg .ahero::before,:root:not(#z) .apg .ahero::after{display:none!important}
-:root:not(#z) .apg .aidc{border-radius:26px 26px 0 0!important;padding:16px 16px 12px!important;border:0!important}
-:root:not(#z) .apg .aidc h2{font-size:calc(20px*var(--fs,1))!important;line-height:28px!important;font-weight:800!important}
-:root:not(#z) .apg .aidc .idt{min-height:28px!important;align-items:center!important}
 :root:not(#z) .apg .idchip{font-size:calc(11px*var(--fs,1))!important;line-height:16.5px!important;font-weight:700!important;padding:4px 10px!important;box-shadow:none!important;border:0!important}
-:root:not(#z) .apg .astats{border-radius:0 0 26px 26px!important;padding:8px 16px 16px!important;gap:10px!important;border:0!important;border-top:1px solid #F5F5F5!important}
-:root:not(#z)[data-theme=dark] .apg .astats{border-top-color:#262626!important}
-:root:not(#z) .apg .astats .ib{padding:12px!important;border-radius:16px!important;gap:10px!important;min-height:0!important}
-:root:not(#z) .apg .astats small{font-size:calc(10px*var(--fs,1))!important;line-height:15px!important}
-:root:not(#z) .apg .astats b{font-size:calc(12px*var(--fs,1))!important;line-height:16px!important;font-weight:700!important}
 :root:not(#z) .apg .atabs{margin:16px 20px 0!important;gap:8px!important;padding:4px 0!important}
 :root:not(#z) .apg .atab{height:32px!important;min-height:0!important;padding:8px 16px!important;font-size:calc(12px*var(--fs,1))!important;line-height:16px!important;border-radius:999px!important;box-shadow:none!important;border:0!important}
 :root:not(#z):not([data-theme=dark]) .apg .atab:not(.on):not([aria-selected=true]):not([aria-pressed=true]){background:#FCFBF7!important;color:#1F1E1C!important;font-weight:500!important}
@@ -281,11 +271,9 @@
 :root:not(#z)[data-theme=dark] .apg .tli{border-bottom-color:#262626!important}
 :root:not(#z) .apg .tli span{font-size:calc(12px*var(--fs,1))!important;line-height:16px!important;font-weight:600!important}
 :root:not(#z) .apg .tli small{font-size:calc(12px*var(--fs,1))!important;line-height:16px!important;color:var(--fnt)!important}
-:root:not(#z) .apg .ahero .hetag{margin-top:0!important}
 :root:not(#z) .apg .tli{padding:6px 16px 6px 0!important}
 :root:not(#z):not([data-theme=dark]) :is(#sheet,.gsheet):has(.apg),:root:not(#z):not([data-theme=dark]) .apg{background:#F6F2EA!important}
 :root:not(#z)[data-theme=dark] :is(#sheet,.gsheet):has(.apg),:root:not(#z)[data-theme=dark] .apg{background:#161614!important}
-:root:not(#z) .apg .ahero .hfoot{transform:translateY(-16px)}
 /* قائمة الإضافة */
 :root:not(#z) :is(#sheet,.gsheet):has(.act){padding:24px!important}
 :root:not(#z) :is(#sheet,.gsheet)::before{width:40px!important;height:4px!important;border-radius:999px!important}
@@ -299,8 +287,7 @@
 :root:not(#z) :is(#sheet,.gsheet) .act b{line-height:20px!important;display:block}
 :root:not(#z) :is(#sheet,.gsheet) .act small{line-height:16px!important;display:block}
 :root:not(#z) .ov.on{background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(2px)!important;backdrop-filter:blur(2px)!important}
-/* الوضع الليلي: الأسطح الداخلية مثل جيمناي */
-:root:not(#z)[data-theme=dark] .apg .astats .ib,:root:not(#z)[data-theme=dark] :is(#hView,.gview) .fsl .fsp,:root:not(#z)[data-theme=dark] #fin #view .pc,:root:not(#z)[data-theme=dark] #fin .row .ic,:root:not(#z)[data-theme=dark] :is(#sheet,.gsheet) .act>span:first-child,:root:not(#z)[data-theme=dark] #fin #view .ctop .ci{background:#2C2C28!important}
+/* الوضع الليلي: الأسطح الداخلية مثل جيمناي */:root:not(#z)[data-theme=dark] :is(#hView,.gview) .fsl .fsp,:root:not(#z)[data-theme=dark] #fin #view .pc,:root:not(#z)[data-theme=dark] #fin .row .ic,:root:not(#z)[data-theme=dark] :is(#sheet,.gsheet) .act>span:first-child,:root:not(#z)[data-theme=dark] #fin #view .ctop .ci{background:#2C2C28!important}
 :root:not(#z)[data-theme=dark] :is(#sheet,.gsheet) .shh .x{background:#2C2C28!important;color:#F4F1EA!important}
 :root:not(#z):not([data-theme=dark]) :is(#sheet,.gsheet) .shh .x{background:#EFECE6!important;color:#1F1E1C!important}
 :root:not(#z) :is(#sheet,.gsheet) .shh .x svg{stroke:currentColor!important}
@@ -364,8 +351,6 @@ select{max-width:100%}
 :root:not(#z)[data-theme=dark] .topbar{background:#171715!important}
 
 /* صفحة الرأس: شريط ملوّن ثابت تحت الساعة (iOS 26 ما يضبّب فوقه) + الأزرار تنزل تحته */
-.apg .ahero .astb{position:fixed;top:0;left:0;width:100%;height:calc(var(--tbtop,12px) + env(safe-area-inset-top,0px));z-index:6;pointer-events:none}
-:root:not(#z) .apg .ahero{padding-top:calc(var(--tbtop,12px) + env(safe-area-inset-top,0px) + 8px)!important}
 
 /* إنتاجها: بطاقات مثل صفحة الحلال */
 .abody .pgrid{margin-top:4px}
@@ -554,11 +539,6 @@ select{max-width:100%}
 :root:not(#z):not(#zz):not(#zzz):not([data-theme=dark]) .sheet .fgrp .krow input:not([type=checkbox]){background:#F4F1EB!important;border-color:transparent!important}
 
 /* صفحة الراس اللي لها صورة: الصورة أكبر وتطلع تحت شريط الحالة */
-:root:not(#z) .apg .ahero.hasph{min-height:min(calc(var(--vw1,1vw)*112),470px)!important}
-:root:not(#z) .apg .ahero.hasph .astb{opacity:0;transition:opacity .2s}
-:root:not(#z) .apg .ahero.hasph .astb.on{opacity:1}
-:root:not(#z) .apg .ahero.hasph::after{background:linear-gradient(180deg,rgba(0,0,0,.4) 0%,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 70%,rgba(0,0,0,.25) 100%)!important;z-index:1}
-:root:not(#z) .apg .ahero.hasph .hbar,:root:not(#z) .apg .ahero.hasph .hfoot{z-index:2;position:relative}
 
 /* أزرار الإضافة: نفس شكل زر إضافة مولود بدل الإطار المنقط */
 :root:not(#z):not(#zz) .bigbtn{display:flex!important;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px!important;height:auto!important;padding:12px 16px!important;border:0!important;border-radius:999px!important;background:#E3EFEA!important;color:#225145!important;font-weight:700!important;font-size:calc(15px*var(--fs,1))!important;box-shadow:none!important;margin:0 0 14px!important}
@@ -619,7 +599,6 @@ select{max-width:100%}
 .nfix{border:0;border-radius:999px;min-height:38px;padding:0 16px;background:color-mix(in srgb,#D98A1F 18%,var(--card));color:var(--warnT);font:inherit;font-size:calc(13px*var(--fs,1));font-weight:700}
 :is(#sheet,.gsheet) input.hsr{padding-inline:16px!important}
 /* آيفون من الشاشة الرئيسية: النظام يغبّش اللي تحت شريط الساعة، فننزل العنوان شوي */
-@media (display-mode:standalone){@supports (-webkit-touch-callout:none){:root,.sheet[data-full]{--tbtop:78px}}}
 
 .usef{margin-top:14px}.usef .hint{margin:8px 4px 0;text-align:right;color:var(--fnt)}
 
@@ -700,3 +679,40 @@ select{max-width:100%}
 :root:not(#z):not(#zz):not(#zzz) .sheet .fgrp .row2>div{margin-top:0!important}:root:not(#z):not(#zz):not(#zzz) .sheet .fgrp .row2 label{margin-top:0!important}
 :root:not(#z):not(#zz):not(#zzz) .brec .row2+label{margin-top:12px!important}
 :root:not(#z):not(#zz):not(#zzz) .sheet .fgrp .row2+.chips{margin-top:12px!important}
+/* الآيفون (iOS 26 وفوق) يغبّش أعلى الشاشة إلا إذا لقى عنصر ثابت بعرض الشاشة ولونه مصمت وارتفاعه فوق 10px.
+   هذا الشريط موجود في كل الشاشات وما ينشاف (background-clip:text)، والنظام ياخذ لونه لشريط الساعة. لا تخفيه ولا تصغّره */
+:root:not(#z) #sbar{display:block;position:fixed;top:0;left:0;right:0;height:20px;z-index:2147483647;pointer-events:none;background:var(--bg);-webkit-background-clip:text;background-clip:text}
+/* ===== صفحة الرأس (head-hero.js): الصورة ثابتة، والمحتوى يطلع عليها، والشريط يتحول لعنوان ===== */
+:root:has(#ov.on #sheet .snp) #sbar{background-color:var(--sbc,var(--bg))}
+:root:not(#z):not(#zz) .sheet[data-full]:has(.snp){padding:0!important;background:var(--bg)!important;overscroll-behavior-y:none}
+:root:not(#z):not(#zz) .sheet .apg:has(.snp){--snh:min(calc(var(--vw1,1vw)*100),390px);--snt:calc(var(--tbtop,12px) + env(safe-area-inset-top,0px));display:flow-root;margin:0!important;padding:0!important;background:var(--bg)!important}
+.snp{position:sticky;top:0;height:var(--snh);margin-bottom:calc(-1*var(--snh));overflow:hidden;background:linear-gradient(180deg,var(--tc2),color-mix(in srgb,var(--tc2) 62%,#000));cursor:pointer}
+.snp img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
+.snp i{position:absolute;inset:0;pointer-events:none}
+.sng{background:linear-gradient(180deg,var(--topc) 0,transparent 56px),linear-gradient(0deg,rgba(0,0,0,.72) 0,rgba(0,0,0,.38) 84px,transparent 170px)}
+.snk{background:#000;opacity:calc(var(--snd,0)*.5)}
+.snart{position:absolute;inset:56px 0 20px;display:grid;place-items:center;opacity:.55}
+.snb{position:sticky;top:0;z-index:5;height:calc(var(--snt) + 48px);margin-bottom:calc(-1*(var(--snt) + 48px));pointer-events:none}
+.snb .hbar{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:8px;padding:var(--snt) 20px 8px;transition:background-color .18s}
+.snb .glass{pointer-events:auto;width:40px;height:40px;background:rgba(0,0,0,.34);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transition:background-color .18s,color .18s}
+.snt{text-align:center;font-size:calc(18px*var(--fs,1));font-weight:700;color:var(--ink);opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.snb.on{pointer-events:auto}.snb.on .hbar{background:var(--bg)}.snb.on .snt{opacity:1;transform:none}.snb.on .glass{background:var(--card);color:var(--ink)}
+.snn{position:relative;z-index:1;height:96px;margin-top:calc(var(--snh) - 96px);padding:0 20px 14px;display:flex;align-items:flex-end;gap:12px;color:#fff;pointer-events:none}
+.snn .etag{width:60px;height:71px}.snn .etag b{top:22px;font-size:calc(21px*var(--fs,1))}.snn .etag b.sm{font-size:calc(15px*var(--fs,1))}
+.snx{min-width:0;flex:1;padding-bottom:6px;text-shadow:0 1px 6px rgba(0,0,0,.45)}.snx h2{margin:0;font-size:calc(23px*var(--fs,1));line-height:1.3;font-weight:800;color:#fff}.snx small{display:block;font-size:calc(14px*var(--fs,1));opacity:.9}
+.snp,.snn{transition:height .32s cubic-bezier(.32,.72,0,1),margin .32s cubic-bezier(.32,.72,0,1)}.pull .snp,.pull .snn{transition:none}
+@media (prefers-reduced-motion:reduce){.snp,.snn{transition:none}}
+.snw{position:relative;z-index:1;background:var(--bg);min-height:calc(var(--zh,100dvh) - var(--snt) - 48px);padding:14px 0 calc(32px + env(safe-area-inset-bottom,0px))}
+.snw>.idch{margin:0 20px}
+.sna{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin:18px 20px 0}
+.snq{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;min-width:0}.snq small{font-size:calc(12px*var(--fs,1));font-weight:600;white-space:nowrap}
+.sno{width:100%;max-width:76px;height:48px;border-radius:999px;display:grid;place-items:center;background:var(--card);color:var(--accT);box-shadow:0 4px 20px -2px rgba(45,42,38,.06)}.snq:active .sno{scale:.95}
+.sns{margin:24px 24px 10px;font-size:calc(16px*var(--fs,1));font-weight:700}
+.sni{margin:0 20px;padding:4px 16px;border-radius:24px;background:var(--card);box-shadow:0 4px 20px -2px rgba(45,42,38,.04);display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.sni.rows{display:block;margin-top:12px}
+.snc{display:flex;align-items:center;gap:12px;min-height:60px;min-width:0;width:100%;padding:0;border:0;background:none;font:inherit;color:var(--ink);text-align:start}
+.sni:not(.rows) .snc:nth-child(n+3),.rows .snc+.snc{border-top:1px solid var(--line)}.sni:not(.rows) .snc:last-child:nth-child(odd){grid-column:1/-1}
+.snc .sic{flex:none;display:grid;color:var(--accT)}.stx{flex:1;min-width:0}.snc small{display:block;font-size:calc(12px*var(--fs,1));color:var(--mute)}.snc b{display:block;font-size:calc(14px*var(--fs,1));font-weight:700}.snc.bad b{color:var(--bad)}.snv{flex:none;display:grid;color:var(--fnt)}
+.snw .sns+.atabs{margin-top:0!important}
+:root:not(#z):not(#zz) .snx h2{color:#fff!important}
+:root:not(#z):not(#zz) .sna .snq{margin:0!important}
+:root:not(#z):not(#zz) .snart *{font-size:120px!important;line-height:1!important;width:auto!important;height:auto!important;background:none!important}

@@ -1,3 +1,4 @@
+import { svgOf } from './icons.js';
 import { H, HKI, HKINDS, HS, SXI, aById, addDays, alabel, alive, breedList, chipRow, chipsInto, commit, dayDiff, emptyArt, gById, groupChips, lastWeights, mkSheet, nDay, nid, payerList, payerPick, openWean, pregOf, spArt, spOf, spPick, targetLabel, today, val, weanLeft } from './herd-core.js';
 import { vOf, vState, vWarn, vaccProgram } from './vaccines.js';
 import { openBatch } from './batch.js';
@@ -76,7 +77,7 @@ export function animalCost(a){
 // خيارات الرأس: قائمة فوق صفحته. بعد أي خيار نرجع لنفس الصفحة والتبويب
 export async function openAnimal(id,tab){
   const a=aById(id);if(!a)return;const live=a.status==='موجود',ram=a.purpose==='فحل';
-  const ic=k=>'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(TI[k]||TI.sheep)+'</svg>';
+  const ic=k=>svgOf(k);
   const del=async()=>{if(!await ask('حذف '+alabel(a)+'؟'))return;
     const ops=[['animals',a.id,null],...H.wt.filter(w=>w.animalId===a.id).map(w=>['weights',w.id,null])];
     const ex=(a.buyIds||[]).map(id=>S.exp.find(x=>x.id===id)).filter(Boolean);
@@ -84,13 +85,13 @@ export async function openAnimal(id,tab){
       if(only){if(await ask('تحذف مصروف شراء هذا الرأس من المالية كمان؟ ('+fmt(ex.reduce((t,x)=>t+(+x.amount||0),0))+')'))ex.forEach(x=>ops.push(['expenses',x.id,null]))}
       else notice('ملاحظة: مصروف الشراء في المالية يشمل رؤوس ثانية، فما راح ينحذف. عدّله من المالية إذا يلزم.')}
     try{await commit(ops);toast('تم الحذف');return true}catch(x){notice(why(x&&x.code))}};
-  const M=[live&&['sale','بيع','coin',()=>openSale([id])],['edit','تعديل','edit',()=>openEditAnimal(a)],live&&['kill','ذبح','knife',()=>openStatus(a,'مذبوح')],
+  const M=[live&&['sale','بيع','coin',()=>openSale([id])],['edit','تعديل','edit',()=>openEditAnimal(a)],a.photo&&['nopic','حذف الصورة','image',async()=>{if(!await ask('حذف الصورة؟'))return;try{await commit([['animals',id,{photo:''},true]])}catch(x){notice(why(x&&x.code))}}],live&&['kill','ذبح','knife',()=>openStatus(a,'مذبوح')],
     live&&weanLeft(a)!==null&&['wean','الفطام','sheep',()=>openWean(a)],
     live&&a.sex==='ذكر'&&['ram','تفحيل','rings',async()=>{try{await commit([['animals',id,{purpose:ram?'':'فحل'},true]]);toast(ram?'انلغى التفحيل ✓':'صار فحل ✓')}catch(x){notice(why(x&&x.code))}},{on:ram}],
     live&&['dead','نفوق','broken',()=>openStatus(a,'نافق'),{cls:'bad'}],['del','حذف','trash',del,{cls:'bad'}]].filter(Boolean);
   const v=await openList({title:alabel(a),menu:true,items:M.map(m=>({id:m[0],label:m[1],icon:ic(m[2]),...(m[4]||{})}))});const m=M.find(x=>x[0]===v);if(!m)return;
   // هذي تسأل فوق الصفحة وهي مفتوحة، وبعدها نحدّثها أو نسكّرها إذا انحذف الرأس
-  if(['ram','wean','del'].includes(v)){const gone=await m[3]();gone===true?closeSheet():nextSheet(()=>openAnimalPage(id,tab),'same');return}
+  if(['ram','wean','nopic','del'].includes(v)){const gone=await m[3]();gone===true?closeSheet():nextSheet(()=>openAnimalPage(id,tab),'same');return}
   nextSheet(()=>{window.__fullSheet=true;try{m[3]()}finally{window.__fullSheet=false}});window.__retAnimal=id;window.__retTab=tab||null;
 }
 export function openStatus(a,s){
