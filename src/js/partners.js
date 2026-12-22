@@ -46,7 +46,7 @@ export function store(k,v){try{if(v===undefined)return localStorage.getItem(k);l
 export function sorted(a){return a.slice().sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.createdAt||0)-(x.createdAt||0))}
 export const cls=p=>ck(p);
 export const sh=(o,e,a)=>{if(e.payer in o)o[e.payer]+=a};
-export function toast(t,bad){let d=document.getElementById('toastx');if(!d){d=document.createElement('div');d.id='toastx';d.style.cssText='position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9999;max-width:90%;padding:10px 16px;border-radius:12px;font-size:calc(14px*var(--fs,1));color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25);transition:opacity .3s;text-align:center';document.body.appendChild(d)}d.textContent=t;d.style.background=bad?'#b3261e':'#1f6f4f';d.style.opacity='1';clearTimeout(d.__t);d.__t=setTimeout(()=>{d.style.opacity='0'},bad?6000:2200)}
+export function toast(t,bad){let d=document.getElementById('toastx');if(!d){d=document.createElement('div');d.id='toastx';d.style.cssText='position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9999;max-width:90%;padding:10px 16px;border-radius:10px;font-size:calc(14px*var(--fs,1));color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25);transition:opacity .3s;text-align:center';document.body.appendChild(d)}d.textContent=t;d.style.background=bad?'#b3261e':'#1f6f4f';d.style.opacity='1';clearTimeout(d.__t);d.__t=setTimeout(()=>{d.style.opacity='0'},bad?6000:2200)}
 // نافذة تأكيد وتنبيه بشكل التطبيق (بدل confirm/alert حقت المتصفح). ask ترجع وعد: صح إذا وافق
 let dlgEnd=null;
 export function dialogBox(msg,yes,no,danger){if(dlgEnd)dlgEnd(false);return new Promise(ok=>{

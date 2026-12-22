@@ -170,7 +170,7 @@ export function openHealth(pre,edit,doneOf){
 <div id="whw"><label>على مين؟</label><div id="whb"></div></div>
 <div class="row2"><div><label for="dt">التاريخ</label><input id="dt" type="date"></div><div><label for="nx">الموعد القادم</label><input id="nx" type="date"></div></div>
 <div class="chips" id="nq" style="margin-top:8px"></div><div class="hint vwn" id="vw" role="status"></div>
-<label for="co">التكلفة <small>(اختياري، تضاف كمصروف علاجات في المالية)</small></label><input id="co" class="big-in" style="font-size:calc(24px*var(--fs,1))!important" type="text" inputmode="decimal" placeholder="0" size="1">
+<label for="co">التكلفة <small>(اختياري، تضاف كمصروف علاجات في المالية)</small></label><input id="co" class="big-in" style="font-size:calc(20px*var(--fs,1))!important" type="text" inputmode="decimal" placeholder="0" size="1">
 <div id="pyb"><label>مين دفع؟</label><div class="chips" id="py"></div></div>
 <label for="nt">ملاحظة</label><input id="nt" type="text" size="1">
 <div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>${edit?'<button class="save alt" id="dl" type="button" style="color:var(--bad)">حذف السجل</button>':''}`);
@@ -270,7 +270,7 @@ export function openSick(pre,edit){
 <label for="tr">العلاج المعطى</label><input id="tr" type="text" size="1">
 <div class="row2"><div><label for="dt">تاريخ الإصابة</label><input id="dt" type="date"></div><div><label for="nx">متابعة بتاريخ</label><input id="nx" type="date"></div></div>
 <label>الحالة</label><div class="chips" id="ss"></div>
-<label for="co">التكلفة <small>(اختياري، تضاف كمصروف في المالية)</small></label><input id="co" class="big-in" style="font-size:calc(24px*var(--fs,1))!important" type="text" inputmode="decimal" placeholder="0" size="1">
+<label for="co">التكلفة <small>(اختياري، تضاف كمصروف في المالية)</small></label><input id="co" class="big-in" style="font-size:calc(20px*var(--fs,1))!important" type="text" inputmode="decimal" placeholder="0" size="1">
 <div id="pyb"><label>مين دفع؟</label><div class="chips" id="py"></div></div>
 <div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>${edit?'<button class="save alt" id="dl" type="button" style="color:var(--bad)">حذف</button>':''}`);
   const q=x=>f.querySelector(x);
@@ -390,7 +390,7 @@ export function openItem(type,edit,preId){
 <div class="row2"><div><label for="qt">${type==='pharm'?'الكمية المتوفرة':'العدد'}</label><input id="qt" type="text" inputmode="decimal" size="1"></div><div><label for="un">${type==='pharm'?'الوحدة':'القيمة'}</label><input id="un" type="text" size="1" ${type==='pharm'?'placeholder="علبة / مل"':'inputmode="decimal"'}></div></div>
 ${type==='pharm'?'<label for="pk">العلبة فيها كم مل؟ <small>(اختياري، عشان ينحسب الخصم بالجرعة)</small></label><input id="pk" type="text" inputmode="decimal" size="1" placeholder="مثال: 100"><label for="ex">تاريخ الانتهاء</label><input id="ex" type="date">':''}
 <label for="dt">${type==='pharm'?'تاريخ الشراء':'تاريخ الشراء'}</label><input id="dt" type="date">
-<label for="co">${edit?'':'سعر الشراء '}<small>${edit?'':'(اختياري، يضاف مصروف في المالية)'}</small></label>${edit?'':'<input id="co" class="big-in" style="font-size:calc(24px*var(--fs,1))!important" type="text" inputmode="decimal" placeholder="0" size="1"><div id="pyb"><label>مين دفع؟</label><div class="chips" id="py"></div></div>'}
+<label for="co">${edit?'':'سعر الشراء '}<small>${edit?'':'(اختياري، يضاف مصروف في المالية)'}</small></label>${edit?'':'<input id="co" class="big-in" style="font-size:calc(20px*var(--fs,1))!important" type="text" inputmode="decimal" placeholder="0" size="1"><div id="pyb"><label>مين دفع؟</label><div class="chips" id="py"></div></div>'}
 <div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>${edit?'<button class="save alt" id="dl" type="button" style="color:var(--bad)">حذف</button>':''}`);
   const q=x=>f.querySelector(x);q('#dt').value=edit?edit.date||today():today();
   const sel=new Set(edit&&edit.animalId?[edit.animalId]:(preId?[preId]:[]));
