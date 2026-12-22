@@ -40,7 +40,8 @@ export const $=s=>document.querySelector(s);
 export const fmt=n=>Math.round(n).toLocaleString('en-US');
 export const num=s=>parseFloat(String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[,،٬]/g,'').replace(/٫/g,'.').replace(/[^\d.]/g,''));
 export const isPhone=s=>/^05\d{8}$/.test(String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s/g,'')); // رقم جوال انكتب بالغلط في خانة مبلغ
-export function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+export function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null){const i=icoOf&&typeof x==='string'?icoOf(x):null;i?e.append(...i):e.textContent=x}return e}
+let icoOf=null;export function set_icoOf(f){icoOf=f}
 export function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 export function sorted(a){return a.slice().sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.createdAt||0)-(x.createdAt||0))}
 export const cls=p=>ck(p);

@@ -676,3 +676,27 @@ select{max-width:100%}
 .hsg{display:flex;gap:2px;padding:4px;margin:4px 0 14px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,var(--bg))}
 :root:not(#z):not(#zz) .hsg .chip{flex:1 1 auto;min-width:0;height:38px!important;min-height:38px!important;padding:0 6px!important;border:0!important;border-radius:999px!important;background:none!important;box-shadow:none!important;color:var(--mute)!important;font-size:calc(14px*var(--fs,1))!important;font-weight:500!important;justify-content:center;text-align:center;white-space:nowrap}
 :root:not(#z):not(#zz) .hsg .chip[aria-pressed=true]{background:var(--card)!important;color:var(--ink)!important;font-weight:700!important;box-shadow:0 1px 4px rgba(0,0,0,.08)!important}
+/* ===== هوية موحدة =====
+   الصفحات والنماذج: شاشة كاملة، عنوان بالنص، الرجوع يمين، وبطاقات فوق خلفية التطبيق. القوائم: من تحت دايم */
+.mi{display:inline-flex;vertical-align:-.22em;margin-inline-end:.4em}.mi svg{width:1.25em;height:1.25em}.mi:only-child{margin:0}
+.ic .mi,.ai .mi,.dic .mi,.hch .mi,.mic .mi,.lg .mi{margin:0;vertical-align:0}.ic .mi svg,.ai .mi svg,.mic .mi svg{width:22px!important;height:22px!important}.dic .mi svg{width:28px;height:28px}
+.ic .mi,.al .ai .mi,.dic .mi,.mic .mi{color:var(--accT)}.mic{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:14px;background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.lsi{width:40px;height:40px;place-items:center;border-radius:13px;background:color-mix(in srgb,var(--acc) 14%,var(--card))}.lsr.bad .lsi{background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+.lsk{padding:4px 14px;margin:0 0 8px;border-radius:18px;background:color-mix(in srgb,var(--ink) 4%,var(--card))}.lsk .kv:last-child{border:0}
+:root:not(#z):not(#zz) .sheet[data-full]:not(:has(.apg)){background:var(--bg)!important}
+:root:not(#z):not(#zz) .sheet[data-full] .shh{position:sticky;top:0;z-index:6;display:grid!important;grid-template-columns:44px 1fr 44px!important;align-items:center!important;gap:0!important;margin:0 -16px 8px!important;padding:calc(var(--tbtop,12px) + env(safe-area-inset-top,0px)) 20px 12px!important;background:var(--bg)}
+:root:not(#z):not(#zz) .sheet[data-full] .shh h3{grid-column:2!important;grid-row:1!important;margin:0!important;text-align:center!important;font-size:calc(18px*var(--fs,1))!important;font-weight:700!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root:not(#z):not(#zz) .sheet[data-full] .shh h3::after{display:none!important}
+:root:not(#z):not(#zz) .sheet[data-full] .shh .x{grid-column:1!important;grid-row:1!important;justify-self:start!important;width:40px!important;height:40px!important;background:var(--card)!important;color:var(--ink)!important;box-shadow:0 4px 20px -2px rgba(45,42,38,.04)!important}
+:root:not(#z):not(#zz) .sheet[data-full] :is(.fgrp,.act,.arow,.nrow){background:var(--card)!important}
+:root:not(#z):not(#zz):not(#zzz) .sheet[data-full] .fgrp :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),select,textarea,.pkf){background:var(--bg)!important}
+:root:not(#z):not(#zz) .sheet[data-full] .fgrp .chips .chip:not([aria-pressed=true]):not(.on){background:var(--bg)!important}
+.brh{display:flex;align-items:center;justify-content:space-between;min-height:32px;margin-bottom:6px}.brh b{font-size:calc(15px*var(--fs,1))}.brec .medx{position:static}
+:root:not(#z):not(#zz) .brec label{display:block;margin:0 4px 6px!important;font-size:calc(13px*var(--fs,1))!important;font-weight:600!important;color:var(--mute)!important}.brec .row2+.row2,.brec .row2+label{margin-top:12px!important}.brec .hint:empty{display:none}.brec .hint.warn{color:var(--warnT)}
+.medadd.ctr{margin:-4px auto 12px}
+.sheet[data-full]:has(.shh){padding-top:0!important}
+:root:not(#z):not(#zz) .sheet[data-full]{border-radius:0!important}
+.lsk .kv strong{direction:rtl}
+:root:not(#z):not(#zz):not(#zzz) .sheet .fgrp .row2>div{margin-top:0!important}:root:not(#z):not(#zz):not(#zzz) .sheet .fgrp .row2 label{margin-top:0!important}
+:root:not(#z):not(#zz):not(#zzz) .brec .row2+label{margin-top:12px!important}
+:root:not(#z):not(#zz):not(#zzz) .sheet .fgrp .row2+.chips{margin-top:12px!important}

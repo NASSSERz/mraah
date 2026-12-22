@@ -494,3 +494,74 @@ def test_health_kinds_fit_and_not_cut(app):
     assert m['n'] == 6 and m['top'] >= 4 and not m['cut'] and m['l'] >= 16 and m['y'] == 'visible', m
     app.locator('.hsg .chip', has_text='علاج').click(); app.locator('#hView .bigbtn').first.click(); app.wait_for_timeout(450)
     assert 'علاج' in app.inner_text('#sheet #kdF')
+
+
+MSG = """جدري
+كامل القطيع
+تاريخ2026/12/6
+قيمة التطعيمة 60 ريال
+
+
+جرب
+كامل القطيع
+تاريخ2026/12/6
+
+قيمة التطعيمة70 ريال
+ابو رمح
+كامل القطيع
+2026/12/20
+قيمة التحصينة200
+
+جرب
+كامل القطيع
+2026/12/20
+قيمة التحصينة 70
+تبي تحط ماركة الادوية
+الجرب الابرة الصينية
+ابو رمح مدري
+جدري مدري"""
+
+
+def test_paste_many_vaccinations(app):
+    """رسالة واتساب فيها 4 تطعيمات تنحفظ دفعة وحدة، وكل واحد له تاريخه ومصروفه"""
+    seed(app, FLOCK); app.evaluate("()=>openSmart()"); app.wait_for_timeout(400)
+    app.fill('#sheet #tx', MSG.replace('2026/', '2025/')); app.click('#sheet #go'); app.wait_for_timeout(500)
+    assert app.locator('#sheet .brec').count() == 4
+    app.click('#sheet #sv'); assert 'مين دفع' in app.inner_text('#sheet #er'); assert store(app, 'health') == []
+    app.click('#sheet #pyF'); app.locator('.lsw:not(.bye) .lsr').first.click(); app.wait_for_timeout(300)
+    app.click('#sheet #sv'); app.wait_for_timeout(600)
+    h = sorted(store(app, 'health'), key=lambda x: x['createdAt'])
+    assert [(x['name'], x['date'], x['cost'], x['note']) for x in h] == [('الجدري', '2025-12-06', 60, ''), ('جرب', '2025-12-06', 70, 'الابرة الصينية'), ('أبو رمح (الكفت)', '2025-12-20', 200, ''), ('جرب', '2025-12-20', 70, 'الابرة الصينية')], h
+    assert all(x['target'] == {'t': 'all'} and x['kind'] == 'تطعيم' for x in h)
+    e = store(app, 'expenses'); assert sorted(x['amount'] for x in e) == [60, 70, 70, 200] and {x['healthId'] for x in e} == {x['id'] for x in h}
+    app.evaluate("()=>openSmart()"); app.wait_for_timeout(400); app.fill('#sheet #tx', MSG.replace('2026/', '2025/')); app.click('#sheet #go'); app.wait_for_timeout(500)
+    assert app.locator('#sheet .brec .hint.warn').count() == 4, 'ينبه إنها مسجلة من قبل'
+
+
+def test_batch_by_hand(app):
+    seed(app, FLOCK); app.evaluate("()=>openBatch()"); app.wait_for_timeout(400)
+    app.click('#sheet #nm_b1F'); _row(app, 'الجدري'); app.click('#sheet #sv'); assert 'سجل 2' in app.inner_text('#sheet #er')
+    app.click('#sheet #nm_b2F'); _row(app, 'الجدري'); app.click('#sheet #sv'); assert 'مكرر' in app.inner_text('#sheet #er')
+    app.locator('#sheet .brec .medx').nth(1).click(); app.click('#sheet #sv'); app.wait_for_timeout(500)
+    assert [x['name'] for x in store(app, 'health')] == ['الجدري']
+
+
+def test_one_identity(app):
+    """القوائم دايم من تحت، والنماذج دايم شاشة كاملة بعنوان بالنص، وما فيه إيموجي في الواجهة"""
+    app.set_viewport_size({'width': 393, 'height': 852}); seed(app, FLOCK + PHARM)
+    app.evaluate("()=>setSec('home')"); app.wait_for_timeout(400)
+    app.click('#add'); app.wait_for_timeout(400)
+    assert app.locator('.lsw:not(.bye) .lsr').count() == 7 and not app.is_visible('#ov')
+    _row(app, 'تسجيل أوزان'); app.wait_for_timeout(450)
+    EMO = "()=>[...document.querySelectorAll('body *')].filter(e=>!e.closest('.emo,script,style,#boot,#login')&&e.checkVisibility&&e.checkVisibility()).flatMap(e=>[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.data)).filter(t=>/[\\u{1F300}-\\u{1FAFF}]/u.test(t))"
+    for js in ("openWeights()", "openHealth()", "openSick()", "openBreeding()", "openSale([])", "openAddAnimals('buy')", "openGroups()", "openNotes()", "openBatch()", "openSmart()", "openForm('exp')", "openFarmSettings()", "openPColors()", "openReconcile()", "openBell()"):
+        app.evaluate("j=>{closeSheet();window.eval(j)}", js); app.wait_for_timeout(420)
+        g = app.evaluate("()=>{const s=document.querySelector('#sheet'),h=s.querySelector('.shh h3'),b=s.querySelector('.shh .x'),r=h.getBoundingClientRect(),x=b.getBoundingClientRect();return [s.dataset.full,Math.abs((r.left+r.right)/2-innerWidth/2)<3,innerWidth-x.right<30,s.scrollWidth<=s.clientWidth]}")
+        assert g == ['1', True, True, True], (js, g)
+        # أول شي تحت العنوان ما يتغطى فيه
+        gap = app.evaluate("()=>{const h=document.querySelector('#sheet .shh'),n=h.nextElementSibling;return n?n.getBoundingClientRect().top-h.getBoundingClientRect().bottom:9}")
+        assert gap >= 0, (js, gap)
+        assert app.evaluate(EMO) == [], js
+    app.evaluate("()=>closeSheet()"); app.wait_for_timeout(350)
+    for js in ("setSec('home')", "openCat('vacc')", "openCat2('more')", "openCat2('rep')", "openCat2('store')", "setSec('more')", "setSec('fin')", "setSec('flock')"):
+        app.evaluate("j=>{window.eval(j)}", js); app.wait_for_timeout(380); assert app.evaluate(EMO) == [], js

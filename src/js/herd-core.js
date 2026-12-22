@@ -3,6 +3,9 @@ import { auth, fc } from './firebase.js';
 import { renderHerd, setSec } from './herd-ui.js';
 import { openGroupForm, openGroups, openHealth, openSale, openWeights } from './herd-ops.js';
 import { closeSheet, nextSheet, showSheet } from './sheets.js';
+import { iconize, svgOf } from './icons.js';
+import { openList } from './lists.js';
+import { openBatch } from './batch.js';
 import { openAnimalPage, openBreeding } from './herd-features.js';
 import { openCredit } from './credits.js';
 import { openForm } from './forms.js';
@@ -111,7 +114,7 @@ export function paintFlock(box){
 }
 
 /* ---------- small UI kits ---------- */
-export function mkSheet(title,html){const f=el('div');f.innerHTML='<div class="shh"><h3></h3><button class="x" type="button" aria-label="إغلاق">'+IC.x+'</button></div>'+html;f.querySelector('h3').textContent=title;f.querySelector('.x').onclick=closeSheet;return f}
+export function mkSheet(title,html){const f=el('div');f.innerHTML='<div class="shh"><h3></h3><button class="x" type="button" aria-label="إغلاق">'+IC.x+'</button></div>'+html;iconize(f);f.querySelector('h3').textContent=title;f.querySelector('.x').onclick=closeSheet;return f}
 export function chipsInto(box,items,isOn,pick){box.replaceChildren();items.forEach(([k,t])=>{const b=el('button','chip',t);b.type='button';b.setAttribute('aria-pressed',String(isOn(k)));b.onclick=()=>pick(k);box.append(b)})}
 export const byTag=a=>a.slice().sort((x,y)=>!x.tag-!y.tag||String(x.tag||'').localeCompare(String(y.tag||''),undefined,{numeric:true})); // الأصغر أول، وبدون رقم آخر شي
 export function payerPick(box,st,withBoth){return listField(box,{title:'مين دفع؟',items:()=>[...WHO().map(k=>({id:k,label:pn(k)})),...(withBoth&&MEM.length>1?[{id:'ALL',label:MEM.length===2?'الاثنين حسب الحصص':'كل الشركاء حسب الحصص'}]:[])],get:()=>st.payer==='AN'?'ALL':st.payer,set:k=>{st.payer=k}})}
@@ -121,15 +124,15 @@ export function breedList(){return [...new Set(H.an.map(a=>a.breed).filter(Boole
 export function groupChips(box,st){return listField(box,{title:'الحظيرة',items:()=>H.gr.map(g=>({id:g.id,label:g.name})),get:()=>st.grp||'',set:k=>{st.grp=k},all:'بدون حظيرة'})}
 
 /* ---------- add menu ---------- */
-export function herdAddMenu(){
-  const f=mkSheet('إضافة','');
-  [['🛒','شراء حلال','يسجل الرؤوس ويضيف المصروف تلقائي في المالية',()=>openAddAnimals('buy')],
-   ['🐑','تسجيل حلال موجود','رؤوس عندك من قبل بدون مصروف',()=>openAddAnimals('have')],
-   ['💰','بيع حلال','يسجل البيع ويضيف الدخل في المالية',()=>openSale([])],
-   ['💉','تطعيم / علاج','مع تكلفة اختيارية وموعد قادم',()=>openHealth()],
-   ['🍼','تسجيل تزاوج','حمل وموعد ولادة متوقع',()=>openBreeding()],
-   ['⚖','تسجيل أوزان','أوزان عدة رؤوس مرة وحدة',()=>openWeights()]].forEach(([ic,t,d,fn])=>{const b=el('button','act');b.type='button';b.innerHTML='<span style="font-size:calc(24px*var(--fs,1))"></span><span style="flex:1"><b style="display:block"></b><small style="color:var(--mute);font-weight:400"></small></span>';b.children[0].textContent=ic;b.querySelector('b').textContent=t;b.querySelector('small').textContent=d;b.onclick=()=>{nextSheet(fn)};f.append(b)});
-  showSheet(f);
+export async function herdAddMenu(){
+  const M=[['buy','شراء حلال','يسجل الرؤوس ويضيف المصروف تلقائي في المالية','cart',()=>openAddAnimals('buy')],
+   ['have','تسجيل حلال موجود','رؤوس عندك من قبل بدون مصروف','sheep',()=>openAddAnimals('have')],
+   ['sale','بيع حلال','يسجل البيع ويضيف الدخل في المالية','coin',()=>openSale([])],
+   ['hea','تطعيم / علاج','مع تكلفة اختيارية وموعد قادم','syringe',()=>openHealth()],
+   ['bat','تطعيمات دفعة وحدة','أكثر من تطعيم أو علاج في مرة','clip',()=>openBatch()],
+   ['br','تسجيل تزاوج','حمل وموعد ولادة متوقع','rings',()=>openBreeding()],
+   ['wt','تسجيل أوزان','أوزان عدة رؤوس مرة وحدة','scale',()=>openWeights()]];
+  const v=await openList({title:'إضافة',menu:true,items:M.map(([id,label,sub,i])=>({id,label,sub,icon:svgOf(i)}))}),m=M.find(x=>x[0]===v);if(m)m[4]();
 }
 __fx.push(()=>{$('#add').onclick=()=>{if(document.body.dataset.sec==='herd')herdAddMenu();else if(S.tab==='cr')openCredit();else openForm(S.tab==='inc'||S.tab==='box'?'inc':'exp')};});
 

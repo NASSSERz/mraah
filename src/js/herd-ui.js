@@ -148,7 +148,7 @@ export function morePage(){
 }
 export const EXTRA={xlimp:['استيراد من إكسل',()=>xlImportView()],fsum:['الإدارة المالية',()=>{const v=summary();v.append(backupCard('export'));return v}],rep:['التقارير',()=>reportView()],store:['مستودع الأعلاف',()=>storeView()],feed:['حساب العليقة',()=>feedView()],more:['الصيدلية والأصول والملاحظات',()=>moreView()]};
 export function openCat2(k){goCat('x:'+k)}
-export function openBell(){const f=mkSheet('التنبيهات','');const al=herdAlerts();if(!al.length)f.append(el('div','empty','ما فيه تنبيهات 👍'));al.forEach(a=>{const r=alertRow(a);const o=r.onclick;r.onclick=()=>{nextSheet(o)};f.append(r)});showSheet(f)}
+export function openBell(){const f=mkSheet('التنبيهات','');const al=herdAlerts();if(!al.length)f.append(el('div','empty','ما فيه تنبيهات'));al.forEach(a=>{const r=alertRow(a);const o=r.onclick;r.onclick=()=>{nextSheet(o)};f.append(r)});showSheet(f)}
 
 export function renderHerd(){
   if(document.body.dataset.sec!=='herd')return;

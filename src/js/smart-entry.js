@@ -1,7 +1,8 @@
 import { H, addDays, alabel, alive, commit, mkSheet, nid, payerList, payerPick, pregOf, today, val } from './herd-core.js';
 import { BOX, CATS, MEM, el, num, splitAmt, store, why, notice } from './partners.js';
 import { closeSheet, nextSheet, showSheet } from './sheets.js';
-import { listField } from './lists.js';
+import { headItem, listField, openList } from './lists.js';
+import { openBatch, parseBatch } from './batch.js';
 import { openBirth } from './herd-features.js';
 import { openHealth, openWeights } from './herd-ops.js';
 import { auth, fc } from './firebase.js';
@@ -51,7 +52,7 @@ export function parseSmart(text){
   }
   return res;
 }
-export function chooseOne(title,items,cb){const f=mkSheet(title,'');items.forEach(x=>{const b=el('button','arow');b.type='button';b.append(el('span',null,alabel(x)),el('small',null,(x.breed||'')+' · '+(x.sex||'')));b.onclick=()=>{nextSheet(()=>cb(x))};f.append(b)});showSheet(f)}
+export async function chooseOne(title,items,cb){const v=await openList({title,items:items.map(headItem)}),a=v&&items.find(x=>x.id===v);if(a)cb(a)}
 export function applySmart(r){
   nextSheet(()=>{
   if(r.intent==='birth'){
@@ -135,11 +136,13 @@ export function openSmart(){
 <div class="err" id="er"></div>
 <div id="ls"></div>
 <button class="save" id="go" type="button">فهّم وعبّي النموذج</button>
-<details style="margin-top:14px"><summary style="cursor:pointer;color:var(--mute)">أمثلة</summary><div class="hint" style="text-align:right;line-height:1.9">• ولدت 14 ذكر وأنثى ورقمهم 90 و91<br>• دفعت ${(MEM[0]||{}).name||'أحمد'} 800 علف<br>• طعمنا كل حظيرة A1 جدري<br>• طعمنا 41 و42 جدري 60 ريال دفعها ${(MEM[1]||MEM[0]||{}).name||'أحمد'}<br>• الرأس 41 وزنه 38 كيلو والرأس 42 وزنه 40 كيلو</div></details>`);
+<details style="margin-top:14px"><summary style="cursor:pointer;color:var(--mute)">أمثلة</summary><div class="hint" style="text-align:right;line-height:1.9">• ولدت 14 ذكر وأنثى ورقمهم 90 و91<br>• دفعت ${(MEM[0]||{}).name||'أحمد'} 800 علف<br>• طعمنا كل حظيرة A1 جدري<br>• طعمنا 41 و42 جدري 60 ريال دفعها ${(MEM[1]||MEM[0]||{}).name||'أحمد'}<br>• الرأس 41 وزنه 38 كيلو والرأس 42 وزنه 40 كيلو<br>• أكثر من تطعيم، كل معلومة بسطر: جدري / كامل القطيع / 2026/12/6 / القيمة 60</div></details>`);
   const q=x=>f.querySelector(x),msg=t=>{q('#er').textContent=t};
   const parse=l=>{const r=parseSmart(l.body);if(r.intent&&!r.payer&&l.who){const ns=NZ(l.who).replace(/ /g,'');const m=MEM.find(x=>x.name&&ns.includes(NZ(x.name).replace(/ /g,'')));if(m&&(r.intent==='expense'||r.intent==='health'))r.payer=m.id}return r};
   q('#go').onclick=()=>{msg('');q('#ls').replaceChildren();
     const ls=waLines(q('#tx').value);if(!ls.length){msg('الصق النص أول.');return}
+    // رسالة مكتوبة سطر سطر فيها تطعيم أو أكثر
+    const bt=parseBatch(ls.map(l=>l.body));if(bt.length){nextSheet(()=>openBatch(bt));return}
     const ok=ls.map(l=>({l,r:parse(l)})).filter(x=>x.r.intent);
     if(!ok.length){msg('ما فهمت العملية. اذكر: ولدت / دفعت / طعمنا / وزنه.');return}
     if(ok.length===1){applySmart(ok[0].r);return}

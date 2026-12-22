@@ -11,7 +11,7 @@ let listEnd=null;
 export function listBack(){if(!listEnd)return false;listEnd();try{history.pushState({hs:1},'')}catch(_){}return true}
 const CHEV='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 /* items: [{id,label,sub,bad}]. multi: يرجع مصفوفة. all: سطر "الكل" يفضّي الاختيار. make(q): أسطر إضافية حسب المكتوب. يرجع undefined إذا سكّرها */
-export function openList({title,items,multi,many,menu,sel=[],all,make,search,empty}){if(listEnd)listEnd();return new Promise(ok=>{
+export function openList({title,items,multi,many,menu,info,sel=[],all,make,search,empty}){if(listEnd)listEnd();return new Promise(ok=>{
   const back=document.activeElement,cur=new Set(sel),w=el('div','lsw'),b=el('div','lsb'),hd=el('div','lsh'),x=el('button','lsx','إلغاء'),box=el('div','lsl');
   if(back&&back.blur)back.blur();
   b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');b.setAttribute('aria-label',title);b.tabIndex=-1;x.type='button';hd.append(el('b',null,title),x);b.append(hd);
@@ -22,6 +22,7 @@ export function openList({title,items,multi,many,menu,sel=[],all,make,search,emp
   let q=null;if(search||make||items.length>9){q=el('input','lsq');q.type='text';q.autocomplete='off';q.placeholder=typeof search==='string'?search:'ابحث';q.setAttribute('aria-label',q.placeholder);b.append(q)}
   const okb=el('button','save');okb.type='button';okb.onclick=()=>end([...cur]);
   const row=(it,on,fn)=>{const r=el('button','lsr'+(it.make?' mk':'')+(it.cls?' '+it.cls:''));r.type='button';if(menu&&it.on===undefined);else r.setAttribute('aria-pressed',String(menu?it.on:on));if(it.icon){const c=el('span','lsi');c.innerHTML=it.icon;r.append(c)}if(it.dot){const d=el('i','cdot');d.style.background=it.dot;r.append(d)}const t=el('span','lst');t.append(el('b',null,it.label));if(it.sub)t.append(el('small',null,it.sub));r.append(t);if(it.bad)r.append(el('span','lsbd',it.bad));if(!menu)r.append(el('i','lsc'));else if(it.on!==undefined)r.append(el('i','lsw2'));r.onclick=fn;box.append(r)};
+  if(info){const d=el('div','lsk');info.forEach(([k,v])=>{const r=el('div','kv');r.append(el('span',null,k),el('strong',null,v));d.append(r)});b.append(d)}
   const paint=()=>{box.replaceChildren();const s=q?q.value.trim():'',k=nrm(s),ls=k?items.filter(i=>nrm(i.label+' '+(i.sub||'')+' '+(i.key||'')).includes(k)):items;
     if(s&&make)make(s).forEach(i=>row({...i,make:true},false,()=>end(i.id)));
     if(all&&!s)row({label:all},!cur.size,()=>{cur.clear();multi?paint():end('')});

@@ -52,7 +52,7 @@ export function viewInvites(u,invs){
   LF.onsubmit=e=>e.preventDefault();
   const l=$('#ivl'),er=$('#ler');
   invs.forEach(f=>{const mid=(f.pendingInvites||{})[lower(u.email)],me=(f.members||{})[mid]||{};
-    const b=el('button','fl');b.type='button';b.textContent='🐑 '+(f.name||'مراح')+(me.share!=null?'، حصتك '+me.share+'%':'');b.disabled=!verified;
+    const b=el('button','fl');b.type='button';b.append(el('span',null,'🐑 '+(f.name||'مراح')+(me.share!=null?'، حصتك '+me.share+'%':'')));b.disabled=!verified;
     b.onclick=async()=>{er.textContent='';b.disabled=true;
       try{await fref(f.id).update(new FP('members',mid,'uid'),u.uid,new FP('pendingInvites',lower(u.email)),FV.delete(),'memberUids',FV.arrayUnion(u.uid),'inviteEmails',FV.arrayRemove(lower(u.email)));store('fid',f.id);afterLogin(u)}
       catch(x){er.textContent=why(x&&x.code);b.disabled=false}};l.append(b)});
@@ -169,7 +169,7 @@ export function openFarmSettings(){
 }
 export async function afterLoginPick(u){
   LF.innerHTML='<div class="emb sm"><img src="emblem.png" alt=""></div><h2>اختر المراح</h2><div id="fl2"></div><button type="button" class="lnk" id="go">تسجيل الخروج</button>';LF.onsubmit=e=>e.preventDefault();
-  FARMS.forEach(f=>{const b=el('button','fl');b.type='button';b.textContent='🐑 '+(f.name||'مراح');b.onclick=()=>openFarm(f.id);$('#fl2').append(b)});
+  FARMS.forEach(f=>{const b=el('button','fl');b.type='button';b.append(el('span',null,'🐑 '+(f.name||'مراح')));b.onclick=()=>openFarm(f.id);$('#fl2').append(b)});
   $('#go').onclick=()=>auth.signOut();showLogin(true);
 }
 export function inviteNote(nm,em){
@@ -206,7 +206,7 @@ export function openImport(){
     if(new Set(Object.values(map)).size<names.length){er.textContent='كل اسم لازم يقابل شريك مختلف.';return}
     if((S.exp.length||S.inc.length||S.wd.length)&&!await ask('المراح فيه عمليات مسجلة. الاستيراد بيضيف البيانات القديمة فوقها. تكمل؟'))return;
     b.disabled=true;er.textContent='';b.textContent='جارٍ الاستيراد…';
-    try{const n=await importOld(map);toast('تم استيراد '+nOp(n)+' ✓');closeSheet()}catch(x){er.textContent=why(x&&x.code);b.disabled=false;b.textContent='📥 ابدأ الاستيراد'}};
+    try{const n=await importOld(map);toast('تم استيراد '+nOp(n)+' ✓');closeSheet()}catch(x){er.textContent=why(x&&x.code);b.disabled=false;b.textContent='ابدأ الاستيراد'}};
   f.append(er,b);showSheet(f,true);
 }
 export async function importOld(map){

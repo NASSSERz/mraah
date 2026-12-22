@@ -1,5 +1,6 @@
 import { H, HKI, HKINDS, HS, SXI, aById, addDays, alabel, alive, breedList, chipRow, chipsInto, commit, dayDiff, emptyArt, gById, groupChips, lastWeights, mkSheet, nDay, nid, payerList, payerPick, openWean, pregOf, spArt, spOf, spPick, targetLabel, today, val, weanLeft } from './herd-core.js';
 import { vOf, vState, vWarn, vaccProgram } from './vaccines.js';
+import { openBatch } from './batch.js';
 import { canon, namePick, qf, stockOps, usedTxt } from './names.js';
 import { breedPick, doseField, doseTxt, headField, headsField, heldTxt, listField, moreMeds, openList, wdField, wdPenWarn, wdWarn, whoField } from './lists.js';
 import { BOX, S, el, fmt, isPhone, nHd, num, splitAmt, store, toast, why, ask, notice } from './partners.js';
@@ -136,7 +137,7 @@ export function openEditAnimal(a){
 export function openGroups(){
   const f=mkSheet('الحظائر والمجموعات','');
   if(!H.gr.length)f.append(emptyArt('fence','ما فيه حظائر','أضف حظيرة تجمع فيها حلالك.'));
-  H.gr.forEach(g=>{const n=H.an.filter(a=>a.groupId===g.id&&a.status==='موجود').length;const b=el('button','act');b.type='button';b.innerHTML='<span style="font-size:calc(22px*var(--fs,1))">🏠</span><span style="flex:1"><b style="display:block"></b><small style="color:var(--mute);font-weight:400"></small></span>';b.querySelector('b').textContent=g.name;b.querySelector('small').textContent=n+' رأس بأرقام'+(g.count?'، '+g.count+' بدون أرقام':'');b.onclick=()=>{nextSheet(()=>openGroupForm(g))};f.append(b)});
+  H.gr.forEach(g=>{const n=H.an.filter(a=>a.groupId===g.id&&a.status==='موجود').length;const b=el('button','act');b.type='button';b.innerHTML='<span class="mic">🏠</span><span style="flex:1"><b style="display:block"></b><small style="color:var(--mute);font-weight:400"></small></span>';b.querySelector('b').textContent=g.name;b.querySelector('small').textContent=n+' رأس بأرقام'+(g.count?'، '+g.count+' بدون أرقام':'');b.onclick=()=>{nextSheet(()=>openGroupForm(g))};f.append(b)});
   const add=el('button','save','+ حظيرة جديدة');add.type='button';add.onclick=()=>{nextSheet(()=>openGroupForm())};f.append(add);
   showSheet(f);
 }
@@ -152,6 +153,9 @@ export function openGroupForm(g){
 }
 
 /* ---------- health ---------- */
+// مصروف السجل الصحي في المالية، مقسوم على اللي دفعوا. يعبّي rec.expIds
+export function costOps(rec,id,now){if(!(rec.cost>0))return [];const ps=payerList(rec.payer),am=splitAmt(rec.cost,ps);return ps.map((p,i)=>{const eid=nid('x')+i;rec.expIds.push(eid);
+  return ['expenses',eid,{date:rec.date,desc:rec.kind+' '+rec.name+'، '+targetLabel(rec),amount:am[i],payer:p,...(ps.length>1?{grp:'g'+now.toString(36)+'h'}:{}),category:'علاجات وبيطري',createdAt:now+i,src:'herd',healthId:id}]})}
 export function openHealth(pre,edit,doneOf){
   const src=edit||doneOf||null;
   const st={kind:src?src.kind:(window._hk||'تطعيم'),t:src&&src.target?src.target.t:pre&&pre.length?'ids':'all',sel:new Set(src&&src.target&&src.target.ids?src.target.ids:(pre||[])),gid:src&&src.target&&src.target.id||'',payer:edit&&edit.cost>0?edit.payer||'':'',next:edit?(edit.next||''):''};
@@ -197,7 +201,7 @@ export function openHealth(pre,edit,doneOf){
     const rec={date,kind:st.kind,name:nm,target,cost,payer:cost>0?st.payer:'',next:q('#nx').value||'',nextDone:false,note:val(f,'#nt'),createdAt:edit?edit.createdAt||now:now,expIds:[],...us.rec,...wf.read(target,date)};ops.push(...us.ops);
     if(mm){const m=mm.read({date,kind:st.kind,target,note:rec.note},id,now);if(m.err){er.textContent=m.err;return}ops.push(...m.ops)}
     if(edit&&edit.expIds)edit.expIds.forEach(e=>ops.push(['expenses',e,null]));
-    if(cost>0){const ps=payerList(st.payer);ps.forEach((p,i)=>{const eid=nid('x')+i;rec.expIds.push(eid);ops.push(['expenses',eid,{date,desc:st.kind+' '+nm+'، '+targetLabel(rec),amount:splitAmt(cost,ps)[i],payer:p,...(ps.length>1?{grp:'g'+now.toString(36)+'h'}:{}),category:'علاجات وبيطري',createdAt:now+i,src:'herd',healthId:id}])})}
+    ops.push(...costOps(rec,id,now));
     ops.push(['health',id,rec]);
     if(doneOf)ops.push(['health',doneOf.id,{nextDone:true},true]);
     q('#sv').disabled=true;try{await commit(ops);if(st.payer&&st.payer!=='AN'&&st.payer!=='ALL')store('who',st.payer);closeSheet()}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
@@ -210,9 +214,10 @@ export function healthView(){
   const ks=[['all','الكل'],...HKINDS.filter(x=>x[0]!=='مرض').map(([k])=>[k,k])];
   {const r=chipRow(ks,HS.hk,k=>{HS.hk=k;renderHerd()});r.className='hsg';v.append(r)}
   const hk=HS.hk==='all'?'':HS.hk,nb=el('button','bigbtn','+ تسجيل '+(hk&&hk!=='أخرى'?hk:'تطعيم / علاج'));nb.type='button';nb.onclick=()=>{if(hk)window._hk=hk;openHealth()};v.append(nb);
+  const bb=el('button','medadd ctr','+ سجّل أكثر من واحد دفعة وحدة');bb.type='button';bb.onclick=()=>openBatch(hk?[{kind:hk},{kind:hk}]:null);v.append(bb);
   if(HS.hk==='تطعيم'&&spList().includes('غنم'))v.append(vaccProgram());
   const up=H.he.filter(h=>h.next&&!h.nextDone).sort((x,y)=>x.next.localeCompare(y.next));
-  if(up.length){const c=el('section','card2');c.append(el('h2',null,'📅 المواعيد القادمة'));up.slice(0,8).forEach(h=>{const d=dayDiff(today(),h.next);const b=el('button','al');b.type='button';b.innerHTML='<span class="ai"></span><span class="at"><b></b><span></span></span>';b.querySelector('.ai').textContent=HKI[h.kind]||'💉';b.querySelector('b').textContent=(h.name||h.kind)+'، '+targetLabel(h);const s=b.querySelector('.at span');s.textContent=dstr(h.next)+'، '+(d<0?'متأخر '+nDay(-d):d===0?'اليوم':'بعد '+nDay(d));if(d<0)s.style.color='var(--bad)';b.onclick=()=>doneHealth(h);c.append(b)});v.append(c)}
+  if(up.length){const c=el('section','card2');c.append(el('h2',null,'📅 المواعيد القادمة'));up.slice(0,8).forEach(h=>{const d=dayDiff(today(),h.next);const b=el('button','al');b.type='button';b.innerHTML='<span class="ai"></span><span class="at"><b></b><span></span></span>';b.querySelector('.ai').append(el('span',null,HKI[h.kind]||'💉'));b.querySelector('b').textContent=(h.name||h.kind)+'، '+targetLabel(h);const s=b.querySelector('.at span');s.textContent=dstr(h.next)+'، '+(d<0?'متأخر '+nDay(-d):d===0?'اليوم':'بعد '+nDay(d));if(d<0)s.style.color='var(--bad)';b.onclick=()=>doneHealth(h);c.append(b)});v.append(c)}
   const arr=H.he.filter(h=>h.kind!=='مرض'&&(HS.hk==='all'||h.kind===HS.hk)).sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.createdAt||0)-(x.createdAt||0));
   if(!arr.length){v.append(el('div','empty','ما فيه سجلات صحية.'));return v}
   v.append(el('div','grp',arr.length+' سجل، التكلفة '+fmt(arr.reduce((s,h)=>s+(+h.cost||0),0))));

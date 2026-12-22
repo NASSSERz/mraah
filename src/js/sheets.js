@@ -1,10 +1,11 @@
-import { $, BOXN, CICON, COL, IC, S, db, el, fmt, pn, store, toast, why, ask } from './partners.js';
+import { $, BOXN, CICON, COL, IC, S, db, el, fmt, pn, store, toast, why, ask, notice } from './partners.js';
 import { openAnimalPage } from './herd-features.js';
 import { dfull, dstr, leaveCat, setSec } from './herd-ui.js';
 import { openForm } from './forms.js';
 import { aById, commit } from './herd-core.js';
 import { fsSlider } from './herd-extra.js';
-import { listBack } from './lists.js';
+import { listBack, openList } from './lists.js';
+import { iconize, svgOf } from './icons.js';
 import { IN, OUT, anim, calm, slideIn, slideOut } from './motion.js';
 
 const __fx = [];
@@ -18,13 +19,13 @@ export const PG=()=>matchMedia('(max-width:699px)').matches;
 export let pendBack=null,ignorePop=false;export const hasSt=()=>!!(history.state&&history.state.hs);
 export const showSheetHooks=[];
 export function showSheet(n,fixed){const was=ov.classList.contains('on');if(pendBack){clearTimeout(pendBack);pendBack=null}else if(!was&&!hasSt()){try{history.pushState({hs:1},'')}catch(_){}}
-  if(fixed)sheet.dataset.fixed='1';else delete sheet.dataset.fixed;if(n&&n.classList&&(n.classList.contains('apg')||window.__fullSheet||PG()))sheet.dataset.full='1';else delete sheet.dataset.full;sheet.replaceChildren(n);sheet.querySelectorAll('input:not([autocomplete])').forEach(i=>{i.autocomplete='off'});sheet.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(i=>{if(!i.labels.length&&!i.getAttribute('aria-label'))i.setAttribute('aria-label',i.placeholder)});if(sheet.dataset.full&&!n.classList.contains('apg')){const x=sheet.querySelector('.shh .x');if(x){x.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';x.setAttribute('aria-label','رجوع');x.parentNode.prepend(x);x.parentNode.style.justifyContent='flex-start';x.parentNode.style.gap='12px'}}try{if(!sheet.dataset.full)groupSheet(n)}catch(e){}sheet.style.transform='';ov.classList.add('on');document.documentElement.classList.add('lock');fitSheet();sheet.scrollTop=0;if(n.classList.contains('apg'))window.__retAnimal=window.__retTab=null;enterSheet(was);showSheetHooks.forEach(h=>h())}
+  if(fixed)sheet.dataset.fixed='1';else delete sheet.dataset.fixed;if(n&&n.classList&&(n.classList.contains('apg')||window.__fullSheet||PG()))sheet.dataset.full='1';else delete sheet.dataset.full;sheet.replaceChildren(n);sheet.querySelectorAll('input:not([autocomplete])').forEach(i=>{i.autocomplete='off'});sheet.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(i=>{if(!i.labels.length&&!i.getAttribute('aria-label'))i.setAttribute('aria-label',i.placeholder)});if(sheet.dataset.full&&!n.classList.contains('apg')){const x=sheet.querySelector('.shh .x');if(x){x.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';x.setAttribute('aria-label','رجوع');x.parentNode.prepend(x)}}iconize(n);try{groupSheet(n)}catch(e){}sheet.style.transform='';ov.classList.add('on');document.documentElement.classList.add('lock');fitSheet();sheet.scrollTop=0;if(n.classList.contains('apg'))window.__retAnimal=window.__retTab=null;enterSheet(was);showSheetHooks.forEach(h=>h())}
 
 // تجميع حقول النماذج في بطاقات (مثل الصفحات الأنيقة): كل عنوان + حقوله في بطاقة
 export function groupSheet(n){if(!n||!n.children||n.dataset.grouped)return;const kids=[...n.children];if(n.querySelectorAll('label').length<2||n.classList.contains('apg')||n.querySelector('.atabs'))return;n.dataset.grouped='1';
   let g=null;kids.forEach(k=>{const stop=k.classList.contains('shh')||k.classList.contains('save')||k.classList.contains('err')||k.tagName==='BUTTON'&&k.classList.contains('save');
     if(k.tagName==='LABEL'){g=el('div','fgrp');k.before(g);g.append(k);return}
-    if(k.tagName==='DIV'&&!k.classList.contains('fgrp')&&!k.classList.contains('seg')&&k.querySelector(':scope > label, :scope > div > label')){if(g&&g.children.length===1&&g.firstChild.tagName==='LABEL'){g.append(k);g=null;return}k.classList.add('fgrp');g=null;return}
+    if(k.tagName==='DIV'&&!k.classList.contains('fgrp')&&!k.classList.contains('seg')&&k.querySelector(':scope > label, :scope > div > label')){if(g&&g.children.length===1&&g.firstChild.tagName==='LABEL'){g.append(k);g=null;return}if(k.classList.contains('row2')){g=el('div','fgrp');k.before(g);g.append(k);return}k.classList.add('fgrp');g=null;return}
     if(stop){g=null;return}
     if(g)g.append(k)})}
 // سحب النافذة لتحت عشان تتسكر
@@ -87,25 +88,18 @@ export function openDetail(e,type){
   f.append(L);
   const b=el('button','save alt','إغلاق');b.type='button';b.onclick=closeSheet;f.append(b);showSheet(f);
 }
-export function openActions(e,type){
-  const f=el('div');f.append(el('div','ah',e.desc||'العملية'),el('div','as',fmt(+e.amount||0)+'، '+dstr(e.date)));
-  const ed=el('button','act','✏ تعديل');ed.type='button';ed.onclick=()=>openForm(type,e);
-  const del=el('button','act danger','🗑 حذف');del.type='button';
-  const er=el('div','err');let sure=false;
-  del.onclick=async()=>{
-    const mates=e.grp?S[type].filter(x=>x.grp===e.grp&&x.id!==e.id):[];
-    if(!sure){sure=true;del.textContent='⚠️ اضغط مرة ثانية للتأكيد'+(mates.length?' (ينحذف نصيب '+mates.map(x=>pn(x.payer)).join(' و')+' كمان)':'');return}
-    if(!db){er.textContent='غير متاح في هذا العرض.';return}
-    const ops=[[COL[type],e.id,null],...mates.map(x=>[COL[type],x.id,null])];
-    if(e.src==='herd'){
-      const sold=type==='inc'&&Array.isArray(e.animals)?e.animals.map(aById).filter(x=>x&&x.saleId===e.id):[];
-      if(sold.length){if(!await ask('هذا بيع مسجل من قسم الحلال. بحذفه ترجع '+sold.length+' رأس لحالة "موجود". تكمل؟'))return;
-        const FD=firebase.firestore.FieldValue.delete();sold.forEach(x=>ops.push(['animals',x.id,{status:'موجود',saleId:FD,salePrice:FD,soldAt:FD},true]))}
-      else if(!await ask('هذي العملية مرتبطة بقسم الحلال، وحذفها من هنا ما يعدّل سجلات الحلال (الأعداد أو الحيوانات أو العلاجات). الأفضل تعدّلها من قسم الحلال. تحذفها من المالية بس؟'))return}
-    try{await commit(ops);closeSheet();toast('تم الحذف')}catch(x){er.textContent=why(x&&x.code)}
-  };
-  const c=el('button','save alt','إلغاء');c.type='button';c.onclick=closeSheet;
-  f.append(ed,del,er,c);showSheet(f);
+export async function openActions(e,type){
+  const mates=e.grp?S[type].filter(x=>x.grp===e.grp&&x.id!==e.id):[];
+  const v=await openList({title:e.desc||'العملية',menu:true,info:[['المبلغ',fmt(+e.amount||0)+' ريال'],['التاريخ',dstr(e.date)]],items:[{id:'ed',label:'تعديل',icon:svgOf('edit')},{id:'del',label:'حذف',icon:svgOf('trash'),cls:'bad'}]});
+  if(v==='ed')return openForm(type,e);if(v!=='del')return;
+  if(!db){notice('غير متاح في هذا العرض.');return}
+  const ops=[[COL[type],e.id,null],...mates.map(x=>[COL[type],x.id,null])];
+  const sold=e.src==='herd'&&type==='inc'&&Array.isArray(e.animals)?e.animals.map(aById).filter(x=>x&&x.saleId===e.id):[];
+  if(!await ask(sold.length?'حذف البيع؟ هو مسجل من قسم الحلال، وبحذفه ترجع '+sold.length+' رأس لحالة "موجود".'
+    :e.src==='herd'?'حذف العملية من المالية بس؟ هي مرتبطة بقسم الحلال، وحذفها من هنا ما يعدّل سجلات الحلال. الأفضل تعدّلها من هناك.'
+    :'حذف العملية؟'+(mates.length?' ينحذف معها نصيب '+mates.map(x=>pn(x.payer)).join(' و')+'.':'')))return;
+  if(sold.length){const FD=firebase.firestore.FieldValue.delete();sold.forEach(x=>ops.push(['animals',x.id,{status:'موجود',saleId:FD,salePrice:FD,soldAt:FD},true]))}
+  try{await commit(ops);toast('تم الحذف')}catch(x){notice(why(x&&x.code))}
 }
 /* ---- المظهر وحجم الخط ---- */
 export const FS={n:1,l:1.15,xl:1.3};

@@ -84,7 +84,7 @@ export function xlPreview(out,sheets){
     try{const ops=[...newA.map(r=>['animals',r.id,r.rec]),...updList.map(r=>['animals',r.id,r.up,true]),...brs];
       for(let k=0;k<ops.length;k+=400)await commit(ops.slice(k,k+400));
       toast('تم الاستيراد ✓');out.replaceChildren();const d=el('section','card2');d.append(el('h2',null,'تم الاستيراد'),el('p','hint','انضاف '+nHd(st.newA)+'، واكتملت بيانات '+nHd(st.upd)+'، وانسجلت '+nHd(st.births)+' ولادة و'+nHd(st.push)+' دافع.'));out.append(d)}
-    catch(x){er.textContent=why(x&&x.code);b.disabled=false;b.textContent='📥 استورد الحين'}};
+    catch(x){er.textContent=why(x&&x.code);b.disabled=false;b.textContent='استورد الحين'}};
   sm.append(er,b);out.append(sm);
 }
 
