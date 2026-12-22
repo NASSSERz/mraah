@@ -681,3 +681,16 @@ def test_home_groups_and_plus_hides(app):
     app.wait_for_timeout(350); assert not app.locator('#add').is_visible()
     app.mouse.wheel(0, -60); app.wait_for_timeout(400); assert app.locator('#add').is_visible()
     app.click('#add'); app.wait_for_timeout(500); assert app.locator('.lsw:not(.bye) .lsr').count() >= 6
+
+def test_form_fields_are_rows(app):
+    """النماذج: الحقل القصير صف واحد (الاسم يمين والقيمة يسار)، والحفظ يشتغل مثل قبل"""
+    app.evaluate("()=>openForm('exp')"); app.wait_for_timeout(500)
+    bad = app.evaluate("""()=>[...document.querySelectorAll('#sheet .fr')].filter(x=>x.offsetParent).filter(x=>{
+      const l=x.querySelector(':scope>label').getBoundingClientRect(),v=x.querySelector(':scope>.fv').getBoundingClientRect();
+      return Math.abs((l.top+l.bottom)/2-(v.top+v.bottom)/2)>8||v.left>=l.left}).map(x=>x.textContent)""")
+    assert app.locator('#sheet .fr:visible').count() >= 3 and bad == [], bad
+    assert app.evaluate("()=>document.querySelectorAll('#sheet .fcard').length") >= 1
+    app.evaluate("()=>{closeSheet();openBatch()}"); app.wait_for_timeout(500)
+    n = app.locator('#sheet .brec').count(); app.click('#ad'); app.wait_for_timeout(300)
+    assert app.locator('#sheet .brec').count() == n + 1
+    assert app.evaluate("()=>[...document.querySelectorAll('#sheet .brec')].every(r=>r.querySelectorAll('.fr').length>=4)")

@@ -15,6 +15,8 @@ export function openList({title,items,multi,many,menu,info,sel=[],all,make,searc
   const back=document.activeElement,cur=new Set(sel),w=el('div','lsw'),b=el('div','lsb'),hd=el('div','lsh'),x=el('button','lsx','إلغاء'),box=el('div','lsl');
   if(back&&back.blur)back.blur();
   b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');b.setAttribute('aria-label',title);b.tabIndex=-1;x.type='button';hd.append(el('b',null,title),x);b.append(hd);
+  // سحب المقبض لتحت يسكّر القائمة
+  {let y0=null,d=0;hd.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;d=0},{passive:true});hd.addEventListener('touchmove',e=>{if(y0===null)return;d=Math.max(0,e.touches[0].clientY-y0);if(e.cancelable)e.preventDefault();b.style.translate='0 '+d+'px'},{passive:false});const up=()=>{if(y0===null)return;y0=null;if(d>90)end();else b.style.translate=''};hd.addEventListener('touchend',up);hd.addEventListener('touchcancel',up)}
   const vv=window.visualViewport,fit=()=>{if(!vv)return;const z=parseFloat(document.documentElement.style.zoom)||1;w.style.top=vv.offsetTop/z+'px';w.style.height=vv.height/z+'px'};
   const end=v=>{if(listEnd!==end)return;listEnd=null;document.removeEventListener('keydown',key,true);if(vv){vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit)}leave(w,b);if(back&&back.isConnected&&back.tagName==='BUTTON')back.focus({preventScroll:true});ok(v)};
   const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end()}else if(e.key==='Tab'){const bs=[...b.querySelectorAll('button,input')],i=bs.indexOf(document.activeElement);e.preventDefault();bs[(i+(e.shiftKey?-1:1)+bs.length)%bs.length].focus()}};

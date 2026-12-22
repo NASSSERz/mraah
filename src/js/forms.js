@@ -37,7 +37,7 @@ export function openForm(type,e){
     if(inc)form.ws=[BOX];
     q('#whol').style.display=inc?'none':'block';q('#who').style.display=inc?'none':'block';
     q('#kindrow').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===form.k));
-    q('#whol').textContent=wd?'مين سحب من الصندوق؟':(form.edit||MEM.length<2)?'مين دفع؟':'مين دفع؟ (تقدر تختار أكثر من شريك)';
+    q('#whol').textContent=wd?'مين سحب من الصندوق؟':'مين دفع؟';if(!wd&&!form.edit&&MEM.length>1)q('#whol').append(el('small',null,' (تقدر تختار أكثر من شريك)'));
     putW(form.ws.map(pn).join(' و'));q('#whoF').disabled=!!(form.edit&&grpRecs.length>1);
     const a=num(q('#amt').value);
     const multi=form.ws.length>1;
@@ -98,7 +98,7 @@ export function openForm(type,e){
     q('#save').disabled=false;
   };
   paint();
-  if(form.edit&&form.k!=='wd'&&form.edit.src!=='credit'){const cb=el('button','bigbtn',form.k==='inc'?'حوّلها إلى بيع آجل':'حوّلها إلى شراء آجل');cb.type='button';cb.style.marginTop='10px';const e0=form.edit,k0=form.k;cb.onclick=()=>openToCredit(e0,k0);f.append(cb)}
+  if(form.edit&&form.k!=='wd'&&form.edit.src!=='credit'){const cb=el('button','bigbtn',form.k==='inc'?'حوّلها إلى بيع آجل':'حوّلها إلى شراء آجل');cb.type='button';cb.style.setProperty('margin-top','12px','important');const e0=form.edit,k0=form.k;cb.onclick=()=>openToCredit(e0,k0);f.append(cb)}
   if(!form.edit){const w=el('button','medadd ctr','لصق من الواتساب');w.type='button';w.onclick=()=>nextSheet(openSmart);f.querySelector('#kindrow').after(w)}
   showSheet(f,true);
 }

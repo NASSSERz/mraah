@@ -1,6 +1,6 @@
 import { el, nHd, num, isPhone, toast, why } from './partners.js';
 import { H, HKINDS, addDays, commit, mkSheet, nid, payerPick, today } from './herd-core.js';
-import { closeSheet, showSheet } from './sheets.js';
+import { closeSheet, rowize, showSheet } from './sheets.js';
 import { costOps } from './herd-ops.js';
 import { listField, whoField } from './lists.js';
 import { canon, nameList, namePick, nrm } from './names.js';
@@ -41,10 +41,10 @@ export function openBatch(list){
       tip.textContent=r.dup?'انتبه: مسجل من قبل بنفس الاسم والتاريخ.':r.next?'الموعد القادم '+dstr(r.next):'';tip.classList.toggle('warn',r.dup)};
     const np=namePick(r.nm,()=>r.kind,()=>r.info());listField(g('kd'),{title:'النوع',items:()=>HKINDS.filter(h=>h[0]!=='مرض').map(([id])=>({id,label:id})),get:()=>r.kind,set:v=>{r.kind=v;np.kindChanged();r.info()}});
     r.dt.onchange=r.info;r.co.oninput=sum;w.querySelector('.medx').onclick=()=>{R.splice(R.indexOf(r),1);w.remove();names();sum()};
-    w.querySelectorAll('input').forEach(i=>{i.autocomplete='off'});R.push(r);r.info();names()};
+    w.querySelectorAll('input').forEach(i=>{i.autocomplete='off'});R.push(r);r.info();names();rowize(q('#rs'))};
   const names=()=>R.forEach((r,i)=>{r.w.querySelector('.brh b').textContent='سجل '+(i+1);r.w.querySelector('.medx').style.display=R.length>1?'':'none'});
   (list&&list.length?list:[{},{}]).forEach(add);q('#ad').onclick=()=>{const l=R.at(-1);add({kind:l&&l.kind,date:l&&l.dt.value});sum();R.at(-1).w.scrollIntoView({block:'center',behavior:'smooth'})};
-  wh=whoField(q('#whb'),{t:'all'},sum);payerPick(q('#py'),st,true);sum();
+  wh=whoField(q('#whb'),{t:'all'},sum);payerPick(q('#py'),st,true);sum();rowize(f);
   sv.onclick=async()=>{const er=q('#er'),bad=(t,r)=>{er.textContent=t;if(r)r.w.scrollIntoView({block:'center',behavior:'smooth'})};er.textContent='';
     if(wh.err())return bad(wh.err());const target=wh.target(),now=Date.now(),ops=[],seen=new Set();let i=0;
     for(const r of R){const name=canon(r.kind,r.nm.value.trim()),cost=num(r.co.value)||0,date=r.dt.value||today(),at='سجل '+(i+1)+': ';

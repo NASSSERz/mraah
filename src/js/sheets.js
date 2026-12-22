@@ -27,7 +27,18 @@ export function groupSheet(n){if(!n||!n.children||n.dataset.grouped)return;const
     if(k.tagName==='LABEL'){g=el('div','fgrp');k.before(g);g.append(k);return}
     if(k.tagName==='DIV'&&!k.classList.contains('fgrp')&&!k.classList.contains('seg')&&k.querySelector(':scope > label, :scope > div > label')){if(g&&g.children.length===1&&g.firstChild.tagName==='LABEL'){g.append(k);g=null;return}if(k.classList.contains('row2')){g=el('div','fgrp');k.before(g);g.append(k);return}k.classList.add('fgrp');g=null;return}
     if(stop){g=null;return}
-    if(g)g.append(k)})}
+    if(g)g.append(k)});rowize(n)}
+/* الحقول القصيرة صف واحد: الاسم يمين والقيمة يسار. واللي ورا بعض يصيرون بطاقة وحدة */
+const primary=(k,seg)=>{if(!k)return false;const one=k.matches('button.pkf')||k.tagName==='DIV'&&k.firstElementChild&&k.firstElementChild.matches('button.pkf')&&k.children.length===1;
+  return one||k.matches('input:not(.big-in):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file])')||!!seg&&k.classList.contains('seg')};
+const asRow=(w,seg)=>{const l=w.firstElementChild,c=l&&l.nextElementSibling;if(!l||l.tagName!=='LABEL'||!primary(c,seg)||[...w.children].slice(2).some(x=>x.matches('label,.row2,.seg,textarea')))return false;w.classList.add('fr');c.classList.add('fv');if(c.matches('input[type=text]:not([placeholder])'))c.placeholder='اكتب هنا';return true};
+export function rowize(n){n.querySelectorAll('.fgrp').forEach(w=>{
+    w.querySelectorAll('.whf').forEach(x=>asRow(x));w.querySelectorAll('.row2').forEach(r=>{const k=[...r.children];if(k.length&&k.every(x=>asRow(x,true)))r.classList.add('frs')});
+    if(w.classList.contains('fr')||asRow(w))return;
+    // بطاقة فيها أكثر من حقل: كل عنوان مع حقله صف
+    [...w.querySelectorAll(':scope > label, :scope > div:not(.seg) > label')].forEach(l=>{if(l.closest('.fr'))return;const c=l.nextElementSibling;if(!primary(c))return;const r=el('div','fr'),h=c.nextElementSibling;l.before(r);r.append(l,c);asRow(r);if(h&&h.classList.contains('hint'))r.append(h)})});
+  let run=[];const flush=()=>{if(run.length>1){const c=el('div','fcard');run[0].before(c);c.append(...run)}run=[]};
+  [...n.children].forEach(k=>{const rows=k.classList.contains('fgrp')&&(k.classList.contains('fr')||[...k.children].every(x=>x.matches('.frs,.fr')));if(rows){k.classList.add('frg');run.push(k)}else flush()});flush()}
 // سحب النافذة لتحت عشان تتسكر
 __fx.push(()=>{(function(){let y0=0,dy=0,on=false,st=0;
   sheet.addEventListener('touchstart',e=>{if(sheet.dataset.full)return;const t=e.touches[0],r=sheet.getBoundingClientRect();const z=parseFloat(document.documentElement.style.zoom)||1;const inHead=(t.clientY/ (1))-r.top*1<80*z;on=inHead||sheet.scrollTop<=0;y0=t.clientY;dy=0;st=sheet.scrollTop;if(!inHead&&st>0)on=false},{passive:true});
