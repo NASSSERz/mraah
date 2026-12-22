@@ -227,8 +227,8 @@ def test_date_picker(app):
     assert b.count() == 1 and b.inner_text() == 'اليوم، 22 ديسمبر'
     b.click(); app.locator('.lsw .dpc .chip', has_text='قبل أمس').click(); app.wait_for_timeout(350); assert v() == '2026-12-20' and b.inner_text() == '20 ديسمبر'
     b.click(); app.wait_for_timeout(400); assert now() == ['20', 'ديسمبر', '2026']
-    x, d = app.locator('.lsw:not(.bye) .lsb').bounding_box(), b.bounding_box(); W, HH = app.viewport_size['width'], app.viewport_size['height']   # مربع في النص وفوق خانة التاريخ
-    assert abs(x['x'] + x['width'] / 2 - W / 2) < 2 and x['y'] <= d['y'] and x['y'] + x['height'] >= d['y'] + d['height'] and x['y'] > 0 and x['y'] + x['height'] < HH
+    x = app.locator('.lsw:not(.bye) .lsb').bounding_box(); W, HH = app.viewport_size['width'], app.viewport_size['height']   # مربع في نص الشاشة
+    assert abs(x['x'] + x['width'] / 2 - W / 2) < 2 and abs(x['y'] + x['height'] / 2 - HH / 2) < 2 and x['y'] > 0
     done(); assert v() == '2026-12-20'
     b.click(); _wheel(app, 'السنة', '2024'); _wheel(app, 'الشهر', 'مارس'); _wheel(app, 'اليوم', '31'); assert '31 مارس 2024' in app.inner_text('.lsw .dpv')
     _wheel(app, 'الشهر', 'فبراير'); app.wait_for_timeout(500); assert now() == ['29', 'فبراير', '2024']; done(); assert v() == '2024-02-29' and b.inner_text() == '29 فبراير 2024'
