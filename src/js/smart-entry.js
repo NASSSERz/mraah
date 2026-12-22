@@ -150,6 +150,5 @@ export function openSmart(){
     ok.forEach(({l,r})=>{const b=el('button','arow');b.type='button';b.append(el('span',null,l.body),el('small',null,({birth:'مولود',expense:'مصروف',health:'تطعيم/علاج',weight:'وزن'})[r.intent]||''));b.onclick=()=>applySmart(r);q('#ls').append(b)})};
   showSheet(f,true);
 }
-__fx.push(()=>{(function(){const b=el('button','micfab');b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1.2"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2M8 12h8M8 16h5"/></svg>';b.type='button';b.setAttribute('aria-label','إضافة من نص الواتساب');b.onclick=openSmart;document.body.append(b)})();});
 
 export function init_smart_entry() { __fx.forEach(f => f()); }

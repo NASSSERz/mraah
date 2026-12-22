@@ -25,8 +25,8 @@ export const isNear=b=>b&&b.status==='حامل'&&b.expected&&dayDiff(today(),b.e
 export const ramName=b=>b.maleId?alabel(aById(b.maleId)):(b.ramTag?'#'+b.ramTag+' (خارجي)':'غير معروف');
 // نص حالة الأنثى: "دافع 37 يوم"، "مقرّعة منذ 5 أيام"، "قريب الولادة"
 export function brState(b){if(!b)return null;const d=Math.max(0,dayDiff(b.date,today()));
-  if(b.status==='مقرعة')return {t:'مقرّعة منذ '+nDay(d),c:'warn'};
-  if(b.status==='حامل'){const r=dayDiff(today(),b.expected);return isNear(b)?{t:r<0?'متأخرة '+nDay(-r):r===0?'الولادة اليوم':'قريب الولادة، بعد '+nDay(r),c:'bad'}:{t:'دافع '+nDay(d),c:'ok'}}
+  if(b.status==='مقرعة')return {t:'مقرّعة منذ '+nDay(d),c:d>=35?'warn':''};
+  if(b.status==='حامل'){const r=dayDiff(today(),b.expected);return isNear(b)?{t:r<0?'متأخرة '+nDay(-r):r===0?'الولادة اليوم':'قريب الولادة، بعد '+nDay(r),c:r<0?'bad':'warn'}:{t:'دافع '+nDay(d),c:'ok'}}
   return null}
 
 export const brNoMate=b=>!!(b&&(b.noMate||b.note==='من ملف إكسل'));
@@ -127,8 +127,11 @@ export function herdAlerts(){
   alive().forEach(a=>{const d=weanLeft(a);if(d!==null&&d<=7)out.push({k:'w',d,a,ic:'🍼',t:'فطام: '+alabel(a),s:d<0?'متأخر '+nDay(-d):d===0?'اليوم':'بعد '+nDay(d)})});
   feedItems().filter(feedLow).forEach(i=>out.push({k:'f',d:0,i,ic:'🌾',t:i.name+' قارب يخلص',s:'المتوفر '+feedQty(i)+' '+(i.unit||'')+'، الحد '+i.min}));
   out.push(...vAlerts());
-  return out.sort((x,y)=>x.d-y.d);
+  return out.sort((x,y)=>AS.indexOf(alertSec(x))-AS.indexOf(alertSec(y))||x.d-y.d);
 }
+// قسم التنبيه: المتأخر أول، ثم اليوم، ثم اللي ينتظر قرارك، ثم القريب
+export const AS=['متأخر','اليوم','يحتاج قرارك','قريب'];
+export const alertSec=a=>a.k==='m'||a.k==='f'?AS[2]:a.k==='v'?AS[3]:a.d<0?AS[0]:a.d===0?AS[1]:AS[3];
 export function alertRow(a){const b=el('button','al');b.type='button';b.innerHTML='<span class="ai"></span><span class="at"><b></b><span></span></span>';b.querySelector('.ai').append(el('span',null,a.ic));b.querySelector('b').textContent=a.t;const sp=b.querySelector('.at span');sp.textContent=a.s;if(a.d<0&&a.k!=='m')sp.style.color='var(--bad)';b.onclick=()=>a.k==='h'?doneHealth(a.h):a.k==='v'?openVacc(a.v):a.k==='m'?openBreedActions(a.b):a.k==='f'?openFeedItem(a.i):a.k==='w'?openWean(a.a,()=>renderHerd()):openBirth(a.b);return b}
 
 /* ================= فلتر النوع في الرئيسية ================= */
@@ -238,14 +241,14 @@ export function tagCard(a,compact){
   else if(compact==='tag'){b.classList.remove('tgl');b.classList.add('tgk');
     const hd=el('div','kt');{const g=el('div','gtag',a.tag||'—');g.style.background=col;g.style.color=tagInk(col);if(String(a.tag||'').length>3)g.classList.add('sm');hd.append(g)}const nm=el('div','kh');nm.append(el('div','kb',a.breed||'سلالة غير محددة'));
     const m=el('div','km');m.append(document.createTextNode([a.sex||'—',a.birth?ageClass(amon(a.birth),spOf(a)):'',youngAge(a)].filter(Boolean).join('، ')));nm.append(m);{const mo=a.motherId&&aById(a.motherId);if(mo&&amon(a.birth)!==null&&amon(a.birth)<12)nm.append(el('div','kmo','الأم '+(mo.tag?'#'+mo.tag:'بدون رقم')))}hd.append(nm);b.append(hd);
-    const ft=el('div','kf');if(s)ft.append(el('span','kst '+s.c,s.t));else if(a.status!=='موجود')ft.append(el('span','kst bad',a.status));else{const w=weanLeft(a);if(w!==null&&w<=7)ft.append(el('span','kst warn',w<0?'فطام متأخر':'فطام قريب'))}
+    const ft=el('div','kf');if(s)ft.append(el('span','kst '+s.c,s.t));else if(a.status!=='موجود')ft.append(el('span','kst bad',a.status));else{const w=weanLeft(a);if(w!==null&&w<=7)ft.append(el('span',w<0?'kst bad':'kst warn',w<0?'فطام متأخر':'فطام قريب'))}
     if(spList().length>1){const si=el('span','ksp');si.innerHTML=spArt(spOf(a));ft.append(si)}
     if(ft.childNodes.length)b.append(ft)}
   else if(compact==='sq'){b.classList.remove('tgl');b.classList.add('tlr');
     const sq=el('span','tsqn',a.tag||'—');sq.style.background=col;sq.style.color=(typeof tagInk==='function'?tagInk(col):'#fff');
     const tx=el('span','tlt');const l1=el('span','tl1');l1.append(el('b',null,a.breed||'سلالة غير محددة'));const sub=[a.sex,a.birth?ageClass(amon(a.birth),spOf(a)):''].filter(Boolean).join('، ');if(sub)l1.append(el('small',null,' ('+sub+')'));
     const g=a.groupId&&H.gr.find(x=>x.id===a.groupId);tx.append(l1,el('span','tl2',g?g.name:'بدون حظيرة'));b.append(sq,tx);
-    let pl=null;if(s)pl=el('span','kst '+s.c,s.t);else if(a.status!=='موجود')pl=el('span','kst bad',a.status);else{const w=weanLeft(a);if(w!==null&&w<=7)pl=el('span','kst warn',w<0?'فطام متأخر':'فطام قريب')}
+    let pl=null;if(s)pl=el('span','kst '+s.c,s.t);else if(a.status!=='موجود')pl=el('span','kst bad',a.status);else{const w=weanLeft(a);if(w!==null&&w<=7)pl=el('span',w<0?'kst bad':'kst warn',w<0?'فطام متأخر':'فطام قريب')}
     if(pl)b.append(pl);else{const ch=el('span','tch');ch.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6 8.5 12l6 6"/></svg>';b.append(ch)}}
   else{
     const body=el('div','tgb');body.append(el('span','tp','وسم: '+(a.tag||'بدون رقم')),el('b',null,a.breed||(a.name||'سلالة غير محددة')));

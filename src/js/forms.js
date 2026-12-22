@@ -1,9 +1,10 @@
 import { $, BOX, CATS, COL, IC, MEM, PIDS, S, WHO, bg, calc, db, el, fmt, form, num, pn, set_form, splitAmt, store, toast, why, ask } from './partners.js';
-import { closeSheet, showSheet } from './sheets.js';
+import { closeSheet, nextSheet, showSheet } from './sheets.js';
 import { commit, ymd } from './herd-core.js';
 import { fc } from './firebase.js';
 import { openToCredit } from './credits.js';
 import { openList, pickField } from './lists.js';
+import { openSmart } from './smart-entry.js';
 
 const __fx = [];
 /* ---- add / edit form ---- */
@@ -98,6 +99,7 @@ export function openForm(type,e){
   };
   paint();
   if(form.edit&&form.k!=='wd'&&form.edit.src!=='credit'){const cb=el('button','bigbtn',form.k==='inc'?'حوّلها إلى بيع آجل':'حوّلها إلى شراء آجل');cb.type='button';cb.style.marginTop='10px';const e0=form.edit,k0=form.k;cb.onclick=()=>openToCredit(e0,k0);f.append(cb)}
+  if(!form.edit){const w=el('button','medadd ctr','لصق من الواتساب');w.type='button';w.onclick=()=>nextSheet(openSmart);f.querySelector('#kindrow').after(w)}
   showSheet(f,true);
 }
 __fx.push(()=>{$('#add').onclick=()=>openForm(S.tab==='inc'||S.tab==='box'?'inc':'exp');});

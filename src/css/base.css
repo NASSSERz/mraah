@@ -226,7 +226,7 @@ input[type=text],input[type=date]{display:block;width:100%;min-width:0;max-width
 .cio2{display:flex;gap:10px;margin-top:4px}
 .cio{flex:1;min-width:0;border-radius:16px;padding:9px 12px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.16)}
 .cio .cl{display:flex;align-items:center;gap:6px;font-size:calc(13px*var(--fs,1));font-weight:600;white-space:nowrap}
-.cio .cl small{font-weight:400;opacity:.75;font-size:calc(11px*var(--fs,1));margin-inline-start:auto}
+.cio .cl small{font-weight:400;opacity:.75;font-size:calc(12px*var(--fs,1));margin-inline-start:auto}
 .cio .cl i{width:8px;height:8px;border-radius:50%;flex:none}
 .cio.in .cl i{background:#9be8c0}.cio.out .cl i{background:#ffb4a8}
 .cio b{display:block;margin-top:3px;font-size:calc(19px*var(--fs,1));font-weight:700;direction:ltr;text-align:right;unicode-bidi:isolate}

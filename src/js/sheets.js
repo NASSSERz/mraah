@@ -61,7 +61,7 @@ const catSt=()=>!!(history.state&&history.state.hc);
 export function pushCat(){if(catSt())return;try{hasSt()?history.replaceState({hc:1},''):history.pushState({hc:1},'')}catch(_){}}
 export function popCat(){if(catSt()){ignorePop=true;history.back()}}
 // إذا المتصفح نفسه حرّك الرجوع (السحب من الطرف) ما نعيد الحركة
-__fx.push(()=>{addEventListener('popstate',e=>{if(ignorePop){ignorePop=false;return}if(listBack())return;still=!!e.hasUAVisualTransition;try{if(ov.classList.contains('on')){if(pendBack){clearTimeout(pendBack);pendBack=null}closeSheet2()}else leaveCat(true,still)}finally{still=false}});});
+__fx.push(()=>{addEventListener('popstate',e=>{/* رجوع سويناه إحنا (إغلاق نافذة): ما يقفل سؤال التأكيد اللي انفتح بعدها */if(ignorePop){ignorePop=false;e.stopImmediatePropagation();return}if(listBack())return;still=!!e.hasUAVisualTransition;try{if(ov.classList.contains('on')){if(pendBack){clearTimeout(pendBack);pendBack=null}closeSheet2()}else leaveCat(true,still)}finally{still=false}});});
 export function closeSheet2(){const h=pendBack;pendBack=1;try{closeSheet()}finally{if(pendBack===1)pendBack=null}}
 __fx.push(()=>{if(window.visualViewport){visualViewport.addEventListener('resize',()=>{if(ov.classList.contains('on')){fitSheet();showField()}});visualViewport.addEventListener('scroll',()=>{if(ov.classList.contains('on'))fitSheet()})}});
 export const isField=t=>t&&t.closest&&t.closest('input,textarea,select');
@@ -107,13 +107,6 @@ export function sysDark(){try{return matchMedia('(prefers-color-scheme: dark)').
 export function curMode(){let m=store('mode');if(m!=='light'&&m!=='dark'){const sk=store('skin');m=(sk==='night'||sk==='gold')?'dark':(sk?'light':(sysDark()?'dark':'light'));if(sk){store('mode',m);try{localStorage.removeItem('skin')}catch(e){}}}return m}
 export function applyMode(m){const r=document.documentElement;r.removeAttribute('data-skin');r.setAttribute('data-theme',m);r.style.colorScheme=m;document.querySelectorAll('meta[name="theme-color"]').forEach(x=>x.content=m==='dark'?'#121613':'#F6F2EA')}
 export function segRow(opts,cur,on){const g=el('div','seg');opts.forEach(([k,t])=>{const b=el('button',null,t);b.type='button';b.setAttribute('aria-pressed',k===cur);b.onclick=()=>{on(k);g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};g.append(b)});return g}
-export function openAppearance(){
-  const f=el('div');f.append(head('المظهر وحجم الخط'));
-  f.append(el('div','aplbl','المظهر'),segRow([['light','فاتح'],['dark','غامق']],curMode(),m=>{store('mode',m);applyMode(m)}));
-  f.append(el('div','aplbl','حجم الخط'),fsSlider());
-  f.append(el('div','aphint','حجم الخط يتغير في هذا الجهاز بس.'));
-  showSheet(f);
-}
 __fx.push(()=>{applyMode(curMode());});
 __fx.push(()=>{$('#theme').onclick=()=>setSec('more');});
 

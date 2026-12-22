@@ -4,6 +4,7 @@ import { TI } from './herd-features.js';
 /* ================= أيقونات التطبيق =================
    كل أيقونة مرسومة بنفس الخط. الرموز اللي في النصوص (💉 🧾 …) مفاتيح تتحول لأيقونة وقت الرسم */
 const P={
+ paste:'<rect x="8" y="3" width="8" height="4" rx="1.2"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2M8 12h8M8 16h5"/>',
  dots:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
  camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
  image:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 4 3 3-2.5 4.5 3.5"/>',
@@ -28,11 +29,11 @@ const P={
  sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
  dot:'<circle cx="12" cy="12" r="4"/>',
 };
-const E={'💉':'syringe','💊':'pill','🧪':'drop','🩺':'steth','🤒':'clip','📋':'clip','📌':'pin','📍':'pin','🐑':'sheep','🐏':'sheep','🐣':'sheep','🤰':'heart','💰':'coin','💸':'coin','🍼':'bottle','⚖':'scale','🛒':'cart','🧾':'doc','📄':'doc','📝':'doc','📒':'book','🌾':'wheat','🌽':'wheat','🌱':'wheat','👷':'users','👥':'users','🤝':'users','🛠':'tools','🧰':'tools','🏷':'tag','📊':'chart','📥':'down','⬇':'down','📂':'down','📤':'up','⬆':'up','💾':'save','🏪':'barn','🏠':'barn','🏚':'barn','⏰':'bell','📅':'cal','🚪':'door','🎨':'palette','🔁':'swap','➕':'plus','✉':'mail','⚠':'warn','✏':'edit','🗑':'trash','🥀':'broken','💔':'broken','👯':'twins','⭕':'minus','🚫':'slash','⚥':'rings','⚙':'sliders','🔹':'dot','🟡':'dot'};
+const E={'💉':'syringe','💊':'pill','🧪':'drop','🩺':'steth','🤒':'clip','📋':'clip','📌':'pin','📍':'pin','🐑':'sheep','🐏':'sheep','🐣':'sheep','🤰':'heart','💰':'coin','💸':'coin','🎛':'sliders','🍼':'bottle','⚖':'scale','🛒':'cart','🧾':'doc','📄':'doc','📝':'doc','📒':'book','🌾':'wheat','🌽':'wheat','🌱':'wheat','👷':'users','👥':'users','🤝':'users','🛠':'tools','🧰':'tools','🏷':'tag','📊':'chart','📥':'down','⬇':'down','📂':'down','📤':'up','⬆':'up','💾':'save','🏪':'barn','🏠':'barn','🏚':'barn','⏰':'bell','📅':'cal','🚪':'door','🎨':'palette','🔁':'swap','➕':'plus','✉':'mail','⚠':'warn','✏':'edit','🗑':'trash','🥀':'broken','💔':'broken','👯':'twins','⭕':'minus','🚫':'slash','⚥':'rings','⚙':'sliders','🔹':'dot','🟡':'dot'};
 const RX=new RegExp('^\\s*('+Object.keys(E).join('|')+')\\uFE0F?\\s*');
 export const svgOf=(k,s=22)=>'<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[k]||TI[k]||TI.sheep)+'</svg>';
 // نص يبدأ برمز معروف يرجع [أيقونة، باقي النص]
-function split(t){const m=RX.exec(t);if(!m)return null;const i=document.createElement('span');i.className='mi';i.innerHTML=svgOf(E[m[1]]);const r=t.slice(m[0].length);return r?[i,document.createTextNode(r)]:[i]}
+function split(t){const m=RX.exec(t);if(!m)return null;const i=document.createElement('span');i.className='mi';i.innerHTML=svgOf(E[m[1]]);const r=t.slice(m[0].length);if(!r){i.classList.add('solo');return [i]}return [i,document.createTextNode(r)]}
 // للقوالب المكتوبة HTML
 export function iconize(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];while(w.nextNode())if(RX.test(w.currentNode.data)&&!w.currentNode.parentNode.closest('.emo,textarea,option,style'))L.push(w.currentNode);L.forEach(n=>n.replaceWith(...split(n.data)));return root}
 export function init_icons(){set_icoOf(split)}

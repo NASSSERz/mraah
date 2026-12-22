@@ -34,7 +34,7 @@ textarea.hsr{min-height:84px;resize:vertical;margin:0}
 /* ===== Mqane-style ===== */
 #herd .tiles,#hTabs{display:none!important}
 #hBell{position:relative;font-size:calc(18px*var(--fs,1))}
-#hBell[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:-2px;right:-2px;background:#e03131;color:#fff;font-size:calc(10px*var(--fs,1));font-weight:700;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+#hBell[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:-2px;right:-2px;background:#e03131;color:#fff;font-size:calc(12px*var(--fs,1));font-weight:700;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px}
 #bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:calc(11.5px*var(--fs,1))}
 #bnav button b{font-size:calc(19px*var(--fs,1));line-height:1.2}
 .hwrap{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px;margin-bottom:14px}
@@ -59,7 +59,7 @@ textarea.hsr{min-height:84px;resize:vertical;margin:0}
 .hsch .xl{background:none;color:var(--acc);border:1.5px solid var(--acc);font-size:calc(12px*var(--fs,1))}
 .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .cat{position:relative;background:color-mix(in srgb,var(--acc) 8%,var(--card));border:0;border-radius:18px;padding:18px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;font:inherit;color:var(--ink);font-size:calc(13.5px*var(--fs,1));min-height:104px;justify-content:center}
-.cat i{font-style:normal;font-size:calc(30px*var(--fs,1))}.cat em{position:absolute;top:6px;left:6px;background:var(--acc);color:var(--on);font-style:normal;font-size:calc(11px*var(--fs,1));font-weight:700;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.cat i{font-style:normal;font-size:calc(30px*var(--fs,1))}.cat em{position:absolute;top:6px;left:6px;background:var(--acc);color:var(--on);font-style:normal;font-size:calc(12px*var(--fs,1));font-weight:700;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px}
 .pgh{display:flex;align-items:center;gap:10px;margin-bottom:12px}.pgh h2{margin:0;font-size:calc(19px*var(--fs,1))}.pgh .bk{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--ink);background:none;color:var(--ink);font-size:calc(18px*var(--fs,1))}
 .gbar{display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px;font-weight:600}.sw{font-size:calc(12.5px*var(--fs,1));color:var(--mute);display:flex;align-items:center;gap:6px}
 .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.tgrid.num{grid-template-columns:repeat(4,1fr)}
@@ -67,7 +67,7 @@ textarea.hsr{min-height:84px;resize:vertical;margin:0}
 .tgt{height:34px;background:var(--tc2);border-radius:18px 18px 0 0;position:relative;clip-path:polygon(0 100%,0 40%,28% 40%,38% 0,62% 0,72% 40%,100% 40%,100% 100%)}
 .tgt span{position:absolute;top:8px;left:50%;width:16px;height:16px;margin-left:-8px;background:var(--card);border-radius:50%}
 .tgb{background:color-mix(in srgb,var(--tc2) 20%,var(--card));border-radius:0 0 18px 18px;padding:6px 4px 12px;display:flex;flex-direction:column;gap:5px;min-height:96px;margin-top:-1px;box-shadow:0 2px 8px #0001}
-.tgb b{font-size:calc(21px*var(--fs,1))}.tgb span{font-size:calc(13px*var(--fs,1))}.tgb em{font-style:normal;font-size:calc(11px*var(--fs,1));color:var(--bad)}
+.tgb b{font-size:calc(21px*var(--fs,1))}.tgb span{font-size:calc(13px*var(--fs,1))}.tgb em{font-style:normal;font-size:calc(12px*var(--fs,1));color:var(--bad)}
 .tgrid.num .tgb{min-height:44px;padding-bottom:6px}.tgrid.num .tgb b{font-size:calc(18px*var(--fs,1))}
 .mrow{width:100%;display:flex;align-items:center;gap:14px;background:var(--card);border:0;border-radius:16px;padding:12px 14px;margin-bottom:10px;font:inherit;color:var(--ink);font-size:calc(16px*var(--fs,1));text-align:right}
 .mrow i{font-style:normal;width:48px;height:48px;border-radius:14px;background:color-mix(in srgb,var(--acc) 10%,var(--card));display:flex;align-items:center;justify-content:center;font-size:calc(23px*var(--fs,1))}.mrow span{flex:1}.mrow b{color:var(--mute);font-size:calc(22px*var(--fs,1))}

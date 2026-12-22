@@ -5,6 +5,7 @@ import { openGroupForm, openGroups, openHealth, openSale, openWeights } from './
 import { closeSheet, nextSheet, showSheet } from './sheets.js';
 import { iconize, svgOf } from './icons.js';
 import { openList } from './lists.js';
+import { openSmart } from './smart-entry.js';
 import { openBatch } from './batch.js';
 import { openAnimalPage, openBreeding } from './herd-features.js';
 import { openCredit } from './credits.js';
@@ -130,6 +131,7 @@ export async function herdAddMenu(){
    ['sale','بيع حلال','يسجل البيع ويضيف الدخل في المالية','coin',()=>openSale([])],
    ['hea','تطعيم / علاج','مع تكلفة اختيارية وموعد قادم','syringe',()=>openHealth()],
    ['bat','تطعيمات دفعة وحدة','أكثر من تطعيم أو علاج في مرة','clip',()=>openBatch()],
+   ['wa','لصق من الواتساب','يفهم الرسالة ويعبّي النموذج عنك','paste',()=>openSmart()],
    ['br','تسجيل تزاوج','حمل وموعد ولادة متوقع','rings',()=>openBreeding()],
    ['wt','تسجيل أوزان','أوزان عدة رؤوس مرة وحدة','scale',()=>openWeights()]];
   const v=await openList({title:'إضافة',menu:true,items:M.map(([id,label,sub,i])=>({id,label,sub,icon:svgOf(i)}))}),m=M.find(x=>x[0]===v);if(m)m[4]();

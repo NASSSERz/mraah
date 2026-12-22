@@ -551,7 +551,7 @@ def test_one_identity(app):
     app.set_viewport_size({'width': 393, 'height': 852}); seed(app, FLOCK + PHARM)
     app.evaluate("()=>setSec('home')"); app.wait_for_timeout(400)
     app.click('#add'); app.wait_for_timeout(400)
-    assert app.locator('.lsw:not(.bye) .lsr').count() == 7 and not app.is_visible('#ov')
+    assert app.locator('.lsw:not(.bye) .lsr').count() == 8 and not app.is_visible('#ov')
     _row(app, 'تسجيل أوزان'); app.wait_for_timeout(450)
     EMO = "()=>[...document.querySelectorAll('body *')].filter(e=>!e.closest('.emo,script,style,#boot,#login')&&e.checkVisibility&&e.checkVisibility()).flatMap(e=>[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.data)).filter(t=>/[\\u{1F300}-\\u{1FAFF}]/u.test(t))"
     for js in ("openWeights()", "openHealth()", "openSick()", "openBreeding()", "openSale([])", "openAddAnimals('buy')", "openGroups()", "openNotes()", "openBatch()", "openSmart()", "openForm('exp')", "openFarmSettings()", "openPColors()", "openReconcile()", "openBell()"):
@@ -623,3 +623,37 @@ def test_head_page_like_snap(app):
     assert app.locator('#sheet .snav [aria-pressed=true]').inner_text() == 'الأوزان' and app.locator('#sheet .snav .snq').count() == 5
     app.click('#sheet .bigbtn'); app.wait_for_timeout(500); app.evaluate("()=>closeSheet()"); app.wait_for_timeout(500)
     assert app.locator('#sheet .snav [aria-pressed=true]').inner_text() == 'الأوزان'
+
+
+def test_alerts_grouped(app):
+    """التنبيهات أقسام، والمتشابه 3 وفوق يتجمع في صف واحد ينفتح، واللي داخله يفتح نموذجه"""
+    ago = "n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)}"
+    old, late = app.evaluate(ago, 80), app.evaluate(ago, 3)
+    seed(app, [['animals', f'k{i}', {'tag': str(i), 'sex': 'أنثى', 'breed': 'نعيمي', 'status': 'موجود', 'birth': old}] for i in range(4)]
+         + [['health', 'v1', {'date': old, 'kind': 'تطعيم', 'name': 'الجدري', 'target': {'t': 'all'}, 'next': late}]])
+    app.evaluate("()=>openBell()"); app.wait_for_timeout(450)
+    assert 'متأخر' in app.locator('#sheet .alh').first.inner_text()
+    r = app.locator('#sheet .grpd'); assert r.count() == 1 and '4 رؤوس' in r.inner_text()
+    assert app.locator('#sheet .alg .al:visible').count() == 0
+    r.click(); assert app.locator('#sheet .alg .al:visible').count() == 4
+    app.locator('#sheet .alg .al').first.click(); app.wait_for_timeout(500)
+    assert 'فطام' in app.inner_text('.dlg:not(.bye)')  # كان السؤال يختفي لحاله بعد إغلاق الجرس
+    app.click('.dlg:not(.bye) .dlgy'); app.wait_for_timeout(300)
+    assert sum(1 for a in store(app, 'animals') if a.get('weanedAt')) == 1
+
+
+def test_status_colors_and_header_level(app):
+    """المتأخر أحمر مو أخضر، ورأس كل الصفحات على نفس المستوى، وما فيه زر عائم غير +"""
+    old = app.evaluate("()=>{const d=new Date();d.setDate(d.getDate()-80);return d.toISOString().slice(0,10)}")
+    seed(app, FLOCK + [['animals', 'kk', {'tag': '77', 'sex': 'أنثى', 'breed': 'نعيمي', 'status': 'موجود', 'birth': old}]])
+    app.evaluate("()=>setSec('flock')"); app.wait_for_timeout(400)
+    c = app.evaluate("()=>getComputedStyle([...document.querySelectorAll('.kst.bad')].find(x=>x.textContent==='فطام متأخر')).color.match(/\\d+/g).map(Number)")
+    assert c[0] > c[1] * 2, c
+    assert app.locator('.micfab').count() == 0
+    tops = {}
+    for js in ("openGroups()", "openFarmSettings()", "openHealth()", "openBell()", "openAppearance()", "openForm('exp')"):
+        app.evaluate("j=>{closeSheet();window.eval(j)}", js); app.wait_for_timeout(420)
+        tops[js] = app.evaluate("()=>Math.round(document.querySelector('#sheet .shh .x').getBoundingClientRect().top)")
+    assert len(set(tops.values())) == 1, tops
+    app.locator('#sheet .medadd', has_text='لصق من الواتساب').click(); app.wait_for_timeout(500)
+    assert app.locator('#sheet #tx').is_visible()
