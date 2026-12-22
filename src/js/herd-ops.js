@@ -1,6 +1,6 @@
 import { H, HKI, HKINDS, HS, SXI, aById, addDays, alabel, alive, breedList, chipRow, chipsInto, commit, dayDiff, emptyArt, gById, groupChips, lastWeights, mkSheet, nDay, nid, payerList, payerPick, picker, pregOf, spArt, spOf, spPick, targetLabel, today, val, byTag } from './herd-core.js';
 import { vOf, vState, vWarn, vaccProgram } from './vaccines.js';
-import { canon, namePick } from './names.js';
+import { canon, namePick, qf, stockOps, useField, usedTxt } from './names.js';
 import { BOX, S, el, fmt, isPhone, nHd, num, splitAmt, store, toast, why, ask, notice } from './partners.js';
 import { closeSheet, showSheet } from './sheets.js';
 import { TI, earTag, openBr, openBreeding, spList } from './herd-features.js';
@@ -177,10 +177,11 @@ export function openHealth(pre,edit,doneOf){
   const ng=()=>chipsInto(q('#nq'),nq,k=>q('#nx').value===(k?addDays(q('#dt').value||today(),+k):''),k=>{q('#nx').value=k?addDays(q('#dt').value||today(),+k):'';ng()});ng();q('#nx').onchange=ng;
   const vw=()=>{q('#vw').textContent=st.kind==='تطعيم'?vWarn(vOf(q('#nm').value),q('#dt').value,edit?edit.id:''):''};q('#dt').onchange=()=>{ng();vw()};
   // اختيار لقاح من البرنامج يحط موعده القادم، إلا إذا المستخدم حدد الموعد بنفسه
-  let autoNx='';const np=namePick(q('#nm'),()=>st.kind,()=>{const v=st.kind==='تطعيم'?vOf(q('#nm').value):null,nx=v&&vState(v).nx?vState(v).nx.a:'';if(!edit&&q('#nx').value===autoNx){q('#nx').value=autoNx=nx;ng()}vw()});
+  let autoNx='';const np=namePick(q('#nm'),()=>st.kind,()=>{const v=st.kind==='تطعيم'?vOf(q('#nm').value):null,nx=v&&vState(v).nx?vState(v).nx.a:'';if(!edit&&q('#nx').value===autoNx){q('#nx').value=autoNx=nx;ng()}vw();uf.paint()});
+  const uf=useField(np.tip,()=>st.kind==='فحص'?'':q('#nm').value,edit);uf.paint();
   const paint=()=>{q('#tg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===st.t)));q('#tb1').style.display=st.t==='ids'?'block':'none';q('#tb2').style.display=st.t==='group'?'block':'none';q('#pyb').style.display=num(q('#co').value)>0?'block':'none'};
   q('#tg').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.t=b.dataset.t;paint()});q('#co').oninput=paint;
-  if(PF){q('#nm').value=PF.name||'';q('#co').value=PF.cost||'';q('#dt').value=PF.date||today();if(PF.next)q('#nx').value=PF.next;ng();np.set()}
+  if(PF){q('#nm').value=PF.name||'';q('#co').value=PF.cost||'';q('#dt').value=PF.date||today();if(PF.next)q('#nx').value=PF.next;ng();np.set();uf.paint()}
   vw();payerPick(q('#py'),st,true);paint();
   q('#sv').onclick=async()=>{
     const er=q('#er');er.textContent='';const nm=canon(st.kind,val(f,'#nm')),cost=num(q('#co').value)||0;
@@ -189,14 +190,15 @@ export function openHealth(pre,edit,doneOf){
     else if(st.t==='group'){if(!st.gid){er.textContent='اختر الحظيرة.';return}target={t:'group',id:st.gid}}else target={t:'all'};
     if(isPhone(q('#co').value)){er.textContent='التكلفة كأنها رقم جوال، تأكد منها.';return}
     if(cost>0&&!st.payer){er.textContent='اختر مين دفع التكلفة.';return}
+    const us=uf.read();if(us.err){er.textContent=us.err;return}
     const date=q('#dt').value||today(),now=Date.now(),id=edit?edit.id:nid('h'),ops=[];
-    const rec={date,kind:st.kind,name:nm,target,cost,payer:cost>0?st.payer:'',next:q('#nx').value||'',nextDone:false,note:val(f,'#nt'),createdAt:edit?edit.createdAt||now:now,expIds:[]};
+    const rec={date,kind:st.kind,name:nm,target,cost,payer:cost>0?st.payer:'',next:q('#nx').value||'',nextDone:false,note:val(f,'#nt'),createdAt:edit?edit.createdAt||now:now,expIds:[],...us.rec};ops.push(...us.ops);
     if(edit&&edit.expIds)edit.expIds.forEach(e=>ops.push(['expenses',e,null]));
     if(cost>0){const ps=payerList(st.payer);ps.forEach((p,i)=>{const eid=nid('x')+i;rec.expIds.push(eid);ops.push(['expenses',eid,{date,desc:st.kind+' '+nm+'، '+targetLabel(rec),amount:splitAmt(cost,ps)[i],payer:p,...(ps.length>1?{grp:'g'+now.toString(36)+'h'}:{}),category:'علاجات وبيطري',createdAt:now+i,src:'herd',healthId:id}])})}
     ops.push(['health',id,rec]);
     if(doneOf)ops.push(['health',doneOf.id,{nextDone:true},true]);
     q('#sv').disabled=true;try{await commit(ops);if(st.payer&&st.payer!=='AN'&&st.payer!=='ALL')store('who',st.payer);closeSheet()}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
-  if(edit)q('#dl').onclick=async()=>{if(!await ask('حذف السجل'+(edit.expIds&&edit.expIds.length?' مع مصروفه في المالية':'')+'؟'))return;try{await commit([['health',edit.id,null],...(edit.expIds||[]).map(e=>['expenses',e,null])]);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}};
+  if(edit)q('#dl').onclick=async()=>{if(!await ask('حذف السجل'+(edit.expIds&&edit.expIds.length?' مع مصروفه في المالية':'')+'؟'))return;try{await commit([['health',edit.id,null],...stockOps(edit),...(edit.expIds||[]).map(e=>['expenses',e,null])]);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}};
   showSheet(f,true);
 }
 export function doneHealth(h){openHealth(null,null,h)}
@@ -211,7 +213,7 @@ export function healthView(){
   const arr=H.he.filter(h=>h.kind!=='مرض'&&(HS.hk==='all'||h.kind===HS.hk)).sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.createdAt||0)-(x.createdAt||0));
   if(!arr.length){v.append(el('div','empty','ما فيه سجلات صحية.'));return v}
   v.append(el('div','grp',arr.length+' سجل، التكلفة '+fmt(arr.reduce((s,h)=>s+(+h.cost||0),0))));
-  arr.forEach(h=>{const r=el('div','row');r.append(el('div','ic',HKI[h.kind]||'💉'));const mn=el('button','main');mn.type='button';mn.append(el('div','d',(h.name||h.kind)),el('div','m',dstr(h.date)+'، '+targetLabel(h)));mn.onclick=()=>h.kind==='مرض'?openSick(null,h):openHealth(null,h);r.append(mn);if(h.cost>0)r.append(el('div','a','−'+fmt(h.cost)));v.append(r)});
+  arr.forEach(h=>{const r=el('div','row');r.append(el('div','ic',HKI[h.kind]||'💉'));const mn=el('button','main');mn.type='button';mn.append(el('div','d',(h.name||h.kind)),el('div','m',[dstr(h.date),targetLabel(h),usedTxt(h)].filter(Boolean).join('، ')));mn.onclick=()=>h.kind==='مرض'?openSick(null,h):openHealth(null,h);r.append(mn);if(h.cost>0)r.append(el('div','a','−'+fmt(h.cost)));v.append(r)});
   return v;
 }
 
@@ -266,21 +268,22 @@ export function openSick(pre,edit){
   const q=x=>f.querySelector(x);
   q('#nm').value=edit?edit.name||'':'';q('#sy').value=edit?edit.symptoms||'':'';q('#tr').value=edit?edit.treat||'':'';q('#dt').value=edit?edit.date:today();q('#nx').value=edit?edit.next||'':'';q('#co').value=edit&&edit.cost?edit.cost:'';
   picker(q('#pkb'),alive(),st.sel);
-  namePick(q('#nm'),()=>'مرض');namePick(q('#tr'),()=>'علاج');
+  namePick(q('#nm'),()=>'مرض');const tp=namePick(q('#tr'),()=>'علاج',()=>uf.paint()),uf=useField(tp.tip,()=>q('#tr').value,edit);uf.paint();
   const sg=()=>chipsInto(q('#ss'),SKS.map(x=>[x,x]),k=>st.ds===k,k=>{st.ds=k;sg()});sg();
   const paint=()=>{q('#pyb').style.display=num(q('#co').value)>0?'block':'none'};q('#co').oninput=paint;payerPick(q('#py'),st,true);paint();
   q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';const nm=canon('مرض',val(f,'#nm')),cost=num(q('#co').value)||0;
     if(!nm){er.textContent='اختر اسم المرض.';return}if(!st.sel.size){er.textContent='اختر رأس واحد على الأقل.';return}
     if(isPhone(q('#co').value)){er.textContent='التكلفة كأنها رقم جوال، تأكد منها.';return}
     if(cost>0&&!st.payer){er.textContent='اختر مين دفع.';return}
-    const date=q('#dt').value||today(),now=Date.now(),id=edit?edit.id:nid('h'),ops=[];
-    const rec={date,kind:'مرض',name:nm,target:{t:'ids',ids:[...st.sel]},symptoms:val(f,'#sy'),treat:canon('علاج',val(f,'#tr')),dstatus:st.ds,cost,payer:cost>0?st.payer:'',next:st.ds==='تحت العلاج'?(q('#nx').value||''):'',nextDone:false,createdAt:edit?edit.createdAt||now:now,expIds:[]};
+    const us=uf.read();if(us.err){er.textContent=us.err;return}
+    const date=q('#dt').value||today(),now=Date.now(),id=edit?edit.id:nid('h'),ops=[...us.ops];
+    const rec={date,kind:'مرض',name:nm,target:{t:'ids',ids:[...st.sel]},symptoms:val(f,'#sy'),treat:canon('علاج',val(f,'#tr')),dstatus:st.ds,cost,payer:cost>0?st.payer:'',next:st.ds==='تحت العلاج'?(q('#nx').value||''):'',nextDone:false,createdAt:edit?edit.createdAt||now:now,expIds:[],...us.rec};
     if(edit&&edit.expIds)edit.expIds.forEach(e=>ops.push(['expenses',e,null]));
     if(cost>0)payerList(st.payer).forEach((p,i,a)=>{const eid=nid('x')+i;rec.expIds.push(eid);ops.push(['expenses',eid,{date,desc:'علاج '+nm+'، '+targetLabel(rec),amount:splitAmt(cost,a)[i],payer:p,...(a.length>1?{grp:'g'+now.toString(36)+'h'}:{}),category:'علاجات وبيطري',createdAt:now+i,src:'herd',healthId:id}])});
     ops.push(['health',id,rec]);
     if(st.ds==='نافق')st.sel.forEach(aid=>{const a=aById(aid);if(a&&a.status==='موجود')ops.push(['animals',aid,{status:'نافق',endAt:date},true])});
     q('#sv').disabled=true;try{await commit(ops);closeSheet()}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
-  if(edit)q('#dl').onclick=async()=>{if(!await ask('حذف الحالة'+(edit.expIds&&edit.expIds.length?' مع مصروفها':'')+'؟'))return;try{await commit([['health',edit.id,null],...(edit.expIds||[]).map(e=>['expenses',e,null])]);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}};
+  if(edit)q('#dl').onclick=async()=>{if(!await ask('حذف الحالة'+(edit.expIds&&edit.expIds.length?' مع مصروفها':'')+'؟'))return;try{await commit([['health',edit.id,null],...stockOps(edit),...(edit.expIds||[]).map(e=>['expenses',e,null])]);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}};
   showSheet(f,true);
 }
 export function sickView(){
@@ -383,7 +386,7 @@ ${type==='pharm'?'<label for="ex">تاريخ الانتهاء</label><input id="
   const q=x=>f.querySelector(x);q('#dt').value=edit?edit.date||today():today();
   const sel=new Set(edit&&edit.animalId?[edit.animalId]:(preId?[preId]:[]));
   if(type==='note'){q('#tx').value=edit?edit.text||'':'';picker(q('#pkb'),alive(),sel)}
-  else{q('#nm').value=edit?edit.name||'':'';q('#qt').value=edit?edit.qty||'':'';q('#un').value=edit?(type==='pharm'?edit.unit||'':edit.value||''):'';if(type==='pharm')q('#ex').value=edit?edit.expiry||'':'';
+  else{q('#nm').value=edit?edit.name||'':'';q('#qt').value=edit?(edit.qty?qf(edit.qty):''):'';q('#un').value=edit?(type==='pharm'?edit.unit||'':edit.value||''):'';if(type==='pharm')q('#ex').value=edit?edit.expiry||'':'';
     if(!edit){const paint=()=>{q('#pyb').style.display=num(q('#co').value)>0?'block':'none'};q('#co').oninput=paint;payerPick(q('#py'),st,true);paint()}}
   q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';const date=q('#dt').value||today(),now=Date.now(),id=edit?edit.id:nid('i'),ops=[];let rec;
     if(type==='note'){const tx=val(f,'#tx');if(!tx){er.textContent='اكتب الملاحظة.';return}rec={type,text:tx,date,animalId:[...sel][0]||'',pinned:!!(edit&&edit.pinned),createdAt:edit?edit.createdAt||now:now}}
@@ -409,7 +412,7 @@ export function moreView(){
   arr.forEach(i=>{const r=el('div','row');r.append(el('div','ic',T[0]));const mn=el('button','main');mn.type='button';
     if(type==='note'){const a=i.animalId?aById(i.animalId):null;mn.append(el('div','d',i.text),el('div','m',dstr(i.date)+(a?'، '+alabel(a):'')))}
     else{mn.append(el('div','d',i.name));const m=el('div','m');
-      if(type==='pharm'){const d=i.expiry?dayDiff(today(),i.expiry):null;m.append(document.createTextNode((i.qty||0)+' '+(i.unit||'')));if(d!==null)m.append(el('span','tag '+(d<0?'bad':d<=60?'warn':'ok'),d<0?'منتهي':d<=60?'ينتهي بعد '+nDay(d):'ينتهي '+dstr(i.expiry)))}
+      if(type==='pharm'){const d=i.expiry?dayDiff(today(),i.expiry):null;m.append(document.createTextNode(qf(i.qty)+' '+(i.unit||'')));if(d!==null)m.append(el('span','tag '+(d<0?'bad':d<=60?'warn':'ok'),d<0?'منتهي':d<=60?'ينتهي بعد '+nDay(d):'ينتهي '+dstr(i.expiry)))}
       else m.append(document.createTextNode('العدد '+(i.qty||1)+(i.value?'، القيمة '+fmt(i.value):'')+'، '+dstr(i.date)));mn.append(m)}
     mn.onclick=()=>openItem(type,i);r.append(mn);v.append(r)});
   return v;

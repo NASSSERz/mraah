@@ -208,3 +208,30 @@ def test_picker_sorted_by_tag(app):
     app.evaluate("()=>openHealth()"); app.wait_for_timeout(200)
     t = app.evaluate("()=>[...document.querySelectorAll('#sheet .pk label')].map(l=>l.textContent.match(/#(\\d+)/)[1])")
     assert t == ['12', '14', '86', '101']
+
+
+def test_used_medicine_is_deducted(app):
+    """كم استخدمت: تنخصم من الصيدلية، والتعديل يصحح الفرق، والحذف يرجعها، وما تقدر تستخدم أكثر من المتوفر"""
+    qty = lambda: store(app, 'items')[0]['qty']
+    seed(app, ANIMALS + PHARM); _open_health(app)
+    assert not app.is_visible('#sheet #us')                       # تطعيم بدون دواء من الصيدلية
+    app.locator('#sheet #kd .chip', has_text='علاج').click(); _pick(app, 'أوكسي تتراسيكلين')
+    app.fill('#sheet #us', '5'); app.click('#sheet #sv'); app.wait_for_timeout(150)
+    assert 'المتوفر' in app.inner_text('#sheet #er') and qty() == 3 and store(app, 'health') == []
+    app.fill('#sheet #us', '٢'); assert 'يبقى في الصيدلية 1' in app.inner_text('#sheet .usef')
+    app.click('#sheet #sv'); app.wait_for_timeout(300)
+    assert qty() == 1 and store(app, 'health')[0]['used'] == 2
+    app.evaluate("()=>openHealth(null,H.he[0])"); app.wait_for_timeout(200)
+    app.fill('#sheet #us', '0.5'); app.click('#sheet #sv'); app.wait_for_timeout(300)
+    assert qty() == 2.5
+    app.evaluate("()=>openHealth(null,H.he[0])"); app.wait_for_timeout(200)
+    app.click('#sheet #dl'); app.click('.dlg .dlgy'); app.wait_for_timeout(300)
+    assert qty() == 3 and store(app, 'health') == []
+
+
+def test_sick_case_deducts_medicine(app):
+    seed(app, ANIMALS + PHARM)
+    app.evaluate("()=>openSick(['a1'])"); app.wait_for_timeout(200)
+    _pick(app, 'إسهال'); _pick(app, 'أوكسي تتراسيكلين'); app.fill('#sheet #us', '1')
+    app.click('#sheet #sv'); app.wait_for_timeout(300)
+    assert store(app, 'items')[0]['qty'] == 2 and store(app, 'health')[0]['treat'] == 'أوكسي تتراسيكلين'

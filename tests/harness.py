@@ -5,12 +5,12 @@ MOCK='''(()=>{const store={};const subs={};window.__store=store;
 const mk=(path)=>({
  onSnapshot(f,e){store[path]=store[path]||{};const go=()=>f({docs:Object.entries(store[path]).map(([id,d])=>({id,data:()=>JSON.parse(JSON.stringify(d))})),empty:false});(subs[path]=subs[path]||[]).push(go);setTimeout(go,5);return()=>{}},
  doc:id=>({collection:n=>mk(path+'/'+id+'/'+n),
-   set:async(d,o)=>{store[path]=store[path]||{};store[path][id]=(o&&o.merge)?Object.assign({},store[path][id]||{},d):d;(subs[path]||[]).forEach(s=>s())},
+   set:async(d,o)=>{store[path]=store[path]||{};const old=store[path][id]||{};d=Object.fromEntries(Object.entries(d).map(([k,v])=>[k,v&&v.__inc!==undefined?(+old[k]||0)+v.__inc:v]));store[path][id]=(o&&o.merge)?Object.assign({},old,d):d;(subs[path]||[]).forEach(s=>s())},
    update:async()=>{},delete:async()=>{delete store[path][id];(subs[path]||[]).forEach(s=>s())},
    onSnapshot(f){setTimeout(()=>f({exists:false,data:()=>({})}),5);return()=>{}},get:async()=>{const d=(store[path]||{})[id];return{exists:!!d,data:()=>d}}}),
  limit:()=>({get:async()=>({empty:true})}),where:()=>mk(path)});
 const fsx={enablePersistence:()=>Promise.resolve(),collection:n=>mk(n),batch:()=>{const ops=[];return{set(r,d,o){ops.push(['s',r,d,o])},delete(r){ops.push(['d',r])},commit:async()=>{for(const [k,r,d,o] of ops){if(k==='d')await r.delete();else await r.set(d,o)}}}}};
-const fire=()=>fsx;fire.FieldValue={delete:()=>'__del',serverTimestamp:()=>1,increment:n=>n};fire.FieldPath={documentId:()=>'id'};
+const fire=()=>fsx;fire.FieldValue={delete:()=>'__del',serverTimestamp:()=>1,increment:n=>({__inc:n})};fire.FieldPath={documentId:()=>'id'};
 window.firebase={initializeApp(){},auth:()=>({onAuthStateChanged(){},signOut(){},currentUser:{uid:'u1',getIdToken:async()=>'t'}}),firestore:fire};
 })();'''
 def page(p,errs):

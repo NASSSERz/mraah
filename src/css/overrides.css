@@ -621,3 +621,5 @@ select{max-width:100%}
 #sheet input.hsr{padding-inline:16px!important}
 /* آيفون من الشاشة الرئيسية: النظام يغبّش اللي تحت شريط الساعة، فننزل العنوان شوي */
 @media (display-mode:standalone){@supports (-webkit-touch-callout:none){.sheet[data-full]{--tbtop:76px}}}
+
+.usef{margin-top:14px}.usef .hint{margin:8px 4px 0;text-align:right;color:var(--fnt)}
