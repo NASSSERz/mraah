@@ -207,9 +207,9 @@ export function openHealth(pre,edit,doneOf){
 export function doneHealth(h){openHealth(null,null,h)}
 export function healthView(){
   const v=el('div');
-  const ks=[['all','الكل'],...HKINDS.filter(x=>x[0]!=='مرض').map(([k,i])=>[k,i+' '+k])];
-  v.append(chipRow(ks,HS.hk,k=>{HS.hk=k;renderHerd()}));
-  const nb=el('button','bigbtn','+ تسجيل تطعيم / علاج');nb.type='button';nb.onclick=()=>openHealth();v.append(nb);
+  const ks=[['all','الكل'],...HKINDS.filter(x=>x[0]!=='مرض').map(([k])=>[k,k])];
+  {const r=chipRow(ks,HS.hk,k=>{HS.hk=k;renderHerd()});r.className='hsg';v.append(r)}
+  const hk=HS.hk==='all'?'':HS.hk,nb=el('button','bigbtn','+ تسجيل '+(hk&&hk!=='أخرى'?hk:'تطعيم / علاج'));nb.type='button';nb.onclick=()=>{if(hk)window._hk=hk;openHealth()};v.append(nb);
   if(HS.hk==='تطعيم'&&spList().includes('غنم'))v.append(vaccProgram());
   const up=H.he.filter(h=>h.next&&!h.nextDone).sort((x,y)=>x.next.localeCompare(y.next));
   if(up.length){const c=el('section','card2');c.append(el('h2',null,'📅 المواعيد القادمة'));up.slice(0,8).forEach(h=>{const d=dayDiff(today(),h.next);const b=el('button','al');b.type='button';b.innerHTML='<span class="ai"></span><span class="at"><b></b><span></span></span>';b.querySelector('.ai').textContent=HKI[h.kind]||'💉';b.querySelector('b').textContent=(h.name||h.kind)+'، '+targetLabel(h);const s=b.querySelector('.at span');s.textContent=dstr(h.next)+'، '+(d<0?'متأخر '+nDay(-d):d===0?'اليوم':'بعد '+nDay(d));if(d<0)s.style.color='var(--bad)';b.onclick=()=>doneHealth(h);c.append(b)});v.append(c)}

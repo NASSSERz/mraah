@@ -443,11 +443,11 @@ def test_pages_move_and_leave_nothing(app):
     app.wait_for_timeout(450); assert _ghosts(app) == 0
     assert app.evaluate("()=>{openAnimalPage('f1');return document.querySelector('#sheet').getAnimations().length}")
     app.wait_for_timeout(450)
-    app.locator('#sheet .atabs button', has_text='التطعيم').click(); app.locator('#sheet .bigbtn').first.click()
-    assert app.evaluate("()=>!!document.querySelector('.gov .apg')&&!!document.querySelector('#sheet #sv')"), 'صفحة الرأس تبقى تحت النموذج'
+    app.locator('#sheet .atabs button', has_text='التطعيم').click(); 
+    # الضغط والفحص في خطوة وحدة عشان بطء الجهاز ما يأثر
+    assert app.evaluate("async()=>{document.querySelector('#sheet .bigbtn').click();await new Promise(r=>setTimeout(r,30));return !!document.querySelector('.gov .apg')&&!!document.querySelector('#sheet #sv')}"), 'صفحة الرأس تبقى تحت النموذج'
     app.wait_for_timeout(450); assert _ghosts(app) == 0
-    app.evaluate("()=>closeSheet()"); app.wait_for_timeout(100)
-    assert app.evaluate("()=>!!document.querySelector('.gov #sv')&&!!document.querySelector('#sheet .apg')"), 'الرجوع يبيّن الصفحة تحت النموذج'
+    assert app.evaluate("async()=>{closeSheet();await new Promise(r=>setTimeout(r,70));return !!document.querySelector('.gov #sv')&&!!document.querySelector('#sheet .apg')}"), 'الرجوع يبيّن الصفحة تحت النموذج'
     app.wait_for_timeout(400); assert _ghosts(app) == 0
     app.evaluate("()=>closeSheet()"); app.wait_for_timeout(400)
     assert _ghosts(app) == 0 and not app.is_visible('#ov')
@@ -473,3 +473,24 @@ def test_reduced_motion_fades(app):
     app.emulate_media(reduced_motion='reduce'); seed(app, FLOCK)
     k = app.evaluate("()=>{openAnimalPage('f1');return document.querySelector('#sheet').getAnimations().map(a=>Object.keys(a.effect.getKeyframes()[0]).join())}")
     assert k and 'opacity' in k[0] and 'transform' not in k[0]
+
+
+def test_back_is_on_the_right(app):
+    """التطبيق عربي: الرجوع والإلغاء والإغلاق دايم على اليمين"""
+    app.set_viewport_size({'width': 393, 'height': 852}); seed(app, FLOCK); app.evaluate("()=>setSec('home')"); right = lambda sel: app.evaluate("s=>{const r=document.querySelector(s).getBoundingClientRect();return innerWidth-r.right<40&&r.left>innerWidth/2}", sel)
+    for cat in ('x:rep', 'x:store', 'push'):
+        app.evaluate("c=>c.startsWith('x:')?openCat2(c.slice(2)):openCat(c)", cat); app.wait_for_timeout(420)
+        assert right('#herd .tbk'), cat
+        assert app.evaluate("()=>document.querySelector('#hBell').getBoundingClientRect().right<innerWidth/2")
+    app.evaluate("()=>openAnimalPage('f1')"); app.wait_for_timeout(420); assert right('#sheet .hbar [aria-label=رجوع]')
+    app.click('#sheet .hbar [aria-label="خيارات الرأس"]'); app.wait_for_timeout(420); assert right('.lsw:not(.bye) .lsx'); app.click('.lsw:not(.bye) .lsx')
+    app.evaluate("()=>openHealth(['f1'])"); app.wait_for_timeout(420); assert right('#sheet .shh .x')
+
+
+def test_health_kinds_fit_and_not_cut(app):
+    """أنواع السجل الصحي تطلع كاملة تحت العنوان، والزر يفتح نفس النوع"""
+    app.set_viewport_size({'width': 375, 'height': 800}); seed(app, FLOCK); app.evaluate("()=>{setSec('home');openCat('vacc')}"); app.wait_for_timeout(500)
+    m = app.evaluate("()=>{const b=[...document.querySelectorAll('.hsg .chip')],t=document.querySelector('#herd .topbar').getBoundingClientRect().bottom;return {n:b.length,top:Math.min(...b.map(x=>x.getBoundingClientRect().top))-t,cut:b.some(x=>x.scrollWidth>x.clientWidth+1),l:b.at(-1).getBoundingClientRect().left,y:getComputedStyle(document.querySelector('#herd .wrap')).overflowX}}")
+    assert m['n'] == 6 and m['top'] >= 4 and not m['cut'] and m['l'] >= 16 and m['y'] == 'visible', m
+    app.locator('.hsg .chip', has_text='علاج').click(); app.locator('#hView .bigbtn').first.click(); app.wait_for_timeout(450)
+    assert 'علاج' in app.inner_text('#sheet #kdF')

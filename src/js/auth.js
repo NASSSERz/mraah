@@ -240,6 +240,6 @@ __fx.push(()=>{['gesturestart','gesturechange','gestureend'].forEach(t=>document
 __fx.push(()=>{document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});});
 
 // زر رجوع في الشريط العلوي للصفحات الفرعية (مثل آيفون)
-__fx.push(()=>{(function(){const t=document.getElementById('hTtl');const tb=t&&t.closest('.topbar');if(!tb||tb.querySelector('.tbk'))return;const b=document.createElement('button');b.type='button';b.className='tbk';b.setAttribute('aria-label','رجوع');b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg>';b.onclick=()=>leaveCat();tb.prepend(b)})();});
+__fx.push(()=>{(function(){const t=document.getElementById('hTtl');const tb=t&&t.closest('.topbar');if(!tb||tb.querySelector('.tbk'))return;const b=document.createElement('button');b.type='button';b.className='tbk';b.setAttribute('aria-label','رجوع');b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';b.onclick=()=>leaveCat();tb.prepend(b)})();});
 
 export function init_auth() { __fx.forEach(f => f()); }

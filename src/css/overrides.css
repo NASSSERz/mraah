@@ -619,7 +619,7 @@ select{max-width:100%}
 .nfix{border:0;border-radius:999px;min-height:38px;padding:0 16px;background:color-mix(in srgb,#D98A1F 18%,var(--card));color:var(--warnT);font:inherit;font-size:calc(13px*var(--fs,1));font-weight:700}
 :is(#sheet,.gsheet) input.hsr{padding-inline:16px!important}
 /* آيفون من الشاشة الرئيسية: النظام يغبّش اللي تحت شريط الساعة، فننزل العنوان شوي */
-@media (display-mode:standalone){@supports (-webkit-touch-callout:none){.sheet[data-full]{--tbtop:76px}}}
+@media (display-mode:standalone){@supports (-webkit-touch-callout:none){:root,.sheet[data-full]{--tbtop:78px}}}
 
 .usef{margin-top:14px}.usef .hint{margin:8px 4px 0;text-align:right;color:var(--fnt)}
 
@@ -660,6 +660,19 @@ select{max-width:100%}
 .dlgb{animation:dlgpop .22s cubic-bezier(.32,.72,0,1)}@keyframes dlgpop{from{transform:scale(.94)}}
 @media (prefers-reduced-motion:reduce){.dlgb{animation:none}}
 /* الصفحة المتحركة ما توسّع الشاشة ولا تزيح الشريط السفلي، والتغبيش للنوافذ الصغيرة بس */
-#herd .wrap{position:relative;overflow-x:clip}
+#herd .wrap{position:relative}#herd .wrap:has(>.gview){overflow-x:clip}
 :root:not(#z) .ov.gov,:root:not(#z) .ov.on:has(>.sheet[data-full]){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 :root:not(#z) .gview .pgh{display:none!important}
+/* التطبيق عربي: الرجوع والإغلاق والإلغاء دايم على اليمين */
+:root:not(#z) .hd .topbar .tbk{order:-1!important;margin:0!important}
+:root:not(#z) body.subpg .hd .topbar .acts{margin-inline-start:auto!important}
+:root:not(#z):not(#zz) .sheet:not([data-full]) .shh .x{grid-column:1!important;grid-row:1!important;justify-self:start!important}
+:root:not(#z):not(#zz) .sheet:not([data-full]) .shh h3{grid-row:1!important}
+.lsh{display:grid;grid-template-columns:1fr auto 1fr}.lsh .lsx{order:-1;justify-self:start}
+/* صف الشرائح ما ينقص من فوق، ويمتد لطرف الشاشة وقت السحب */
+:root:not(#z):not(#zz) :is(#hView,.gview) .hs{margin:0 -20px 14px!important;padding:4px 20px 6px!important}
+:root:not(#z):not(#zz) :is(#hView,.gview) .hs .chip{height:36px!important;min-height:36px!important;padding:0 14px!important;font-size:calc(13px*var(--fs,1))!important}
+/* اختيار نوع السجل الصحي: مقسّم بعرض الصفحة */
+.hsg{display:flex;gap:2px;padding:4px;margin:4px 0 14px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,var(--bg))}
+:root:not(#z):not(#zz) .hsg .chip{flex:1 1 auto;min-width:0;height:38px!important;min-height:38px!important;padding:0 6px!important;border:0!important;border-radius:999px!important;background:none!important;box-shadow:none!important;color:var(--mute)!important;font-size:calc(14px*var(--fs,1))!important;font-weight:500!important;justify-content:center;text-align:center;white-space:nowrap}
+:root:not(#z):not(#zz) .hsg .chip[aria-pressed=true]{background:var(--card)!important;color:var(--ink)!important;font-weight:700!important;box-shadow:0 1px 4px rgba(0,0,0,.08)!important}

@@ -23,7 +23,7 @@ export const births=()=>H.br.filter(b=>b.status==='ولدت');
 export function motherSet(fn){const ids=new Set(births().filter(fn).map(b=>b.femaleId));return alive().filter(a=>ids.has(a.id))}
 export const HCATS=[
  ['lamb','🐣','البهم',()=>alive().filter(a=>inSp(a)&&amon(a.birth)!==null&&amon(a.birth)<6).length,{list:()=>alive().filter(a=>inSp(a)&&amon(a.birth)!==null&&amon(a.birth)<6),note:'البهم: أعمارها أقل من 6 أشهر.'}],
- ['vacc','💉','التطعيم',()=>vaccDue().length,{view:()=>{HS.hk='تطعيم';return healthView()}}],
+ ['vacc','💉','التطعيم',()=>vaccDue().length,{view:()=>{HS.hk=HS.hk||'تطعيم';return healthView()}}],
  ['sick','📋','السجل المرضي',()=>H.he.filter(h=>h.kind==='مرض'&&(h.dstatus||'تحت العلاج')==='تحت العلاج').length,{view:()=>sickView()}],
  ['fem','♀','الإناث',()=>adults('أنثى').length,{list:()=>adults('أنثى'),note:'الإناث الكبار بس، والبهم لها مربعها.'}],
  ['mal','♂','الذكور',()=>adults('ذكر').length,{list:()=>adults('ذكر'),note:'الذكور الكبار بس، والبهم لها مربعها.'}],
@@ -37,8 +37,8 @@ export const HCATS=[
  ['twin','🐑🐑','المتاومة',()=>motherSet(b=>(b.kidsTotal||0)>=2).filter(inSp).length,{list:()=>motherSet(b=>(b.kidsTotal||0)>=2).filter(inSp),note:'إناث ولدت توأم أو أكثر.'}],
  ['unp','🚫','غير المنتجة',()=>unprodList().filter(inSp).length,{list:()=>unprodList().filter(inSp),note:'إناث بالغة ما هي دافع وما ولدت خلال آخر سنة.'}],
  ['dead','🥀','النفوق',()=>H.an.filter(a=>inSp(a)&&a.status==='نافق').length,{list:()=>H.an.filter(a=>inSp(a)&&a.status==='نافق')}],
- ['prev','🧰','الصحة الوقائية',()=>H.he.filter(h=>h.kind!=='مرض').length,{view:()=>{HS.hk='all';return healthView()}}],
- ['chk','🩺','الفحوصات',()=>H.he.filter(h=>h.kind==='فحص').length,{view:()=>{HS.hk='فحص';return healthView()}}],
+ ['prev','🧰','الصحة الوقائية',()=>H.he.filter(h=>h.kind!=='مرض').length,{view:()=>{HS.hk=HS.hk||'all';return healthView()}}],
+ ['chk','🩺','الفحوصات',()=>H.he.filter(h=>h.kind==='فحص').length,{view:()=>{HS.hk=HS.hk||'فحص';return healthView()}}],
  ['fat','⚖','تسمين',()=>fatList().length,{list:()=>fatList(),note:'الرؤوس اللي حظيرتها اسمها فيه كلمة "تسمين".'}],
  ['wts','⚖','الأوزان',()=>H.wt.length,{view:()=>weightView()}],
  ['pens','🏚','الحظائر',()=>H.gr.length,{act:()=>openGroups()}],
@@ -70,7 +70,7 @@ export function navInd(){const nv=$('#bnav');if(!nv)return;let ind=nv.querySelec
   placeInd(nv.querySelector('button[aria-current="true"]'))}
 export function placeInd(b){const nv=$('#bnav'),ind=nv&&nv.querySelector('.nind');if(!ind||!b)return;const r=b.getBoundingClientRect(),n=nv.getBoundingClientRect();ind.style.width=r.width+'px';ind.style.height=r.height+'px';ind.style.transform='translateX('+(r.left-n.left)+'px)';ind.style.opacity=1}
 export function openCat(k){HS.cq='';const c=CATM[k];if(c[4].act){leaveCat();c[4].act();return}goCat(k)}
-function goCat(k){pushCat();document.body.dataset.sec==='herd'?goPage('in',()=>{HS.cat=k}):(HS.cat=k)}
+function goCat(k){HS.hk='';pushCat();document.body.dataset.sec==='herd'?goPage('in',()=>{HS.cat=k}):(HS.cat=k)}
 
 export function vmode(){if(!HS.vm){try{HS.vm=localStorage.getItem('hvm')||'tag';if(HS.vm==='sq')HS.vm='list'}catch(e){HS.vm='tag'}}return HS.vm}
 export function vmSwitch(re){const w=el('div','vms');const cur=HS.numOnly?'num':(vmode()==='list'||vmode()==='sq'?'list':'tag');[['tag','بطاقات'],['list','قائمة'],['num','أرقام']].forEach(([k,t])=>{const b=el('button',cur===k?'on':'',t);b.type='button';b.onclick=()=>{if(k==='num')HS.numOnly=true;else{HS.numOnly=false;HS.vm=k;try{localStorage.setItem('hvm',k)}catch(e){}}re()};w.append(b)});return w}
