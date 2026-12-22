@@ -6,7 +6,9 @@ import { dstr } from './herd-ui.js';
 import { closeSheet, head, showSheet } from './sheets.js';
 
 /* ===== الآجل: بيع وشراء بالدين ===== */
-export const crPaid=c=>S.inc.concat(S.exp).filter(x=>x.creditId===c.id).reduce((t,x)=>t+(+x.amount||0),0);
+// المسدد لكل عملية آجلة: ينحسب مرة وحدة لكل تحديث، بدل المرور على كل العمليات لكل دين
+let pm=null,pk=[];
+export const crPaid=c=>{const k=[S.inc,S.exp,S.inc.length,S.exp.length];if(!pm||k.some((x,i)=>x!==pk[i])){pm=new Map();pk=k;[S.inc,S.exp].forEach(a=>a.forEach(x=>{if(x.creditId)pm.set(x.creditId,(pm.get(x.creditId)||0)+(+x.amount||0))}))}return pm.get(c.id)||0};
 export const crLeft=c=>Math.max(0,(+c.total||0)-crPaid(c));
 export function creditView(){
   const v=el('div'),cr=(S.cr||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));

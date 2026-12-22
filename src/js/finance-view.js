@@ -1,4 +1,4 @@
-import { $, BOX, BOXALIAS, CATS, CICON, IC, MEM, MON, S, WHO, calc, ck, cls, el, fmt, nMov, nOp, pn, renderDash, sh, sorted, zero, ask } from './partners.js';
+import { $, BOX, BOXALIAS, CATS, CICON, IC, MEM, MON, S, WHO, calc, ck, cls, el, fmt, nMov, nOp, newer, pn, renderDash, sh, sorted, zero, ask } from './partners.js';
 import { dstr, renderHerd } from './herd-ui.js';
 import { rise } from './motion.js';
 import { openActions, openDetail, sheet } from './sheets.js';
@@ -24,7 +24,17 @@ export function row(e,type,signed,inBox){
   b.onclick=ev=>{ev.stopPropagation();openActions(e,type)};r.append(b);return r;
 }
 /* قائمة عمليات وحدة بفواصل، وفوقها سطر العدد والمجموع */
-export function rows(rs){const c=el('div','rows');c.append(...rs);return c}
+// نرسم 60 عملية، والباقي ينضاف لحاله قبل ما توصل له بالسحب. shown يحفظ كم انعرض عشان التحديث ما يرجّعك لفوق
+const PAGE=60,shown=new Map();let sig='';
+export function resetRows(){shown.clear()}
+export function rows(arr,mk,key){
+  const c=el('div','rows'),f=document.createDocumentFragment();let n=0;f.append(c);
+  const add=to=>{to=Math.min(to,arr.length);const p=document.createDocumentFragment();for(;n<to;n++)p.append(mk(arr[n]));c.append(p)};
+  add(Math.max(PAGE,shown.get(key)||0));if(n>=arr.length)return f;
+  const m=el('button','rmore');m.type='button';const lb=()=>{m.textContent='عرض المزيد (باقي '+fmt(arr.length-n)+')'};lb();f.append(m);
+  const more=()=>{add(n+PAGE);shown.set(key,n);if(n>=arr.length){io&&io.disconnect();m.remove()}else{lb();if(io){io.unobserve(m);io.observe(m)}}};
+  const io=window.IntersectionObserver?new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting))more()},{rootMargin:'1200px 0px'}):null;
+  if(io)io.observe(m);m.onclick=more;return f}
 export function cnt(n,sum){const c=el('div','cntl');c.append(el('span',null,n),el('span',null,'المجموع '+fmt(sum)+' ريال'));return c}
 export function list(type){
   const v=el('div');let arr=sorted(S[type]);
@@ -35,7 +45,7 @@ export function list(type){
   }
   if(!S.loaded[type]){v.append(el('div','empty','جارٍ التحميل…'));return v}
   if(!arr.length){v.append(type==='exp'?emptyArt('sack','ما فيه مصروفات','اضغط + وسجّل أول مصروف: علف، علاج، أو راتب.'):emptyArt('hay','ما فيه مبيعات','لما تبيع، سجّل المبلغ ويدخل الصندوق.'));return v}
-  v.append(cnt(nOp(arr.length),arr.reduce((s,e)=>s+(+e.amount||0),0)),rows(arr.map(e=>row(e,type))));return v;
+  v.append(cnt(nOp(arr.length),arr.reduce((s,e)=>s+(+e.amount||0),0)),rows(arr,e=>row(e,type),type));return v;
 }
 
 /* ---- summary ---- */
@@ -54,9 +64,9 @@ export function monthOps(k){
   const v=el('div'),inM=e=>(e.date||'').slice(0,7)===k;
   const ex=S.exp.filter(inM),inc=S.inc.filter(inM),sm=a=>a.reduce((s,e)=>s+(+e.amount||0),0);
   v.append(el('div','grp',`مصروفات ${fmt(sm(ex))}، مبيعات ${fmt(sm(inc))}، ${nOp(ex.length+inc.length)}`));
-  const all=[...ex.map(e=>({e,type:'exp'})),...inc.map(e=>({e,type:'inc'}))].sort((x,y)=>(y.e.date||'').localeCompare(x.e.date||'')||(y.e.createdAt||0)-(x.e.createdAt||0));
+  const all=[...ex.map(e=>({e,type:'exp'})),...inc.map(e=>({e,type:'inc'}))].sort((x,y)=>newer(x.e,y.e));
   if(!all.length)v.append(el('div','empty','ما فيه عمليات في هذا الشهر.'));
-  if(all.length)v.append(rows(all.map(({e,type})=>row(e,type,true))));return v;
+  if(all.length)v.append(rows(all,({e,type})=>row(e,type,true),'m:'+k));return v;
 }
 export function monthName(k){if(!k)return 'بدون تاريخ';const[y,m]=k.split('-');return MON[+m-1]+' '+y}
 export function sbar(parts){const b=el('div','sbar');parts.forEach(([v,c])=>{if(v>0){const i=el('i',c);i.style.flex=v+' 1 0%';b.append(i)}});return b}
@@ -124,13 +134,14 @@ export function boxView(){
   [['مبيعات','+'+fmt(c.R[BOX]),'k-in'],['مصروفات','−'+fmt(c.P[BOX]),'k-out'],['سحوبات','−'+fmt(c.wt),'k-wd']].forEach(([l,x,k])=>{const p=el('div','pc '+k);p.append(el('div','tl',l),el('div','bv',x));g.append(p)});
   card.append(g);v.append(card);
   {const ch=el('div','chips');[['all','الكل'],['inc','مبيعات'],['exp','مصروفات'],['wd','سحوبات']].forEach(([k,t])=>{const b=el('button','chip',t);b.type='button';b.setAttribute('aria-pressed',String((S.bflt||'all')===k));b.onclick=()=>{S.bflt=k;render()};ch.append(b)});v.append(ch)}
-  const all=[...S.inc.map(e=>({e,type:'inc'})),...S.exp.filter(e=>e.payer===BOX).map(e=>({e,type:'exp'})),...S.wd.map(e=>({e,type:'wd'}))].filter(x=>(S.bflt||'all')==='all'||x.type===S.bflt).sort((x,y)=>(y.e.date||'').localeCompare(x.e.date||'')||(y.e.createdAt||0)-(x.e.createdAt||0));
+  const all=[...S.inc.map(e=>({e,type:'inc'})),...S.exp.filter(e=>e.payer===BOX).map(e=>({e,type:'exp'})),...S.wd.map(e=>({e,type:'wd'}))].filter(x=>(S.bflt||'all')==='all'||x.type===S.bflt).sort((x,y)=>newer(x.e,y.e));
   if(!(S.loaded.exp&&S.loaded.inc&&S.loaded.wd))v.append(el('div','empty','جارٍ التحميل…'));
   else if(!all.length)v.append(emptyArt('trough','الصندوق فاضي','المبيعات تدخل هنا، والسحوبات تطلع منه.'));
-  else{v.append(el('div','grp',nMov(all.length)));v.append(rows(all.map(({e,type})=>row(e,type,true,true))))}
+  else{v.append(el('div','grp',nMov(all.length)));v.append(rows(all,({e,type})=>row(e,type,true,true),'box'))}
   return v;
 }
 export function render(){
+  {const g=S.tab+'|'+S.flt+'|'+S.bflt;if(g!==sig){sig=g;resetRows()}}
   renderDash();
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab));
   const vw=S.tab==='sum'?summary():S.tab==='box'?boxView():S.tab==='cr'?creditView():list(S.tab);
@@ -168,6 +179,10 @@ export function backupCard(only){
   return c;
 }
 __fx.push(()=>{document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(S.tab===b.dataset.t)return;S.tab=b.dataset.t;render();rise($('#view'))});});
-export function liveRender(){const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.type!=='file'&&!(typeof sheet!=='undefined'&&sheet.contains(a))&&document.body.contains(a)){if(!a.__rr){a.__rr=1;a.addEventListener('blur',()=>{a.__rr=0;setTimeout(render,0)},{once:true})}return}render()}
+// تحديثات قاعدة البيانات تجي ورا بعض، فنجمعها في رسمة وحدة. والمالية ما تنرسم إلا وهي مفتوحة (setSec يرسمها إذا فتحتها)
+let lt=0;
+export function liveRender(){if(!lt)lt=setTimeout(()=>{lt=0;liveNow()},30)}
+const paintNow=()=>document.body.dataset.sec==='herd'?renderHerd():render();
+function liveNow(){const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.type!=='file'&&!(typeof sheet!=='undefined'&&sheet.contains(a))&&document.body.contains(a)){if(!a.__rr){a.__rr=1;a.addEventListener('blur',()=>{a.__rr=0;setTimeout(paintNow,0)},{once:true})}return}paintNow()}
 
 export function init_finance_view() { __fx.forEach(f => f()); }

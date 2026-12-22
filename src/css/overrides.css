@@ -960,3 +960,5 @@ select{max-width:100%}
 .lsp .lsh{padding:0 4px;touch-action:auto;min-height:48px}.lsp .lsh::before{display:none}.lsp .lsd{overflow:hidden auto}
 .dpk{justify-self:end;min-width:60px;height:36px;padding:0 16px;border:0;border-radius:999px;background:var(--acc);color:var(--on);font:inherit;font-size:calc(16px*var(--fs,1));font-weight:600;position:relative}.dpk::after{content:'';position:absolute;inset:-6px}
 .lsp .dpv{margin:0 0 2px}.lsp .dpc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;overflow:visible}
+/* باقي العمليات: ينضاف مع السحب، والزر احتياط */
+.rmore{display:block;width:100%;min-height:48px;margin:4px 0 0;border:0;background:none;color:var(--accT);font:inherit;font-size:calc(15px*var(--fs,1))}

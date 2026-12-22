@@ -212,6 +212,33 @@ def test_vaccine_calendar(app):
     assert r[:2] == ['1', '1'] and r[2] in (29, 30), r
 
 
+def test_finance_many_operations(app):
+    """المالية بعمليات كثيرة: ترسم جزء وتكمل مع السحب، والأعداد والمجاميع على الكل، والتحديث ما يرجعك لفوق"""
+    seed(app, [['expenses', f'x{i}', {'date': f'2026-{1+i%12:02d}-{1+i%28:02d}', 'desc': f'علف {i}', 'amount': 10, 'payer': 'box', 'category': 'أعلاف', 'createdAt': i}] for i in range(200)])
+    app.evaluate("()=>{setSec('fin');S.tab='exp';render()}"); app.wait_for_timeout(300)
+    n = lambda: app.locator('#view .rows .row').count()
+    t = app.inner_text('#view .cntl'); assert '200' in t and '2,000' in t
+    assert n() == 60 and 'باقي 140' in app.inner_text('#view .rmore')
+    want = app.evaluate("()=>sorted(S.exp).map(e=>e.desc)")
+    for _ in range(12):
+        app.evaluate("()=>scrollTo(0,document.body.scrollHeight)"); app.wait_for_timeout(120)
+        if not app.locator('#view .rmore').count(): break
+    assert n() == 200 and app.evaluate("()=>[...document.querySelectorAll('#view .rows .d')].map(x=>x.textContent)") == want
+    # عملية جديدة وأنت تحت: مكانك ما يتغير، والمجموع يتحدث
+    y = app.evaluate("()=>{scrollTo(0,6000);return scrollY}"); assert y > 3000
+    seed(app, [['expenses', 'new', {'date': '2026-12-28', 'desc': 'جديد', 'amount': 5, 'payer': 'box', 'category': 'أعلاف', 'createdAt': 999}]])
+    assert abs(app.evaluate("()=>scrollY") - y) < 120 and '2,005' in app.inner_text('#view .cntl')
+    # تغيير التبويب يرجع لأول جزء
+    app.evaluate("()=>{S.tab='box';render()}"); assert n() == 60
+    # تغيير وأنت في الحلال يطلع لما تفتح المالية
+    app.evaluate("()=>setSec('home')"); seed(app, [['expenses', 'new', None]]); app.evaluate("()=>{S.tab='exp';setSec('fin')}"); app.wait_for_timeout(300)
+    t = app.inner_text('#view .cntl'); assert '200' in t and '2,000' in t and '−2,000' in app.inner_text('#cashOut')
+    # المسدد من الآجل ينحسب بعد كل دفعة
+    seed(app, [['credits', 'k1', {'type': 'pay', 'party': 'محمد', 'total': 500, 'date': '2026-01-01', 'createdAt': 1}]]); assert app.evaluate("()=>crLeft(S.cr[0])") == 500
+    seed(app, [['expenses', 'p1', {'date': '2026-02-01', 'amount': 200, 'payer': 'box', 'creditId': 'k1', 'createdAt': 1}]]); assert app.evaluate("()=>crLeft(S.cr[0])") == 300
+    seed(app, [['expenses', 'p1', {'amount': 450}, True]]); assert app.evaluate("()=>crLeft(S.cr[0])") == 50
+
+
 def _wheel(app, name, text):
     """يلف البكرة لين العنصر المطلوب يوقف في النص"""
     app.evaluate("""([n,t])=>{const w=document.querySelector('.lsw:not(.bye) .whl[aria-label="'+n+'"]'),a=[...w.children],h=(w.scrollHeight-w.clientHeight)/(a.length-1),c=Math.round(w.scrollTop/h);

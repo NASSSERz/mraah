@@ -2,7 +2,7 @@ import { H, HS, ageStr, alive, chipRow, dayDiff, nDay, emptyArt, farmSp, gname, 
 import { AS, alertRow, alertSec, brState, breedView, herdAlerts, homePage, inSp, mateList, nearList, openBr, pushList, reportView, tagCard, vaccDue, xlsOut } from './herd-features.js';
 import { feedView, healthView, moreView, openGroups, sickView, weightView } from './herd-ops.js';
 import { $, DAYS, MON, S, el, nHd, store, ask } from './partners.js';
-import { backupCard, render, summary } from './finance-view.js';
+import { backupCard, render, summary, resetRows } from './finance-view.js';
 import { applyMode, curMode, head, nextSheet, popCat, pushCat, segRow, sheet, showSheet, showSheetHooks } from './sheets.js';
 import { fade, pageMove, rise } from './motion.js';
 import { fsSlider, openNotes, storeView, xlImportView } from './herd-extra.js';
@@ -56,7 +56,7 @@ const pgKey=()=>(HS.cat||'')+'|'+HS.page;
 function goPage(kind,set){const o=pgKey(),v=$('#hView');set();if(pgKey()===o){window.scrollTo(0,0);renderHerd();return}pageMove(v,kind,o,pgKey(),renderHerd);const t=$('#hTtl');if(t)fade(t,0,1,240)}
 export function setSec(s){
   const was=document.body.dataset.sec;popCat();
-  if(s==='fin'){document.body.classList.remove('nofab');document.body.dataset.sec='fin';store('sec','fin');updNav();window.scrollTo(0,0);render();if(was!=='fin')rise($('#fin'));return}
+  if(s==='fin'){document.body.classList.remove('nofab');document.body.dataset.sec='fin';store('sec','fin');updNav();window.scrollTo(0,0);resetRows();render();if(was!=='fin')rise($('#fin'));return}
   document.body.dataset.sec='herd';store('sec',s);
   if(was!=='herd'){HS.page=s;HS.cat=null;updNav();window.scrollTo(0,0);renderHerd();if(was)rise($('#herd'));return}
   goPage('tab',()=>{HS.page=s;HS.cat=null;updNav()});
@@ -185,7 +185,8 @@ export function renderHerd(){
 export function shrink(file,max=720,q=.62){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};im.src=r.result};r.readAsDataURL(file)})}
 /* ================= التاريخ الهجري (عرض فقط) ================= */
 export const HJ=()=>store('hijri')==='1';
-export function hjf(i,o){const[y,m,d]=i.split('-').map(Number);try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',o).format(new Date(y,m-1,d))}catch(e){return i}}
+const HF=new Map(); // إنشاء المنسّق ثقيل، فنحتفظ به
+export function hjf(i,o){const[y,m,d]=i.split('-').map(Number);try{const k=JSON.stringify(o);let f=HF.get(k);if(!f)HF.set(k,f=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',o));return f.format(new Date(y,m-1,d))}catch(e){return i}}
 export function dstr(i){if(!i)return 'بدون تاريخ';
   if(HJ()){const yr=hjf(i,{year:'numeric'}),cy=hjf(today(),{year:'numeric'});return hjf(i,{day:'numeric',month:'long'})+(yr!==cy?' '+yr:'')}
   const[y,m,d]=i.split('-').map(Number);return d+' '+MON[m-1]+(y!==new Date().getFullYear()?' '+y:'')}

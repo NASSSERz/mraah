@@ -37,13 +37,15 @@ export const S={exp:[],inc:[],wd:[],cr:[],tab:'exp',flt:'all',open:new Set(),loa
 export const COL={exp:'expenses',inc:'income',wd:'withdrawals'};
 export let db=null,dl=null,form=null;
 export const $=s=>document.querySelector(s);
-export const fmt=n=>Math.round(n).toLocaleString('en-US');
+const NF=new Intl.NumberFormat('en-US');export const fmt=n=>NF.format(Math.round(n));
 export const num=s=>parseFloat(String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[,،٬]/g,'').replace(/٫/g,'.').replace(/[^\d.]/g,''));
 export const isPhone=s=>/^05\d{8}$/.test(String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s/g,'')); // رقم جوال انكتب بالغلط في خانة مبلغ
 export function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null){const i=icoOf&&typeof x==='string'?icoOf(x):null;i?e.append(...i):e.textContent=x}return e}
 let icoOf=null;export function set_icoOf(f){icoOf=f}
 export function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
-export function sorted(a){return a.slice().sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.createdAt||0)-(x.createdAt||0))}
+// الأحدث أول. التاريخ YYYY-MM-DD فالمقارنة العادية تكفي وأسرع بكثير من localeCompare
+export const newer=(x,y)=>{const a=x.date||'',b=y.date||'';return a<b?1:a>b?-1:(y.createdAt||0)-(x.createdAt||0)};
+export function sorted(a){return a.slice().sort(newer)}
 export const cls=p=>ck(p);
 export const sh=(o,e,a)=>{if(e.payer in o)o[e.payer]+=a};
 export function toast(t,bad){let d=document.getElementById('toastx');if(!d){d=document.createElement('div');d.id='toastx';d.style.cssText='position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9999;max-width:90%;padding:10px 16px;border-radius:10px;font-size:calc(14px*var(--fs,1));color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25);transition:opacity .3s;text-align:center';document.body.appendChild(d)}d.textContent=t;d.style.background=bad?'#b3261e':'#1f6f4f';d.style.opacity='1';clearTimeout(d.__t);d.__t=setTimeout(()=>{d.style.opacity='0'},bad?6000:2200)}
