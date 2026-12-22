@@ -71,3 +71,44 @@ def test_herd_list_sorted_by_tag_asc(app):
     app.wait_for_timeout(500)
     tags = app.evaluate("()=>[...document.querySelectorAll('.gtag')].map(e=>e.textContent.trim())")
     assert tags[:6] == ['12', '14', '18', '20', '41', '101'], tags
+
+
+def _open_health(app):
+    app.evaluate("()=>openHealth()"); app.wait_for_timeout(300)
+    app.evaluate("()=>{document.querySelector('#sheet [data-t=all]').click()}")
+
+
+def test_keyboard_stays_open_when_page_scrolls_itself(app):
+    """طلوع الكيبورد يصغّر الشاشة ويحرّك الصفحة: الخانة لازم تظل مفعّلة وظاهرة"""
+    _open_health(app)
+    app.click('#sheet #co')
+    app.set_viewport_size({'width': 393, 'height': 430})   # الكيبورد طلع
+    app.wait_for_timeout(300)
+    app.evaluate("()=>{document.querySelector('#sheet').scrollTop+=25}")   # تحريك من المتصفح مو من الإصبع
+    app.wait_for_timeout(200)
+    assert app.evaluate("()=>document.activeElement.id") == 'co'
+    r = app.evaluate("()=>{const r=document.querySelector('#sheet #co').getBoundingClientRect();return [r.top,r.bottom,visualViewport.height]}")
+    assert r[0] >= 0 and r[1] <= r[2], r
+    app.keyboard.type('150')
+    assert app.input_value('#sheet #co') == '150'
+
+
+def test_finger_scroll_still_closes_keyboard(app):
+    _open_health(app)
+    app.click('#sheet #co')
+    app.set_viewport_size({'width': 393, 'height': 430}); app.wait_for_timeout(300)
+    app.evaluate("""()=>{const s=document.querySelector('#sheet');const t=(n,y)=>{const o=new Touch({identifier:1,target:s,clientX:100,clientY:y});
+      s.dispatchEvent(new TouchEvent(n,{bubbles:true,cancelable:true,touches:n==='touchend'?[]:[o],changedTouches:[o]}))};
+      t('touchstart',300);t('touchmove',240);s.scrollTop-=60}""")
+    app.wait_for_timeout(200)
+    assert app.evaluate("()=>document.activeElement.id") != 'co'
+
+
+def test_phone_number_is_not_saved_as_cost(app):
+    """التعبئة التلقائية ممكن تحط رقم الجوال في التكلفة"""
+    _open_health(app)
+    app.fill('#sheet #nm', 'الجدري'); app.fill('#sheet #co', '0500000000')
+    app.evaluate("()=>{document.querySelector('#sheet #py button').click();document.querySelector('#sheet #sv').click()}")
+    app.wait_for_timeout(300)
+    assert 'جوال' in app.inner_text('#sheet #er')
+    assert store(app, 'health') == [] and store(app, 'expenses') == []

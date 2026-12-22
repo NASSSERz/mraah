@@ -9,12 +9,14 @@ const __fx = [];
 /* ---- sheets ---- */
 export const ov=$('#ov'),sheet=$('#sheet');
 export function fitSheet(){const v=window.visualViewport;if(!v)return;const z=parseFloat(document.documentElement.style.zoom)||1,vh=v.height/z;ov.style.top=(v.offsetTop/z)+'px';ov.style.height=vh+'px';ov.style.bottom='auto';const it=($('#sbar')&&$('#sbar').offsetHeight)||0;const mh=Math.round(Math.min(vh*.94,vh-it-10));sheet.style.maxHeight=mh+'px';sheet.style.height=sheet.dataset.fixed?Math.min(620,mh)+'px':'';if(sheet.dataset.full){sheet.style.maxHeight=vh+'px';sheet.style.height=vh+'px'}}
+// بعد طلوع الكيبورد: إذا الخانة اللي نكتب فيها تغطّت، نحرّك الصفحة لين تبان
+export function showField(){const a=document.activeElement;if(!a||!sheet.contains(a)||!/INPUT|TEXTAREA/.test(a.tagName))return;const r=a.getBoundingClientRect(),b=sheet.getBoundingClientRect();if(r.top<b.top+8||r.bottom>b.bottom-8)a.scrollIntoView({block:'center'})}
 /* كل صفحة تنفتح تاخذ خطوة في سجل المتصفح، عشان زر الرجوع أو السحب من الطرف يسكّرها بدل ما يطلع من التطبيق */
 export const PG=()=>matchMedia('(max-width:699px)').matches;
 export let pendBack=null,ignorePop=false;export const hasSt=()=>!!(history.state&&history.state.hs);
 export const showSheetHooks=[];
 export function showSheet(n,fixed){const was=ov.classList.contains('on');if(pendBack){clearTimeout(pendBack);pendBack=null}else if(!was&&!hasSt()){try{history.pushState({hs:1},'')}catch(_){}}
-  if(fixed)sheet.dataset.fixed='1';else delete sheet.dataset.fixed;if(n&&n.classList&&(n.classList.contains('apg')||window.__fullSheet||PG()))sheet.dataset.full='1';else delete sheet.dataset.full;sheet.replaceChildren(n);if(sheet.dataset.full&&!n.classList.contains('apg')){const x=sheet.querySelector('.shh .x');if(x){x.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';x.setAttribute('aria-label','رجوع');x.parentNode.prepend(x);x.parentNode.style.justifyContent='flex-start';x.parentNode.style.gap='12px'}}try{if(!sheet.dataset.full)groupSheet(n)}catch(e){}sheet.style.transform='';ov.classList.add('on');document.documentElement.classList.add('lock');fitSheet();sheet.scrollTop=0;showSheetHooks.forEach(h=>h())}
+  if(fixed)sheet.dataset.fixed='1';else delete sheet.dataset.fixed;if(n&&n.classList&&(n.classList.contains('apg')||window.__fullSheet||PG()))sheet.dataset.full='1';else delete sheet.dataset.full;sheet.replaceChildren(n);sheet.querySelectorAll('input:not([autocomplete])').forEach(i=>{i.autocomplete='off'});if(sheet.dataset.full&&!n.classList.contains('apg')){const x=sheet.querySelector('.shh .x');if(x){x.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';x.setAttribute('aria-label','رجوع');x.parentNode.prepend(x);x.parentNode.style.justifyContent='flex-start';x.parentNode.style.gap='12px'}}try{if(!sheet.dataset.full)groupSheet(n)}catch(e){}sheet.style.transform='';ov.classList.add('on');document.documentElement.classList.add('lock');fitSheet();sheet.scrollTop=0;showSheetHooks.forEach(h=>h())}
 
 // تجميع حقول النماذج في بطاقات (مثل الصفحات الأنيقة): كل عنوان + حقوله في بطاقة
 export function groupSheet(n){if(!n||!n.children||n.dataset.grouped)return;const kids=[...n.children];if(n.querySelectorAll('label').length<2||n.classList.contains('apg')||n.querySelector('.atabs'))return;n.dataset.grouped='1';
@@ -34,10 +36,15 @@ export function closeSheet(){if(document.activeElement&&document.activeElement.b
   if(window.__retAnimal){const r=window.__retAnimal;setTimeout(()=>{if(window.__retAnimal!==r)return;window.__retAnimal=null;if(!ov.classList.contains('on')&&typeof openAnimalPage==='function')openAnimalPage(r)},160)}}
 __fx.push(()=>{addEventListener('popstate',()=>{if(ignorePop){ignorePop=false;return}if(ov.classList.contains('on')){if(pendBack){clearTimeout(pendBack);pendBack=null}closeSheet2()}});});
 export function closeSheet2(){const h=pendBack;pendBack=1;try{closeSheet()}finally{if(pendBack===1)pendBack=null}}
-__fx.push(()=>{if(window.visualViewport){visualViewport.addEventListener('resize',()=>{if(ov.classList.contains('on'))fitSheet()});visualViewport.addEventListener('scroll',()=>{if(ov.classList.contains('on'))fitSheet()})}});
+__fx.push(()=>{if(window.visualViewport){visualViewport.addEventListener('resize',()=>{if(ov.classList.contains('on')){fitSheet();showField()}});visualViewport.addEventListener('scroll',()=>{if(ov.classList.contains('on'))fitSheet()})}});
 export const isField=t=>t&&t.closest&&t.closest('input,textarea,select');
 __fx.push(()=>{sheet.addEventListener('pointerdown',e=>{const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName)&&!isField(e.target))a.blur()});});
-__fx.push(()=>{sheet.addEventListener('scroll',()=>{const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName)&&a.type!=='date')a.blur()},{passive:true});});
+// السحب بالإصبع يقفل الكيبورد. أما تحريك المتصفح للصفحة وقت طلوع الكيبورد فما يقفله (كان يطلع ويختفي على طول)
+__fx.push(()=>{let y0=0,drag=false;const O={passive:true};
+  sheet.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;drag=false},O);
+  sheet.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientY-y0)>10)drag=true},O);
+  ['touchend','touchcancel'].forEach(t=>sheet.addEventListener(t,()=>{drag=false},O));
+  sheet.addEventListener('scroll',()=>{if(!drag)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName)&&a.type!=='date')a.blur()},O);});
 __fx.push(()=>{sheet.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();e.target.blur()}});});
 __fx.push(()=>{ov.onclick=e=>{if(e.target===ov)closeSheet()};});
 __fx.push(()=>{document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});});

@@ -1,5 +1,5 @@
 import { H, HKI, HKINDS, HS, SXI, aById, addDays, alabel, alive, breedList, chipRow, chipsInto, commit, dayDiff, emptyArt, gById, groupChips, lastWeights, mkSheet, nDay, nid, payerList, payerPick, picker, pregOf, spArt, spOf, spPick, targetLabel, today, val } from './herd-core.js';
-import { BOX, S, el, fmt, nHd, num, splitAmt, store, toast, why } from './partners.js';
+import { BOX, S, el, fmt, isPhone, nHd, num, splitAmt, store, toast, why } from './partners.js';
 import { closeSheet, showSheet } from './sheets.js';
 import { TI, earTag, openBr, openBreeding } from './herd-features.js';
 import { ageClass, amon, dstr, renderHerd, tcol } from './herd-ui.js';
@@ -183,6 +183,7 @@ export function openHealth(pre,edit,doneOf){
     if(!nm){er.textContent='اكتب الاسم (مثال: جدري).';return}
     let target;if(st.t==='ids'){if(!st.sel.size){er.textContent='اختر رأس واحد على الأقل.';return}target={t:'ids',ids:[...st.sel]}}
     else if(st.t==='group'){if(!st.gid){er.textContent='اختر الحظيرة.';return}target={t:'group',id:st.gid}}else target={t:'all'};
+    if(isPhone(q('#co').value)){er.textContent='التكلفة كأنها رقم جوال، تأكد منها.';return}
     if(cost>0&&!st.payer){er.textContent='اختر مين دفع التكلفة.';return}
     const date=q('#dt').value||today(),now=Date.now(),id=edit?edit.id:nid('h'),ops=[];
     const rec={date,kind:st.kind,name:nm,target,cost,payer:cost>0?st.payer:'',next:q('#nx').value||'',nextDone:false,note:val(f,'#nt'),createdAt:edit?edit.createdAt||now:now,expIds:[]};
@@ -265,6 +266,7 @@ export function openSick(pre,edit){
   const paint=()=>{q('#pyb').style.display=num(q('#co').value)>0?'block':'none'};q('#co').oninput=paint;payerPick(q('#py'),st,true);paint();
   q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';const nm=val(f,'#nm'),cost=num(q('#co').value)||0;
     if(!nm){er.textContent='اكتب اسم المرض.';return}if(!st.sel.size){er.textContent='اختر رأس واحد على الأقل.';return}
+    if(isPhone(q('#co').value)){er.textContent='التكلفة كأنها رقم جوال، تأكد منها.';return}
     if(cost>0&&!st.payer){er.textContent='اختر مين دفع.';return}
     const date=q('#dt').value||today(),now=Date.now(),id=edit?edit.id:nid('h'),ops=[];
     const rec={date,kind:'مرض',name:nm,target:{t:'ids',ids:[...st.sel]},symptoms:val(f,'#sy'),treat:val(f,'#tr'),dstatus:st.ds,cost,payer:cost>0?st.payer:'',next:st.ds==='تحت العلاج'?(q('#nx').value||''):'',nextDone:false,createdAt:edit?edit.createdAt||now:now,expIds:[]};
