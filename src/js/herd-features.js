@@ -149,23 +149,27 @@ export function statCards(){
   const bs=births().filter(b=>{const f=aById(b.femaleId);return !f||F(f)});
   const kids=H.an.filter(a=>a.src==='ولادة'&&F(a));
   const cards=[];const row=(l,x,cls)=>{const r=el('div','sr'+(cls?' '+cls:''));r.append(el('span',null,l),el('strong',null,String(x)));return r};
-  const card=(ic,t,...ch)=>{const c=el('div','hc');const h=el('div','hch');h.append(el('i',null,ic),el('b',null,t));c.append(h,...ch);cards.push(c);return c};
+  const card=(ic,t,...ch)=>{const c=el('div','hc');const h=el('div','hch');h.append(el('i',null,ic),el('b',null,t));c.append(h);const g=el('div','srs');ch.forEach(x=>{if(x.classList.contains('big'))h.append(x);else if(x.classList.contains('sr'))g.append(x);else c.append(x)});if(g.children.length)h.after(g);cards.push(c);return c};
   const lg=(r,c)=>{r.classList.add('lgd');r.style.setProperty('--lc',c);return r};const n=al.length+un,cp=costPerHead(n);
-  card('🐑','إجمالي عدد الحلال',row('رأس',n,'big'),row('ذكور / إناث',al.filter(a=>a.sex==='ذكر').length+' / '+al.filter(a=>a.sex==='أنثى').length),row('تكلفة الرأس',cp?fmt(cp.all)+' ريال':'—'),row('تكلفة الرأس باليوم',cp?cp.day.toFixed(2)+' ريال':'—'),el('div','hint hcn','تكلفة الرأس = كل مصروفات المراح ÷ الرؤوس الموجودة. واليومية من مصروفات آخر 30 يوم.'));
+  card('🐑','إجمالي عدد الحلال',row('رأس',n,'big'),row('ذكور / إناث',al.filter(a=>a.sex==='ذكر').length+' / '+al.filter(a=>a.sex==='أنثى').length),row('تكلفة الرأس',cp?fmt(cp.all)+' ريال':'—'),row('التكلفة باليوم',cp?cp.day.toFixed(2)+' ريال':'—'),el('div','hint hcn','تكلفة الرأس = كل مصروفات المراح ÷ الرؤوس الموجودة. واليومية من مصروفات آخر 30 يوم.'));
   const tw=bs.filter(b=>(b.kidsTotal||0)>=2).length;
-  card('👯','المتاومة',row('عدد الولادات',bs.length),row('ولادات فيها توأم أو أكثر',tw),el('div','hlab','نسبة المتاومة'),el('div','pct',bs.length?(tw/bs.length*100).toFixed(1)+' ٪':'0 ٪'));
+  card('👯','المتاومة',row('عدد الولادات',bs.length),row('توأم أو أكثر',tw),row('نسبة المتاومة',bs.length?(tw/bs.length*100).toFixed(1)+' ٪':'0 ٪'));
   const mt=H.br.filter(b=>b.status==='مقرعة'&&aById(b.femaleId)&&F(aById(b.femaleId))&&aById(b.femaleId).status==='موجود').length,pg=al.filter(a=>pregOf(a.id)).length,nr=al.filter(a=>isNear(pregOf(a.id))).length;
   const c3=card('🐏','التقريع والدافع');const bx=el('div','two three');for(const [l,x] of [['مقرّعة',mt],['دافع',pg],['قريب الولادة',nr]]){const t=el('div','tb');t.append(el('b',null,String(x)),el('span',null,l));bx.append(t)}c3.append(bx,el('div','hint hcn','قريب الولادة: ولادتها المتوقعة خلال '+nDay(NEARD)+'.'));
   const y0=addDays(today(),-365),dd=H.an.filter(a=>F(a)&&a.status==='نافق'&&(a.endAt||'')>=y0),dk=kids.filter(a=>a.status==='نافق').length,tot=al.length+dd.length;
-  card('🥀','النفوق',row('نفوق آخر 12 شهر',dd.length),row('نسبة النفوق',tot?(dd.length/tot*100).toFixed(1)+' ٪':'0 ٪'),row('عدد المواليد',kids.length),row('نفوق المواليد',dk+(kids.length?' ('+(dk/kids.length*100).toFixed(1)+' ٪)':'')));
+  card('🥀','النفوق',row('آخر 12 شهر',dd.length),row('النسبة',tot?(dd.length/tot*100).toFixed(1)+' ٪':'0 ٪'),row('المواليد',kids.length),row('نفوق المواليد',dk+(kids.length?' ('+(dk/kids.length*100).toFixed(1)+' ٪)':'')));
   const ab=H.br.filter(b=>b.status==='أجهضت'&&(!aById(b.femaleId)||F(aById(b.femaleId)))).length;
-  const c5=card('🍼','الولادات',lg(row('عدد الولادات',bs.length),'var(--acc)'),lg(row('عدد الإجهاض',ab),'#c4783a'));c5.append(donut([['var(--acc)',bs.length],['#c4783a',ab]]));
+  const c5=card('🍼','الولادات',lg(row('عدد الولادات',bs.length),'var(--acc)'),lg(row('عدد الإجهاض',ab),'#c4783a'));c5.querySelector('.srs').append(donut([['var(--acc)',bs.length],['#c4783a',ab]]));
   const km=kids.filter(a=>a.sex==='ذكر').length,kf=kids.filter(a=>a.sex==='أنثى').length;
-  const c6=card('🐑','المواليد',lg(row('الإناث',kf),'#9dc209'),lg(row('الذكور',km),'#c4783a'));c6.append(donut([['#9dc209',kf],['#c4783a',km]]));
+  const c6=card('🐑','المواليد',lg(row('الإناث',kf),'#9dc209'),lg(row('الذكور',km),'#c4783a'));c6.querySelector('.srs').append(donut([['#9dc209',kf],['#c4783a',km]]));
   const tb={};al.forEach(a=>{const k=a.breed||'غير محدد';(tb[k]=tb[k]||{m:0,f:0})[a.sex==='ذكر'?'m':'f']++});
   const c8=card('⚥','التصنيف');const tbl=el('div','tbl');tbl.append(el('span'),el('span',null,'ذكور'),el('span',null,'إناث'));Object.entries(tb).forEach(([k,x])=>tbl.append(el('span','bn',k),el('span','cl',String(x.m)),el('span','cl',String(x.f))));c8.append(tbl);
   return cards;
 }
+export const HGR=[
+ ['يحتاج متابعة',['near','wean','vacc','sick','mated','nopush']],
+ ['القطيع',['fem','mal','lamb','push','nurs','twin','unp','fat','pens']],
+ ['السجلات',['mate','prev','chk','wts','dead','reps']]];
 export function homePage(){
   const v=el('div');HS.hb=HS.hb||'all';HS.hsp=HS.hsp||'all';
   const wrap=el('section','hwrap');
@@ -187,7 +191,9 @@ export function homePage(){
    requestAnimationFrame(()=>requestAnimationFrame(()=>goC(0,false)));addEventListener('resize',()=>car.isConnected&&goC(ci,false))}
   wrap.append(car,dots);v.append(wrap);
   const s=el('div','hsch');const si=document.createElement('input');si.type='search';si.placeholder='ابحث برقم أو كلمة دلالية';si.setAttribute('enterkeyhint','search');const sb=el('button','hsgo');sb.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';sb.type='button';sb.setAttribute('aria-label','بحث');const go=()=>{HS.q=si.value.trim();setSec('flock')};sb.onclick=go;si.onkeydown=e=>{if(e.key==='Enter')go()};s.append(sb,si);v.append(s);
-  const g=el('div','cats hcats');HCATS.forEach(([k,ic,t,cnt])=>{const b=el('button','cat');b.type='button';b.dataset.g=TGRP[k]||'herd';const n=cnt();const top=el('div','ct');const i=el('span','cic');i.innerHTML=tIcon(k);top.append(i);const c=el('b','cn',n?String(n):'—');if(!n)c.classList.add('z');top.append(c);b.append(top,el('span','cl',t));b.onclick=()=>openCat(k);g.append(b)});v.append(g);
+  // المربعات ثلاث مجموعات، وأي مربع جديد ما له مجموعة يطلع في السجلات
+  const inG=new Set(HGR.flatMap(x=>x[1]));HGR.forEach(([gt,ks],gi)=>{v.append(el('h2','hsec',gt));
+   const g=el('div','cats hcats');[...ks,...(gi===HGR.length-1?HCATS.map(c=>c[0]).filter(k=>!inG.has(k)):[])].map(k=>HCATS.find(c=>c[0]===k)).forEach(([k,,t,cnt])=>{const b=el('button','cat');b.type='button';b.dataset.g=TGRP[k]||'herd';const n=cnt();const top=el('div','ct');const i=el('span','cic');i.innerHTML=tIcon(k);top.append(i);const c=el('b','cn',n?String(n):k==='mate'||k==='reps'?'':'—');if(!n)c.classList.add('z');top.append(c);b.append(top,el('span','cl',t));b.onclick=()=>openCat(k);g.append(b)});v.append(g)});
   // تنبيه مختصر فوق الصفحة بدل قائمة التنبيهات تحت (القائمة كاملة في الجرس)
   const al=herdAlerts();if(al.length){const a=al[0],bn=el('button','abn'+(a.d<0&&a.k!=='m'?' late':''));bn.type='button';
     const tx=el('span','abt');tx.append(el('b',null,a.t),el('small',null,a.s));bn.append(el('span','abi',a.ic),tx);

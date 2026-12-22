@@ -782,3 +782,34 @@ select{max-width:100%}
 :root:not(#z):not(#zz) #fin #view :is(.sh2>span,.pn,.pl,.pl span,.pl strong,.net span,.csub,.prow em,.lgd,.lgd *,.pc .tl){font-size:calc(13px*var(--fs,1))!important;line-height:18px!important}
 :root:not(#z):not(#zz) #fin #view :is(.ctop .cn,.ctop .ca2,.net strong,.mrow3,.mrow3 *,.kv,.kv *){font-size:calc(15px*var(--fs,1))!important;line-height:20px!important}
 @media (max-width:360px){:root:not(#z):not(#zz) .cash .r{gap:8px!important;padding-inline:0!important}:root:not(#z):not(#zz) .cash .pill{min-width:0!important;padding-inline:6px!important}:root:not(#z):not(#zz) .cash .pill :is(b,small){font-size:calc(13px*var(--fs,1))!important}}
+/* ===== زر + وأنت نازل ===== */
+.fab{transition:opacity .2s,translate .25s,visibility .25s}body.fabhide .fab{opacity:0;translate:0 24px;visibility:hidden}
+@media (prefers-reduced-motion:reduce){.fab{transition:none}}
+/* ===== الرئيسية على ترتيب iOS 26 ===== */
+.hsec{margin:20px 4px 10px;font-size:calc(17px*var(--fs,1));line-height:24px;font-weight:600;color:var(--ink)}
+:root:not(#z):not(#zz) .hwrap{padding:14px 16px 10px!important;margin-bottom:12px!important}
+:root:not(#z):not(#zz) .hwrap .hsels{margin:0 0 12px!important}
+:root:not(#z):not(#zz) .hwrap .hsel>span,:root:not(#z):not(#zz) .hwrap .hsel select{font-size:calc(15px*var(--fs,1))!important;font-weight:600!important}
+:root:not(#z):not(#zz):not(#zzz) .hcar .hc{background:none!important;padding:12px 0 0!important;border-radius:0!important;border-top:1px solid var(--line)!important}
+:root:not(#z):not(#zz) .hc .hch{margin:0 0 12px!important;min-height:32px!important}
+:root:not(#z):not(#zz) .hc .hch i{width:32px!important;height:32px!important;font-size:calc(17px*var(--fs,1))!important}
+:root:not(#z):not(#zz) .hc .hch b{font-size:calc(17px*var(--fs,1))!important;font-weight:600!important}
+:root:not(#z):not(#zz) .hc .hch .big{margin:0!important;margin-inline-start:auto!important;gap:6px;flex-direction:row-reverse;align-items:baseline!important}.hc .hch .big strong{order:1}
+:root:not(#z):not(#zz) .hc .hch .big strong{font-size:calc(28px*var(--fs,1))!important}
+.hc .srs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:center}
+:root:not(#z):not(#zz) .hc .srs .sr{display:flex!important;flex-direction:column-reverse!important;align-items:center!important;justify-content:flex-end!important;align-self:start;gap:2px;margin:0!important;padding:0 4px!important;text-align:center}
+:root:not(#z):not(#zz) .hc .srs .sr+.sr{border-inline-start:1px solid var(--line)!important}
+:root:not(#z):not(#zz) .hc .srs .sr span{font-size:calc(13px*var(--fs,1))!important;line-height:18px!important}
+:root:not(#z):not(#zz) .hc .srs .sr strong{font-size:calc(17px*var(--fs,1))!important}
+:root:not(#z):not(#zz) .hc :is(.hcn,.hint){margin:10px 0 0!important;padding:0!important;border:0!important;font-size:calc(13px*var(--fs,1))!important;line-height:20px!important}
+:root:not(#z):not(#zz) .hcats .cat{height:88px!important;min-height:88px!important;padding:12px 14px!important}
+:root:not(#z):not(#zz) .hcats .cat .cl{font-size:calc(13px*var(--fs,1))!important;line-height:18px!important}
+:root:not(#z):not(#zz) .hcats .cat .cic,:root:not(#z):not(#zz) .hcats .cat .cic svg{width:20px!important;height:20px!important}
+:root:not(#z):not(#zz) .hcats .cat .cn{font-weight:600!important}
+:root:not(#z):not(#zz) .hc .donut{width:76px!important;height:76px!important;margin:0 auto!important}:root:not(#z):not(#zz) .hc .donut::after{background:var(--card)!important}
+:root:not(#z):not(#zz) .hc .tb{padding:0 4px!important;background:none!important;border-radius:0!important}:root:not(#z):not(#zz) .hc .tb+.tb{border-inline-start:1px solid var(--line)}
+:root:not(#z):not(#zz) .hc .two{gap:0!important}:root:not(#z):not(#zz) .hc .tb b{font-size:calc(22px*var(--fs,1))!important;line-height:28px!important}:root:not(#z):not(#zz) .hc .tb span{font-size:calc(13px*var(--fs,1))!important;line-height:18px!important}
+:root:not(#z):not(#zz) .hc .tbl{gap:0!important;font-size:calc(15px*var(--fs,1))!important}:root:not(#z):not(#zz) .hc .tbl>*{padding:0!important;line-height:24px!important;background:none!important;min-height:0!important;font-size:inherit!important}:root:not(#z):not(#zz) .hc .tbl>:nth-child(-n+3){font-size:calc(13px*var(--fs,1))!important;line-height:18px!important;color:var(--mute)}
+:root:not(#z):not(#zz) .hc .tbl{margin-top:-8px}
+:root:not(#z):not(#zz) .hcats .cat .cl{font-size:min(calc(13px*var(--fs,1)),calc(var(--vw1,1vw)*3.3))!important;white-space:nowrap;letter-spacing:-.1px}:root:not(#z):not(#zz) .hcats .cat{padding:12px!important}
+@media (max-width:360px){:root:not(#z):not(#zz) .hcats .cat .cl{font-size:calc(12px*var(--fs,1))!important}:root:not(#z):not(#zz) .hcats .cat{padding:12px 8px!important}:root:not(#z):not(#zz) .hc .hch b{font-size:calc(15px*var(--fs,1))!important}}

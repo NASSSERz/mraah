@@ -668,3 +668,16 @@ def test_finance_is_one_list(app):
     app.click('#pcard summary'); assert app.locator('#plg').is_visible()
     app.locator('#view .rows .main').first.click(); app.wait_for_timeout(400)
     assert app.locator('#sheet').is_visible()
+
+def test_home_groups_and_plus_hides(app):
+    """الرئيسية: كل المربعات موجودة في ثلاث مجموعات، وزر + يختفي نازل ويرجع طالع"""
+    seed(app, [['animals', f'h{i}', {'tag': str(i), 'sex': 'أنثى', 'status': 'موجود', 'breed': 'نعيمي'}] for i in range(4)])
+    app.evaluate("()=>setSec('home')"); app.wait_for_timeout(500)
+    assert app.locator('.hsec').all_inner_texts() == ['يحتاج متابعة', 'القطيع', 'السجلات']
+    n = app.evaluate("()=>[HCATS.length,document.querySelectorAll('.hcats .cat').length,new Set([...document.querySelectorAll('.hcats .cat .cl')].map(x=>x.textContent)).size]")
+    assert n[0] == n[1] == n[2], n
+    app.mouse.move(180, 400)
+    for _ in range(4): app.mouse.wheel(0, 90); app.wait_for_timeout(80)
+    app.wait_for_timeout(350); assert not app.locator('#add').is_visible()
+    app.mouse.wheel(0, -60); app.wait_for_timeout(400); assert app.locator('#add').is_visible()
+    app.click('#add'); app.wait_for_timeout(500); assert app.locator('.lsw:not(.bye) .lsr').count() >= 6

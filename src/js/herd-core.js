@@ -138,6 +138,9 @@ export async function herdAddMenu(){
   const v=await openList({title:'إضافة',menu:true,items:M.map(([id,label,sub,i])=>({id,label,sub,icon:svgOf(i)}))}),m=M.find(x=>x[0]===v);if(m)m[4]();
 }
 __fx.push(()=>{$('#add').onclick=()=>{if(document.body.dataset.sec==='herd')herdAddMenu();else if(S.tab==='cr')openCredit();else openForm(S.tab==='inc'||S.tab==='box'?'inc':'exp')};});
+// زر + يختفي وأنت نازل ويرجع إذا طلعت، والقفزات (فتح صفحة أو رجوع) ترجّعه
+__fx.push(()=>{let y0=0;const c=document.body.classList;addEventListener('scroll',()=>{const y=scrollY,d=y-y0,end=document.documentElement.scrollHeight-innerHeight;
+  if(y<40||Math.abs(d)>innerHeight/2)c.remove('fabhide');else if(Math.abs(d)<8)return;else if(d>0)c.add('fabhide');else if(y<end-4)c.remove('fabhide');y0=y},{passive:true})});
 
 /* ---------- add animals (buy / existing) ---------- */
 export function openAddAnimals(mode){
