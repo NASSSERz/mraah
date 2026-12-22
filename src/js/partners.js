@@ -88,7 +88,7 @@ export function renderDash(){
   ids.forEach(k=>{const i=el('i','s'+ck(k));i.style.flex=c.P[k]+' 1 0%';sp.append(i);
     const s=el('span');s.append(el('b','dt d'+ck(k),String(pn(k)||'؟').trim().charAt(0)),pn(k)+' دفع ',el('strong',null,fmt(c.P[k])),'\u00a0',(()=>{const m=el('em');m.append('(',el('bdi',null,Math.round(c.P[k]/tot*100)+'٪'),')، وحصته ',el('bdi',null,Math.round(shareOf(k)*1000)/10+'٪'));return m})());lg.append(s)});
   const st=$('#stl');st.textContent='';
-  if(!c.tr.length)st.textContent='الحساب متوازن، ما على أحد شي';
+  if(!c.tr.length)st.textContent='الحساب متوازن';
   else c.tr.forEach((t,i)=>{if(i)st.append(el('br'));st.append(pn(t.from)+' يسدد لـ'+pn(t.to)+' ');st.append(el('b',null,fmt(t.amount)))})
 }
 

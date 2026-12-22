@@ -746,3 +746,39 @@ select{max-width:100%}
    النص: ink أساسي · mute ثانوي · accT أخضر · bad متأخر وخطر · warnT انتبه · on فوق الأخضر */
 :root:not(#z){--cr:24px;--mute:#6A665F;--fnt:var(--mute);--accT:#2C7561;--okT:var(--accT);--inc:var(--accT);--bad:#A82E22;--bdT:var(--bad);--warnT:#874C06;--wnT:var(--warnT);--on:#10251F}
 :root:not(#z)[data-theme=dark]{--mute:#A3A3A3;--accT:#7FC4B1;--bad:#FF9C90;--warnT:#F0C27F}
+/* ===== المالية على ترتيب iOS 26: بطاقات قليلة وصفوف بفواصل، بألوان حلالي ===== */
+:root:not(#z):not(#zz) #fin .tiles{gap:0!important;padding:14px 0!important;border-radius:24px!important;background:var(--card)!important;box-shadow:0 4px 20px -2px rgba(45,42,38,.04)!important;margin:0 0 12px!important}
+:root:not(#z):not(#zz) #fin .tile{padding:0 6px!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+:root:not(#z):not(#zz) #fin .tile+.tile{border-inline-start:1px solid var(--line)!important}
+:root:not(#z):not(#zz) #fin .tile :is(.tl,.ts){font-size:calc(13px*var(--fs,1))!important;line-height:18px!important}
+:root:not(#z):not(#zz) #fin .tile :is(.tv,.tv bdi){font-size:calc(17px*var(--fs,1))!important;line-height:24px!important}
+:root:not(#z):not(#zz) #pcard{padding:0 16px!important;margin:0 0 12px!important}
+#pcard summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 0;box-sizing:border-box;list-style:none;cursor:pointer}#pcard summary::-webkit-details-marker{display:none}
+:root:not(#z):not(#zz) #pcard #ph{margin:0!important;flex:none;font-size:calc(17px*var(--fs,1))!important;line-height:24px!important;font-weight:600!important}
+#pcard #stl{flex:1;min-width:0;text-align:end;color:var(--mute);font-size:calc(15px*var(--fs,1));line-height:20px}#pcard #stl b{color:var(--accT);font-weight:700}
+#pcard summary::after{content:'';flex:none;width:8px;height:8px;margin-top:-4px;border:solid var(--mute);border-width:0 2px 2px 0;rotate:45deg;transition:rotate .2s}#pcard[open] summary::after{rotate:225deg;margin-top:4px}
+:root:not(#z):not(#zz) #pcard .split{margin:6px 0 14px!important}
+:root:not(#z):not(#zz) #pcard .lg{margin:0 0 16px!important}:root:not(#z):not(#zz) #pcard .lg *{font-size:calc(13px*var(--fs,1))!important;line-height:20px!important}
+:root:not(#z):not(#zz) #fin .tabs{margin:0 0 12px!important}
+:root:not(#z):not(#zz):not(#zzz) #fin #view .chips:has(>.chip){margin:0 0 12px!important}
+:root:not(#z):not(#zz):not(#zzz) #fin #view .chips>.chip{height:36px!important;min-height:36px!important;font-size:calc(15px*var(--fs,1))!important;position:relative}#fin #view .chips>.chip::after{content:'';position:absolute;inset:-4px 0}
+.cntl{display:flex;justify-content:space-between;gap:10px;padding:0 16px;margin:0 0 8px;color:var(--mute);font-size:calc(13px*var(--fs,1));line-height:20px}
+:root:not(#z):not(#zz) #fin .grp{padding:0 16px!important;margin:0 0 8px!important;font-size:calc(13px*var(--fs,1))!important;line-height:20px!important;font-weight:400!important;color:var(--mute)!important}
+.rows{background:var(--card);border-radius:24px;overflow:hidden;box-shadow:0 4px 20px -2px rgba(45,42,38,.04);margin:0 0 16px}.mops .rows{box-shadow:none;border-radius:0;margin:0}
+:root:not(#z):not(#zz) #fin .rows .row{position:relative;min-height:68px!important;padding:10px 16px!important;padding-inline-end:6px!important;margin:0!important;border-radius:0!important;box-shadow:none!important;background:none!important}
+:root:not(#z):not(#zz) #fin .rows .row+.row::before{content:'';position:absolute;top:0;inset-inline:68px 16px;height:1px;background:var(--line)}
+:root:not(#z):not(#zz) #fin .mops .rows .row{padding-inline:0!important}:root:not(#z):not(#zz) #fin .mops .rows .row+.row::before{inset-inline:52px 0}
+:root:not(#z):not(#zz) #fin .rows .row .ic{width:40px!important;height:40px!important;min-width:40px!important}
+:root:not(#z):not(#zz) #fin .rows .row .d{font-size:calc(17px*var(--fs,1))!important;line-height:24px!important;font-weight:600!important}
+:root:not(#z):not(#zz) #fin .rows .row :is(.m,.m .tag){font-size:calc(13px*var(--fs,1))!important;line-height:18px!important}
+:root:not(#z):not(#zz) #fin .rows .row .a{font-size:calc(17px*var(--fs,1))!important;line-height:24px!important}
+:root:not(#z):not(#zz) .cash .pill.up :is(b,small,.sar),:root:not(#z):not(#zz) .cash .pill.up{color:#0E3F30!important}
+:root:not(#z):not(#zz) .cash .pill.dn :is(b,small,.sar),:root:not(#z):not(#zz) .cash .pill.dn{color:#7E1D14!important}
+.cash .pill .sar{background-color:currentColor!important}
+:root:not(#z):not(#zz) #pcard[open]{padding-bottom:16px!important}:root:not(#z):not(#zz) #pcard .lg{margin:0!important}
+:root:not(#z):not(#zz) #fin .rows .row .dots{margin:0!important;align-self:center}
+:root:not(#z):not(#zz) #fin .grp::before{display:none!important}
+:root:not(#z):not(#zz) #fin #view .sh2 h2{font-size:calc(17px*var(--fs,1))!important;line-height:24px!important;font-weight:600!important}
+:root:not(#z):not(#zz) #fin #view :is(.sh2>span,.pn,.pl,.pl span,.pl strong,.net span,.csub,.prow em,.lgd,.lgd *,.pc .tl){font-size:calc(13px*var(--fs,1))!important;line-height:18px!important}
+:root:not(#z):not(#zz) #fin #view :is(.ctop .cn,.ctop .ca2,.net strong,.mrow3,.mrow3 *,.kv,.kv *){font-size:calc(15px*var(--fs,1))!important;line-height:20px!important}
+@media (max-width:360px){:root:not(#z):not(#zz) .cash .r{gap:8px!important;padding-inline:0!important}:root:not(#z):not(#zz) .cash .pill{min-width:0!important;padding-inline:6px!important}:root:not(#z):not(#zz) .cash .pill :is(b,small){font-size:calc(13px*var(--fs,1))!important}}

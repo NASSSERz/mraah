@@ -9,20 +9,23 @@ import { doExcel, pdfPicker } from './export.js';
 
 const __fx = [];
 /* ---- rows ---- */
-export function row(e,type,signed){
+export function row(e,type,signed,inBox){
   const r=el('div','row');
   r.append(el('div','ic',type==='inc'?'💰':type==='wd'?'💸':(CICON[e.category]||'🧾')));
   const main=el('button','main');main.type='button';
   main.append(el('div','d',e.desc||(type==='inc'?'بيع':type==='wd'?'سحب من الصندوق':(e.category||'مصروف'))));
   const m=el('div','m',dstr(e.date)+(type==='exp'&&e.category?'، '+e.category:''));
   if(signed)m.prepend(el('span','tag '+(type==='exp'?'X':type==='inc'?'I':'B'),type==='exp'?'شراء':type==='inc'?'بيع':'سحب'));
-  if(type!=='inc')m.append(el('span','tag '+cls(e.payer),pn(e.payer)));if(e.src==='herd')m.append(el('span','tag mu','🐑 حلال'));main.append(m);
+  if(type!=='inc'&&!(inBox&&type==='exp'))m.append(el('span','tag '+cls(e.payer),pn(e.payer)));if(e.src==='herd')m.append(el('span','tag mu','🐑 حلال'));main.append(m);
   main.onclick=()=>openDetail(e,type);
   const sign=type==='inc'?'+':'−';
   r.append(main,el('div','a'+(type==='inc'?' in':''),sign+fmt(+e.amount||0)));
   const b=el('button','dots');b.type='button';b.setAttribute('aria-label','خيارات');b.innerHTML=IC.dots;
   b.onclick=ev=>{ev.stopPropagation();openActions(e,type)};r.append(b);return r;
 }
+/* قائمة عمليات وحدة بفواصل، وفوقها سطر العدد والمجموع */
+export function rows(rs){const c=el('div','rows');c.append(...rs);return c}
+export function cnt(n,sum){const c=el('div','cntl');c.append(el('span',null,n),el('span',null,'المجموع '+fmt(sum)+' ريال'));return c}
 export function list(type){
   const v=el('div');let arr=sorted(S[type]);
   if(type==='exp'){
@@ -32,9 +35,7 @@ export function list(type){
   }
   if(!S.loaded[type]){v.append(el('div','empty','جارٍ التحميل…'));return v}
   if(!arr.length){v.append(type==='exp'?emptyArt('sack','ما فيه مصروفات','اضغط + وسجّل أول مصروف: علف، علاج، أو راتب.'):emptyArt('hay','ما فيه مبيعات','لما تبيع، سجّل المبلغ ويدخل الصندوق.'));return v}
-  {const fb=el('div','gbar fbar');const bd=(ic,lab,val,unit)=>{const sp=el('span','gcnt');const i=el('i','gci');i.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg>';const tx=el('span','gct');tx.append(el('small',null,lab),el('b','cnt',val));sp.append(i,tx);if(unit)sp.append(el('em',null,unit));return sp};
-   const n=arr.length;fb.append(bd('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>','العمليات',String(n),n===1?'عملية':n===2?'عمليتين':n>=3&&n<=10?'عمليات':'عملية'),bd('<path d="M4 7h16v10H4z"/><circle cx="12" cy="12" r="2.5"/>','المجموع',fmt(arr.reduce((s,e)=>s+(+e.amount||0),0)),'ريال'));v.append(fb)}
-  arr.forEach(e=>v.append(row(e,type)));return v;
+  v.append(cnt(nOp(arr.length),arr.reduce((s,e)=>s+(+e.amount||0),0)),rows(arr.map(e=>row(e,type))));return v;
 }
 
 /* ---- summary ---- */
@@ -55,7 +56,7 @@ export function monthOps(k){
   v.append(el('div','grp',`مصروفات ${fmt(sm(ex))}، مبيعات ${fmt(sm(inc))}، ${nOp(ex.length+inc.length)}`));
   const all=[...ex.map(e=>({e,type:'exp'})),...inc.map(e=>({e,type:'inc'}))].sort((x,y)=>(y.e.date||'').localeCompare(x.e.date||'')||(y.e.createdAt||0)-(x.e.createdAt||0));
   if(!all.length)v.append(el('div','empty','ما فيه عمليات في هذا الشهر.'));
-  all.forEach(({e,type})=>v.append(row(e,type,true)));return v;
+  if(all.length)v.append(rows(all.map(({e,type})=>row(e,type,true))));return v;
 }
 export function monthName(k){if(!k)return 'بدون تاريخ';const[y,m]=k.split('-');return MON[+m-1]+' '+y}
 export function sbar(parts){const b=el('div','sbar');parts.forEach(([v,c])=>{if(v>0){const i=el('i',c);i.style.flex=v+' 1 0%';b.append(i)}});return b}
@@ -126,7 +127,7 @@ export function boxView(){
   const all=[...S.inc.map(e=>({e,type:'inc'})),...S.exp.filter(e=>e.payer===BOX).map(e=>({e,type:'exp'})),...S.wd.map(e=>({e,type:'wd'}))].filter(x=>(S.bflt||'all')==='all'||x.type===S.bflt).sort((x,y)=>(y.e.date||'').localeCompare(x.e.date||'')||(y.e.createdAt||0)-(x.e.createdAt||0));
   if(!(S.loaded.exp&&S.loaded.inc&&S.loaded.wd))v.append(el('div','empty','جارٍ التحميل…'));
   else if(!all.length)v.append(emptyArt('trough','الصندوق فاضي','المبيعات تدخل هنا، والسحوبات تطلع منه.'));
-  else{v.append(el('div','grp',nMov(all.length)));all.forEach(({e,type})=>v.append(row(e,type,true)))}
+  else{v.append(el('div','grp',nMov(all.length)));v.append(rows(all.map(({e,type})=>row(e,type,true,true))))}
   return v;
 }
 export function render(){

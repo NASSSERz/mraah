@@ -657,3 +657,14 @@ def test_status_colors_and_header_level(app):
     assert len(set(tops.values())) == 1, tops
     app.locator('#sheet .medadd', has_text='لصق من الواتساب').click(); app.wait_for_timeout(500)
     assert app.locator('#sheet #tx').is_visible()
+
+def test_finance_is_one_list(app):
+    """المالية: عمليات في قائمة وحدة، سطر للعدد والمجموع، وحساب الشركاء ينفتح بضغطة"""
+    seed(app, [['expenses', f'e{i}', {'date': f'2026-12-0{i+1}', 'desc': 'شعير', 'amount': 100, 'payer': 'p1', 'category': 'أعلاف', 'createdAt': i}] for i in range(3)])
+    app.evaluate("()=>{setSec('fin');S.tab='exp';render()}"); app.wait_for_timeout(400)
+    assert app.locator('#view .rows').count() == 1 and app.locator('#view .rows .row').count() == 3
+    t = app.inner_text('#view .cntl'); assert '3 عمليات' in t and '300' in t
+    assert '150' in app.inner_text('#stl') and not app.locator('#plg').is_visible()
+    app.click('#pcard summary'); assert app.locator('#plg').is_visible()
+    app.locator('#view .rows .main').first.click(); app.wait_for_timeout(400)
+    assert app.locator('#sheet').is_visible()
