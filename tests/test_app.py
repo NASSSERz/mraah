@@ -586,11 +586,13 @@ def test_header_spacing_by_install(app):
     app.set_viewport_size({'width': 393, 'height': 852}); seed(app, FLOCK)
     app.evaluate("()=>{Object.defineProperty(navigator,'standalone',{value:true,configurable:true});applyFs();setSec('home')}")
     app.wait_for_timeout(400); T = "()=>[...document.querySelectorAll('.topbar')].flatMap(x=>[...x.querySelectorAll('button')]).find(x=>x.offsetHeight).getBoundingClientRect().top"
-    assert 5 < app.evaluate(T) < 20
+    assert 5 < app.evaluate(T) < 12
     app.context.new_cdp_session(app).send('Emulation.setSafeAreaInsetsOverride', {'insets': {'top': 62}})
-    app.evaluate("()=>applyFs()"); app.wait_for_timeout(300); assert app.evaluate(T) >= 105
+    app.evaluate("()=>applyFs()"); app.wait_for_timeout(300); assert 76 <= app.evaluate(T) <= 80
     app.evaluate("()=>openHealth()"); app.wait_for_timeout(450)
-    assert app.evaluate("()=>document.querySelector('#sheet .shh .x').getBoundingClientRect().top") >= 105
+    assert 76 <= app.evaluate("()=>document.querySelector('#sheet .shh .x').getBoundingClientRect().top") <= 80
+    app.evaluate("()=>{closeSheet();openAnimalPage('f1')}"); app.wait_for_timeout(700)
+    assert 76 <= app.evaluate("()=>document.querySelector('#sheet .hbar .glass').getBoundingClientRect().top") <= 80
 
 
 def test_head_page_like_snap(app):
