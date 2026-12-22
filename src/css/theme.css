@@ -197,10 +197,10 @@ body{min-height:100vh;min-height:100dvh}
 .idch .idchip.ok{background:color-mix(in srgb,#2F8F5B 14%,var(--card));color:#1F6B43;box-shadow:none}.idch .idchip.warn{background:color-mix(in srgb,#D98A1F 16%,var(--card));color:var(--warnT);box-shadow:none}.idch .idchip.bad{background:color-mix(in srgb,var(--bad) 13%,var(--card));color:var(--bad);box-shadow:none}.idch .idchip.dark{background:var(--ink);color:var(--card);box-shadow:none}
 [data-theme=dark] .idch .idchip.ok{color:#7FD3A2}[data-theme=dark] .idch .idchip.warn{color:#F0B45C}
 .sheet[data-full] .apg .atabs,.sheet[data-full] .apg .abody{margin-inline:16px}
-.apg .atabs{background:none!important;padding:0!important;gap:8px!important;border-radius:0!important;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
-.apg .atabs::-webkit-scrollbar{display:none}
-.apg .atabs button{flex:none;border-radius:999px!important;padding:9px 16px!important;background:var(--card)!important;color:var(--mute)!important;box-shadow:inset 0 0 0 1px var(--line)!important;font-weight:700}
-.apg .atabs button[aria-pressed=true]{background:var(--acc,#1F5A3A)!important;color:#fff!important;box-shadow:none!important}
+
+
+
+
 
 /* قائمة خيارات الرأس */
 .amh{display:flex;align-items:center;gap:14px;padding:4px 2px 16px;border-bottom:1px solid var(--line);margin-bottom:14px}
@@ -406,8 +406,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)!important;box-sh
 [data-theme="dark"] .chip[aria-pressed="true"],[data-theme="dark"] .chip.on{background:var(--acc)!important;color:#1F1E1C!important}
 .chip{border:0!important;box-shadow:var(--sh)}
 /* تبويبات صفحة الرأس: المختار مينت بنص أبيض */
-.apg .atab[aria-pressed="true"]{background:var(--acc)!important;color:#fff!important;font-weight:700}
-.apg .atab{background:var(--card)!important;color:var(--ink)!important;opacity:1!important;border:0!important}
+
+
 /* الشريط السفلي: المختار نص مينت غامق */
 #bnav button[aria-current="true"]{color:var(--accT)!important;font-weight:700!important}
 [data-theme="dark"] #bnav button[aria-current="true"]{color:var(--acc)!important}

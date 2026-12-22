@@ -400,14 +400,14 @@ def test_head_page_short_form_and_return(app):
     assert '#1' in app.inner_text('#sheet h3') and not app.is_visible('#sheet #whb') and not app.is_visible('#sheet #kdF')
     _pick(app, 'الجدري'); app.click('#sheet #sv'); app.wait_for_timeout(700)
     assert store(app, 'health')[0]['target'] == {'t': 'ids', 'ids': ['f1']}
-    assert app.locator('#sheet .atabs [aria-pressed=true]').inner_text() == 'التطعيم' and 'الجدري' in app.inner_text('#sheet .abody')
+    assert app.locator('#sheet .snav [aria-pressed=true]').inner_text() == 'التطعيم' and 'الجدري' in app.inner_text('#sheet .abody')
 
 
 def test_head_menu(app):
     seed(app, FLOCK); app.evaluate("()=>openAnimalPage('m1','weight')"); app.wait_for_timeout(200)
     menu = lambda n: (app.click('#sheet .hbar .glass[aria-label="خيارات الرأس"]'), _row(app, n), app.wait_for_timeout(500))
     menu('تفحيل'); assert app.evaluate("()=>aById('m1').purpose") == 'فحل'
-    assert app.locator('#sheet .atabs [aria-pressed=true]').inner_text() == 'الأوزان'
+    assert app.locator('#sheet .snav [aria-pressed=true]').inner_text() == 'الأوزان'
     menu('تفحيل'); assert app.evaluate("()=>aById('m1').purpose") == ''
     menu('ذبح'); app.click('#sheet #sv'); app.wait_for_timeout(600)
     assert app.evaluate("()=>aById('m1').status") == 'مذبوح' and app.is_visible('#sheet .apg')
@@ -443,7 +443,7 @@ def test_pages_move_and_leave_nothing(app):
     app.wait_for_timeout(450); assert _ghosts(app) == 0
     assert app.evaluate("()=>{openAnimalPage('f1');return document.querySelector('#sheet').getAnimations().length}")
     app.wait_for_timeout(450)
-    app.locator('#sheet .atabs button', has_text='التطعيم').click(); 
+    app.locator('#sheet .snav button', has_text='التطعيم').click(); 
     # الضغط والفحص في خطوة وحدة عشان بطء الجهاز ما يأثر
     assert app.evaluate("async()=>{document.querySelector('#sheet .bigbtn').click();await new Promise(r=>setTimeout(r,30));return !!document.querySelector('.gov .apg')&&!!document.querySelector('#sheet #sv')}"), 'صفحة الرأس تبقى تحت النموذج'
     app.wait_for_timeout(450); assert _ghosts(app) == 0
@@ -617,5 +617,7 @@ def test_head_page_like_snap(app):
     app.click('#sheet .snp', position={'x': 200, 'y': 200}); app.wait_for_timeout(450); assert r('.snp')[1] == h
     app.click('#sheet .hbar [aria-label="خيارات الرأس"]'); _row(app, 'حذف الصورة'); app.click('.dlg:not(.bye) .dlgy'); app.wait_for_timeout(500)
     assert app.evaluate("()=>aById('m1').photo") == '' and app.locator('#sheet .snp img').count() == 0
-    app.locator('#sheet .snq', has_text='وزن').click(); app.wait_for_timeout(500); assert app.is_visible('#sheet #sv')
-    app.evaluate("()=>closeSheet()"); app.wait_for_timeout(500); assert app.locator('#sheet .atabs [aria-pressed=true]').inner_text() == 'الأوزان'
+    app.locator('#sheet .snav .snq', has_text='المزيد').click(); _row(app, 'الأوزان'); app.wait_for_timeout(400)
+    assert app.locator('#sheet .snav [aria-pressed=true]').inner_text() == 'الأوزان' and app.locator('#sheet .snav .snq').count() == 5
+    app.click('#sheet .bigbtn'); app.wait_for_timeout(500); app.evaluate("()=>closeSheet()"); app.wait_for_timeout(500)
+    assert app.locator('#sheet .snav [aria-pressed=true]').inner_text() == 'الأوزان'

@@ -246,10 +246,10 @@
 :root:not(#z) :is(#hView,.gview) .sgrp .srow::before{display:none!important}
 /* صفحة الحيوان */
 :root:not(#z) .apg .idchip{font-size:calc(11px*var(--fs,1))!important;line-height:16.5px!important;font-weight:700!important;padding:4px 10px!important;box-shadow:none!important;border:0!important}
-:root:not(#z) .apg .atabs{margin:16px 20px 0!important;gap:8px!important;padding:4px 0!important}
-:root:not(#z) .apg .atab{height:32px!important;min-height:0!important;padding:8px 16px!important;font-size:calc(12px*var(--fs,1))!important;line-height:16px!important;border-radius:999px!important;box-shadow:none!important;border:0!important}
-:root:not(#z):not([data-theme=dark]) .apg .atab:not(.on):not([aria-selected=true]):not([aria-pressed=true]){background:#FCFBF7!important;color:#1F1E1C!important;font-weight:500!important}
-:root:not(#z)[data-theme=dark] .apg .atab:not(.on):not([aria-selected=true]):not([aria-pressed=true]){background:#22221F!important;color:#F4F1EA!important;font-weight:500!important}
+
+
+
+
 :root:not(#z) .apg .abody{margin:16px 20px 0!important}
 :root:not(#z) .apg .bcard{padding:16px!important;border-radius:26px!important}
 :root:not(#z) .apg .bcard .bst2{font-size:calc(16px*var(--fs,1))!important;line-height:24px!important;margin:0!important}
@@ -686,12 +686,11 @@ select{max-width:100%}
 :root:has(#ov.on #sheet .snp) #sbar{background-color:var(--sbc,var(--bg))}
 :root:not(#z):not(#zz) .sheet[data-full]:has(.snp){padding:0!important;background:var(--bg)!important;overscroll-behavior-y:none}
 :root:not(#z):not(#zz) .sheet .apg:has(.snp){--snh:min(calc(var(--vw1,1vw)*100),390px);--snt:calc(var(--tbtop,12px) + env(safe-area-inset-top,0px));display:flow-root;margin:0!important;padding:0!important;background:var(--bg)!important}
-.snp{position:sticky;top:0;height:var(--snh);margin-bottom:calc(-1*var(--snh));overflow:hidden;background:linear-gradient(180deg,var(--tc2),color-mix(in srgb,var(--tc2) 62%,#000));cursor:pointer}
+.snp{position:sticky;top:0;height:var(--snh);margin-bottom:calc(-1*var(--snh));overflow:hidden;cursor:pointer}
 .snp img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
 .snp i{position:absolute;inset:0;pointer-events:none}
 .sng{background:linear-gradient(180deg,var(--topc) 0,transparent 56px),linear-gradient(0deg,rgba(0,0,0,.72) 0,rgba(0,0,0,.38) 84px,transparent 170px)}
 .snk{background:#000;opacity:calc(var(--snd,0)*.5)}
-.snart{position:absolute;inset:56px 0 20px;display:grid;place-items:center;opacity:.55}
 .snb{position:sticky;top:0;z-index:5;height:calc(var(--snt) + 48px);margin-bottom:calc(-1*(var(--snt) + 48px));pointer-events:none}
 .snb .hbar{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:8px;padding:var(--snt) 20px 8px;transition:background-color .18s}
 .snb .glass{pointer-events:auto;width:40px;height:40px;background:rgba(0,0,0,.34);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transition:background-color .18s,color .18s}
@@ -704,15 +703,18 @@ select{max-width:100%}
 @media (prefers-reduced-motion:reduce){.snp,.snn{transition:none}}
 .snw{position:relative;z-index:1;background:var(--bg);min-height:calc(var(--zh,100dvh) - var(--snt) - 48px);padding:14px 0 calc(32px + env(safe-area-inset-bottom,0px))}
 .snw>.idch{margin:0 20px}
-.sna{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin:18px 20px 0}
 .snq{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;min-width:0}.snq small{font-size:calc(12px*var(--fs,1));font-weight:600;white-space:nowrap}
 .sno{width:100%;max-width:76px;height:48px;border-radius:999px;display:grid;place-items:center;background:var(--card);color:var(--accT);box-shadow:0 4px 20px -2px rgba(45,42,38,.06)}.snq:active .sno{scale:.95}
-.sns{margin:24px 24px 10px;font-size:calc(16px*var(--fs,1));font-weight:700}
-.sni{margin:0 20px;padding:4px 16px;border-radius:24px;background:var(--card);box-shadow:0 4px 20px -2px rgba(45,42,38,.04);display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.sni.rows{display:block;margin-top:12px}
+.sni{margin:0 20px;padding:4px 16px;border-radius:24px;background:var(--card);box-shadow:0 4px 20px -2px rgba(45,42,38,.04);display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
 .snc{display:flex;align-items:center;gap:12px;min-height:60px;min-width:0;width:100%;padding:0;border:0;background:none;font:inherit;color:var(--ink);text-align:start}
-.sni:not(.rows) .snc:nth-child(n+3),.rows .snc+.snc{border-top:1px solid var(--line)}.sni:not(.rows) .snc:last-child:nth-child(odd){grid-column:1/-1}
+.snc:nth-child(n+3),.snc.wide{border-top:1px solid var(--line)}.snc.wide{grid-column:1/-1}
 .snc .sic{flex:none;display:grid;color:var(--accT)}.stx{flex:1;min-width:0}.snc small{display:block;font-size:calc(12px*var(--fs,1));color:var(--mute)}.snc b{display:block;font-size:calc(14px*var(--fs,1));font-weight:700}.snc.bad b{color:var(--bad)}.snv{flex:none;display:grid;color:var(--fnt)}
-.snw .sns+.atabs{margin-top:0!important}
 :root:not(#z):not(#zz) .snx h2{color:#fff!important}
-:root:not(#z):not(#zz) .sna .snq{margin:0!important}
-:root:not(#z):not(#zz) .snart *{font-size:120px!important;line-height:1!important;width:auto!important;height:auto!important;background:none!important}
+/* بدون صورة: خلفية هادية بدون لون ولا رسمة، الوسم يكفي */
+.nop .snp{background:var(--bg);cursor:default}
+:root:not(#z):not(#zz) .sheet .apg.nop{--snh:calc(var(--snt) + 144px)}
+:root:not(#z):not(#zz) .nop .snx h2{color:var(--ink)!important}.nop .snn{color:var(--ink)}.nop .snx{text-shadow:none}.nop .snx small{color:var(--mute);opacity:1}
+.nop .glass{background:var(--card)!important;color:var(--ink)!important}
+.snn .snm{pointer-events:auto;flex:none;width:40px;height:40px;margin:0 0 8px!important;background:rgba(0,0,0,.34);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.snav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:22px 20px 0}.snw>.idch+.sni{margin-top:14px}
+.snav .snq[aria-pressed=true] .sno{background:var(--acc);color:#10251F}.snav .snq:not([aria-pressed=true]) small{color:var(--mute)}

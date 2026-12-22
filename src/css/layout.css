@@ -403,8 +403,8 @@ body{color:var(--ink)}
 .apg .idchip{padding:4px 10px!important;border-radius:999px!important;font-size:11px!important;font-weight:700!important;background:#EFECE6!important;color:var(--ink)!important;border:0!important;height:auto!important;min-width:0!important}
 [data-theme=dark] .apg .idchip{background:#2C2C28!important}
 .apg .idchip.ok,.apg .idchip.warn,.apg .idchip.bad{background:rgba(120,185,168,.2)!important;color:#2E7D5B!important}
-.apg .atabs{margin:16px 20px 0!important;gap:8px!important;padding:4px 0!important}
-.apg .atab{padding:8px 16px!important;font-size:12px!important;border-radius:999px!important;min-height:0!important;white-space:nowrap}
+
+
 .apg .abody{margin:12px 20px 0!important}
 .apg .bcard{border:2px dashed #78B9A8!important;border-radius:26px!important;padding:16px!important;background:color-mix(in srgb,var(--card) 60%,transparent)!important;box-shadow:none!important}
 .apg .bcard .bst2{font-size:16px!important;font-weight:800!important;color:#2E7D5B!important}

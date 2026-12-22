@@ -1,5 +1,5 @@
 import { svgOf } from './icons.js';
-import { headActs, headHero } from './head-hero.js';
+import { headHero } from './head-hero.js';
 import { openList } from './lists.js';
 import { H, HKI, HS, aById, addDays, ageStr, alabel, alive, chipRow, commit, dayDiff, farmSp, gestOf, gname, lastWeights, mkSheet, nDay, nid, openWean, pregOf, spArt, spOf, targetLabel, today, val, weanLeft } from './herd-core.js';
 import { closeSheet, nextSheet, showSheet } from './sheets.js';
@@ -272,26 +272,21 @@ export function openAnimalPage(id,tab){
   const reopen=()=>{nextSheet(()=>openAnimalPage(id,tab),'same')};
   const f=el('div','apg');const col=tcol(a);
   const ic=n=>'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+n+'</svg>';
-  const art=el('div','snart');art.innerHTML=spArt(sp);
-  const size=headHero(f,{photo:a.photo,art,tag:earTag(a.tag,col),col,title:a.breed||sp,sub:[a.name,a.tag?'رقم '+a.tag:'بدون رقم',a.tag2?'الثانوي '+a.tag2:''].filter(Boolean).join('، '),onBack:closeSheet,onMore:()=>openAnimal(id,tab)});
+  const m=amon(a.birth),fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.hidden=true;
+  fi.onchange=async()=>{const fl=fi.files[0];if(!fl)return;try{const d=await shrink(fl);await commit([['animals',id,{photo:d},true]]);reopen()}catch(e){notice('ما انحفظت الصورة. '+why(e&&e.code))}};
+  const size=headHero(f,{photo:a.photo,file:fi,tag:earTag(a.tag,col),col,title:a.breed||sp,sub:[a.name,a.tag?'':'بدون رقم',a.sex||'الجنس غير محدد',m!==null&&ageClass(m,sp)+(a.ageEst?' تقريباً':''),sp,a.tag2&&'الرقم الثانوي '+a.tag2].filter(Boolean).join('، '),onBack:closeSheet,onMore:()=>openAnimal(id,tab)});
   const w=el('div','snw');f.append(w);
   // ===== الشرائح =====
   const chips=el('div','idch');const chip=(t,c)=>chips.append(el('span','idchip'+(c?' '+c:''),t));
-  chip(a.sex||'الجنس غير محدد');const m=amon(a.birth);if(m!==null)chip(ageClass(m,sp)+(a.ageEst?' تقريباً':''));chip(sp);
   if(a.status!=='موجود')chip(a.status,'bad');else{const s0=brState(ob);if(s0)chip(s0.t,s0.c)}
   {const hw=a.status==='موجود'&&heldBy(id,today());if(hw)chip(heldTxt(hw),'hold')}
   if(a.purpose)chip(a.purpose,'dark');
-  w.append(chips);
-  // ===== الأزرار السريعة =====
-  const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.hidden=true;
-  fi.onchange=async()=>{const fl=fi.files[0];if(!fl)return;try{const d=await shrink(fl);await commit([['animals',id,{photo:d},true]]);reopen()}catch(e){notice('ما انحفظت الصورة. '+why(e&&e.code))}};
+  if(chips.children.length)w.append(chips);
   // نفتح النموذج، وبعد الحفظ أو الرجوع نرجع لنفس الصفحة والتبويب
-  const go=(fn,t)=>{nextSheet(fn);window.__retAnimal=id;window.__retTab=t||tab};const live=a.status==='موجود';
-  w.append(headActs([[a.photo?'تغيير الصورة':'صورة','camera',fi],live&&['تطعيم','syringe',()=>go(()=>{window._hk='تطعيم';openHealth([id])},'vacc')],live&&['علاج','pill',()=>go(()=>{window._hk='علاج';openHealth([id])},'sick')],live&&['وزن','scale',()=>go(()=>openWeights([id]),'weight')],
-    live&&fem&&(ob&&ob.status==='حامل'?['ولادة','bottle',()=>go(()=>openBirth(ob),'births')]:!ob&&['تقريع','rings',()=>go(()=>openBreeding(id),'mate')])]));
+  const go=fn=>{nextSheet(fn);window.__retAnimal=id;window.__retTab=tab};
   // ===== المعلومات =====
   const lw=lastWeights()[id];
-  const info=el('div','sni'),rel=el('div','sni rows');const bx=(l,v,cls,svg,fn)=>{const x=el(fn?'button':'div','snc'+(cls?' '+cls:''));const ii=el('span','sic');ii.innerHTML=ic(svg);const tx=el('div','stx');tx.append(el('small',null,l),el('b',null,v));x.append(ii,tx);if(fn){x.type='button';x.onclick=fn;const c=el('span','snv');c.innerHTML=ic('<path d="m14 6-6 6 6 6"/>');x.append(c)}(fn?rel:info).append(x);return x};
+  const info=el('div','sni');const bx=(l,v,cls,svg,fn)=>{const x=el(fn?'button':'div','snc'+(cls?' '+cls:''));const ii=el('span','sic');ii.innerHTML=ic(svg);const tx=el('div','stx');tx.append(el('small',null,l),el('b',null,v));x.append(ii,tx);if(fn){x.type='button';x.onclick=fn;const c=el('span','snv');c.innerHTML=ic('<path d="m14 6-6 6 6 6"/>');x.append(c)}if(fn)x.classList.add('wide');info.append(x);return x};
   const IC_CAL='<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',IC_CLK='<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',IC_BARN='<path d="M3.5 11 12 4l8.5 7v9.5h-17z"/><path d="M9 20.5v-6h6v6"/>',IC_W='<path d="M12 4v16M6 20h12M5 7.5h14"/><path d="m7 7.5-3 6.5h6zM17 7.5l-3 6.5h6z"/>',IC_B='<path d="M10 2.5h4M10.5 2.5v3M13.5 2.5v3"/><rect x="8" y="5.5" width="8" height="16" rx="2.5"/>',IC_P='<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>';
   bx('تاريخ الولادة',a.birth?(a.ageEst?'تقريبي، '+dstr(a.birth):dstr(a.birth)):'—','',IC_CAL);
   bx('العمر',m===null?'—':ageStr(a.birth),'',IC_CLK);
@@ -300,11 +295,16 @@ export function openAnimalPage(id,tab){
   if(a.birth&&a.status==='موجود'){if(a.weanedAt)bx('الفطام','انفطم '+dstr(a.weanedAt),'',IC_B);else{const wd=weanLeft(a);if(wd!==null&&wd<=60){bx('الفطام',wd<0?'متأخر '+nDay(-wd):wd===0?'اليوم':'بعد '+nDay(wd),wd<=0?'bad':'',IC_B,()=>openWean(a,()=>openAnimalPage(a.id)))}}}
   if(a.src==='ولادة'||a.motherId||a.fatherId){const mo=aById(a.motherId),fa=aById(a.fatherId);if(mo)bx('الأم',alabel(mo),'',IC_P,()=>nextSheet(()=>openAnimalPage(mo.id)));if(fa)bx('الأب',alabel(fa),'',IC_P,()=>nextSheet(()=>openAnimalPage(fa.id)));}
   if(a.buyPrice)bx('سعر الشراء',fmt(a.buyPrice)+' ريال','','<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M14.5 9.5c-.5-1-4.5-1.3-4.5.6 0 2.2 4.6 1 4.6 3.4 0 1.900-4.300 1.700-4.900.4"/>');
-  w.append(el('h3','sns','المعلومات'),info);if(rel.children.length)w.append(rel);w.append(el('h3','sns','السجلات'));
+  {const ft=info.querySelectorAll('.snc:not(.wide)');if(ft.length%2)ft[ft.length-1].classList.add('wide')}
+  w.append(info);
   const kids=H.an.filter(x=>fem?x.motherId===id:x.fatherId===id);
-  const tabs=fem?[['prod','إنتاجها'],['births','الولادات'],['mate','التقريع'],['preg','الدافع'],['vacc','التطعيم'],['sick','المرض والعلاج'],['weight','الأوزان'],['health','الوقائية'],['notes','ملاحظات']]
-               :[['vacc','التطعيم'],['sick','المرض والعلاج'],['prod','إنتاجه'],['mate','التقريع'],['weight','الأوزان'],['health','الوقائية'],['notes','ملاحظات']];
-  const tb=el('div','atabs');const body=el('div','abody');
+  // ===== السجلات: أربعة ظاهرة والباقي في "المزيد"، والمختار من المزيد ياخذ مكانه =====
+  const T={prod:[fem?'إنتاجها':'إنتاجه','sheep'],births:['الولادات','bottle'],mate:['التقريع','rings'],preg:['الدافع','heart'],vacc:['التطعيم','syringe'],sick:['العلاج','pill'],weight:['الأوزان','scale'],health:['الوقائية','drop'],notes:['ملاحظات','doc']};
+  const main=fem?['prod',ob&&ob.status==='حامل'?'preg':'mate','vacc','sick']:['vacc','sick','prod','mate'],more=Object.keys(T).filter(k=>!main.includes(k)&&(fem||(k!=='births'&&k!=='preg')));
+  const tb=el('div','snav');tb.setAttribute('role','group');tb.setAttribute('aria-label','السجلات');const body=el('div','abody');
+  const pickTab=k=>{if(!k||tab===k)return;tab=k;paint();rise(body)};
+  const nav=()=>{const ot=more.includes(tab),B=(l,i,on,fn)=>{const b=el('button','snq'),c=el('span','sno');b.type='button';b.setAttribute('aria-pressed',String(on));c.innerHTML=svgOf(i,22);b.append(c,el('small',null,l));b.onclick=fn;return b};
+    tb.replaceChildren(...main.map(k=>B(T[k][0],T[k][1],tab===k,()=>pickTab(k))),B(ot?T[tab][0]:'المزيد',ot?T[tab][1]:'dots',ot,async()=>pickTab(await openList({title:'سجلات ثانية',menu:true,items:more.map(k=>({id:k,label:T[k][0],icon:svgOf(T[k][1])}))}))))};
   const mine=fn=>H.he.filter(h=>fn(h)&&(h.target&&(h.target.t==='all'||(h.target.t==='ids'&&(h.target.ids||[]).includes(id))||(h.target.t==='group'&&h.target.id===a.groupId)))).sort((x,y)=>(y.date||'').localeCompare(x.date||''));
   const rowsOf=(arr,fn,empty)=>{arr.length?arr.forEach(x=>body.append(fn(x))):body.append(el('div','empty',empty||'ما فيه شي مسجل'))};
   const hrow=h=>{const r=el('button','arow');r.type='button';r.append(el('span',null,(HKI[h.kind]||'💉')+' '+(h.name||h.kind)),el('small',null,dstr(h.date)+(h.next&&!h.nextDone?'، القادم '+dstr(h.next):'')+(h.dstatus?'، '+h.dstatus:'')));r.onclick=()=>go(()=>h.kind==='مرض'?openSick(null,h):openHealth(null,h));return r};
@@ -313,7 +313,7 @@ export function openAnimalPage(id,tab){
   const kidRow=k=>{const r=el('div','arow kid');const ic=el('span','si');ic.innerHTML=spArt(spOf(k));const t=el('span');t.append(ic,document.createTextNode(' '+(k.tag?'#'+k.tag:'بدون رقم')+'، '+(k.sex||'')+(k.status!=='موجود'?'، '+k.status:'')));
     const sub=el('small',null,'ولادة '+dstr(k.birth)+(fem?'':(k.motherId?'، الأم '+alabel(aById(k.motherId)):'')));const l=el('div','kl');l.append(t,sub);l.onclick=()=>{nextSheet(()=>openAnimalPage(k.id))};r.append(l);
     if(!k.tag&&k.status==='موجود'){const b=el('button','chip asg','تخصيص رقم');b.type='button';b.onclick=()=>{nextSheet(()=>openAssignTag(k,()=>openAnimalPage(id,'prod')))};r.append(b)}return r};
-  const paint=()=>{[...tb.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===tab)));body.replaceChildren();
+  const paint=()=>{nav();body.replaceChildren();
     if(tab==='vacc'){addBtn('+ أضف تطعيم',()=>{window._hk='تطعيم';openHealth([id])});
       const vs=mine(h=>h.kind==='تطعيم'),up=vs.filter(h=>h.next&&!h.nextDone).sort((x,y)=>x.next.localeCompare(y.next));
       if(up.length){body.append(el('div','grp','التطعيمات القادمة'));up.forEach(h=>{const d=dayDiff(today(),h.next),c=el('div','vcard'+(d<0?' late':''));
@@ -382,9 +382,7 @@ export function openAnimalPage(id,tab){
       if(pg.children.length)body.append(pg);else body.append(el('div','empty','ما فيه إنتاج مسجل'));
       const nt=kids.filter(k=>!k.tag&&k.status==='موجود');if(nt.length){body.append(el('div','grp','بدون رقم'));nt.forEach(k=>body.append(kidRow(k)))}}
   };
-  tabs.forEach(([k,t])=>{const b=el('button','atab',t);b.type='button';b.dataset.t=k;b.onclick=()=>{if(tab===k)return;tab=k;paint();rise(body)};tb.append(b)});
   w.append(tb,body);paint();showSheet(f,true);size();
-  setTimeout(()=>{const c=tb.querySelector('[aria-pressed=true]');c&&c.scrollIntoView({block:'nearest',inline:'center'})},50);
 }
 
 /* ================= التقارير ================= */
