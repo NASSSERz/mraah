@@ -15,6 +15,8 @@ import * as m_herd_ui from './herd-ui.js';
 import * as m_herd_features from './herd-features.js';
 import * as m_herd_extra from './herd-extra.js';
 import * as m_vaccines from './vaccines.js';
+import * as m_vprog from './vprog.js';
+import * as m_push from './push.js';
 import * as m_names from './names.js';
 import * as m_lists from './lists.js';
 import * as m_icons from './icons.js';
@@ -30,7 +32,7 @@ import * as m_auth from './auth.js';
 
 // مهم: الكود يستخدم onclick="..." داخل القوالب، فلازم كل الدوال تكون عامة على window (مثل النسخة القديمة)
 {
-  const all = [m_partners, m_finance_view, m_sheets, m_forms, m_export, m_herd_core, m_herd_ops, m_herd_ui, m_herd_features, m_herd_extra, m_vaccines, m_names, m_lists, m_icons, m_head_hero, m_batch, m_smart_entry, m_credits, m_firebase, m_box_colors, m_reconcile, m_data_sync, m_auth];
+  const all = [m_partners, m_finance_view, m_sheets, m_forms, m_export, m_herd_core, m_herd_ops, m_herd_ui, m_herd_features, m_herd_extra, m_vaccines, m_vprog, m_push, m_names, m_lists, m_icons, m_head_hero, m_batch, m_smart_entry, m_credits, m_firebase, m_box_colors, m_reconcile, m_data_sync, m_auth];
   for (const ns of all) for (const k of Object.keys(ns)) {
     if (k.startsWith('set_') || k.startsWith('init_')) continue;
     const setter = ns['set_' + k];
@@ -48,6 +50,7 @@ m_herd_extra.init_herd_extra();
 m_smart_entry.init_smart_entry();
 m_firebase.init_firebase();
 m_auth.init_auth();
+m_push.init_push();
 
 // أي خطأ يوقف التحميل يظهر على الشاشة بدل ما يعلّق
 addEventListener('error', e => showFatal(e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno));

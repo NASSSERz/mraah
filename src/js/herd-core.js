@@ -13,6 +13,7 @@ import { openForm } from './forms.js';
 import { esc } from './export.js';
 import { agMid, ageClassField, colorChips } from './herd-extra.js';
 import { breedPick, listField } from './lists.js';
+import { pushBye } from './push.js';
 
 const __fx = [];
 /* ---- data (Firebase) ---- */
@@ -72,7 +73,7 @@ export async function commit(ops){ // ops: [col,id,data,merge?] or [col,id,null]
 /* ---------- section switch ---------- */
 __fx.push(()=>{document.querySelectorAll('#bnav button').forEach(b=>b.onclick=()=>setSec(b.dataset.s));});
 __fx.push(()=>{$('#hTheme').onclick=()=>setSec('more');});
-__fx.push(()=>{$('#hOut').onclick=async ()=>{if(await ask('تسجيل الخروج؟'))auth.signOut()};});
+__fx.push(()=>{$('#hOut').onclick=async ()=>{if(await ask('تسجيل الخروج؟')){await pushBye();auth.signOut()}};});
 
 /* ---------- header stats + alerts ---------- */
 export function targetLabel(h){const t=h.target||{};if(t.t==='all')return 'كل القطيع';if(t.t==='group')return 'حظيرة '+gname(t.id);const ids=t.ids||[];if(ids.length===1)return alabel(aById(ids[0]));return nHd(ids.length)}

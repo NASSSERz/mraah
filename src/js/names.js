@@ -1,7 +1,8 @@
 import { el } from './partners.js';
 import { H, dayDiff, today } from './herd-core.js';
 import { dstr } from './herd-ui.js';
-import { VPROG, vOf } from './vaccines.js';
+import { vOf } from './vaccines.js';
+import { VPROG } from './vprog.js';
 import { openList, pickField } from './lists.js';
 
 /* ================= أسماء اللقاحات والعلاجات: اختيار بدل الكتابة ================= */

@@ -6,6 +6,7 @@ import { H, HS, farmSp, spPick } from './herd-core.js';
 import { closeSheet, head, nextSheet, showSheet } from './sheets.js';
 import { render } from './finance-view.js';
 import { leaveCat, renderHerd } from './herd-ui.js';
+import { pushBye } from './push.js';
 
 const __fx = [];
 /* ---- شاشات الدخول والتسجيل ---- */
@@ -163,7 +164,7 @@ export function openFarmSettings(){
   // تبديل وإنشاء ومغادرة
   if(FARMS.length>1){const b=el('button','save alt','🔁 تبديل المراح');b.type='button';b.onclick=()=>{closeSheet();const u=auth.currentUser;stopData();afterLoginPick(u)};box.append(b)}
   const nb=el('button','save alt','➕ إنشاء مراح جديد');nb.type='button';nb.onclick=()=>{closeSheet();const u=auth.currentUser;stopData();viewCreate(u,true)};box.append(nb);
-  if(!own){const lb=el('button','act danger','🚪 مغادرة المراح');lb.type='button';lb.onclick=async()=>{if(!await ask('تغادر "'+(FARM.name||'')+'"؟ بياناتك المسجلة تبقى عند الشركاء، وما تقدر ترجع إلا بدعوة جديدة.'))return;
+  if(!own){const lb=el('button','act danger','🚪 مغادرة المراح');lb.type='button';lb.onclick=async()=>{if(!await ask('تغادر "'+(FARM.name||'')+'"؟ بياناتك المسجلة تبقى عند الشركاء، وما تقدر ترجع إلا بدعوة جديدة.'))return;await pushBye(true);
     try{await fref().update({memberUids:FV.arrayRemove(auth.currentUser.uid)});store('fid','');closeSheet()}catch(x){toast(why(x&&x.code),1)}};box.append(lb)}
   showSheet(f,true);
 }
@@ -222,7 +223,7 @@ __fx.push(()=>{auth.onAuthStateChanged(u=>{
   if(!u){viewLogin('in');return}
   afterLogin(u);
 });});
-__fx.push(()=>{$('#out').onclick=async ()=>{if(await ask('تسجيل الخروج؟'))auth.signOut()};});
+__fx.push(()=>{$('#out').onclick=async ()=>{if(await ask('تسجيل الخروج؟')){await pushBye();auth.signOut()}};});
 __fx.push(()=>{if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(rg=>{rg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)rg.update()})}).catch(()=>{});
   // أول ما تنزل نسخة جديدة نعيد تحميل الصفحة مرة وحدة عشان التعديلات تبان على طول
   let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||rl)return;rl=true;location.reload()})}});

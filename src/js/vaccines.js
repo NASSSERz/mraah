@@ -1,29 +1,20 @@
 import { MON, el, store } from './partners.js';
-import { H, addDays, alive, dayDiff, pad2, spOf, today, ymd } from './herd-core.js';
+import { H, addDays, alive, dayDiff, spOf, today } from './herd-core.js';
 import { dstr, renderHerd } from './herd-ui.js';
 import { openHealth } from './herd-ops.js';
 import { spList } from './herd-features.js';
+import { VPROG, vWins } from './vprog.js';
 
 /* ================= برنامج التحصينات السنوي للأغنام ================= */
-// doses: كل جرعة في السنة وأشهرها المسموحة (بالترتيب)
-export const VPROG=[
- {k:'fmd',n:'حمى قلاعية',re:/قلاعي/,rep:'كل 4 إلى 6 أشهر',doses:[[3],[9]]},
- {k:'pox',n:'الجدري',re:/جدري/,rep:'سنوياً',doses:[[10]]},
- {k:'ent',n:'التسمم المعوي',re:/معوي/,rep:'كل 6 أشهر',doses:[[3],[9,10]]},
- {k:'hem',n:'التسمم الدموي',re:/دموي/,rep:'كل 6 أشهر أو سنوياً',doses:[[3,4],[9]]},
- {k:'ppr',n:'الطاعون',re:/طاعون/,rep:'سنوياً',doses:[[4,5]]},
- {k:'ccpp',n:'أبو رمح (الكفت)',re:/رمح|كفت/,rep:'سنوياً',doses:[[10,11]]},
-];
 export const VNOTES=['الفاصل بين كل لقاح وآخر من 14 إلى 21 يوم.','الجدري يُعطى بعد الحمى القلاعية بـ3 أسابيع.','الجدري يُعطى قبل لقاح المعوي أو أبو رمح.','التسمم الدموي ممكن سنوياً أو كل 6 أشهر.'];
 export const vOf=name=>VPROG.find(v=>v.re.test(name||''))||null;
 export const vSheep=()=>alive().filter(a=>spOf(a)==='غنم');
 const vRecs=v=>H.he.filter(h=>h.kind==='تطعيم'&&h.date&&v.re.test(h.name||''));
-const vWins=v=>{const y=+today().slice(0,4),out=[];for(let i=y-1;i<=y+1;i++)v.doses.forEach(ms=>out.push({ms,a:i+'-'+pad2(ms[0])+'-01',b:ymd(new Date(i,ms[ms.length-1],0))}));return out.sort((x,z)=>x.a.localeCompare(z.a))};
 export const vMonths=ms=>ms.map(m=>MON[m-1]).join(' أو ');
 // كم رأس من الغنم الموجودة أخذ اللقاح من تاريخ معيّن
 function vCover(v,from){const all=vSheep(),got=new Set();vRecs(v).filter(h=>h.date>=from&&h.date<=today()).forEach(h=>{const t=h.target||{};all.forEach(a=>{if(t.t==='all'||t.t==='group'&&a.groupId===t.id||t.t==='ids'&&(t.ids||[]).includes(a.id))got.add(a.id)})});return got.size}
 // الحالة: now وقته الحين، late فات قبل أقل من 45 يوم، done تم، next ما جاء وقته
-export function vState(v){const t=today(),ws=vWins(v),n=vSheep().length,cur=ws.find(w=>w.a<=t&&t<=w.b),past=ws.filter(w=>w.b<t).pop(),nx=ws.find(w=>w.a>t);
+export function vState(v){const t=today(),ws=vWins(v,t),n=vSheep().length,cur=ws.find(w=>w.a<=t&&t<=w.b),past=ws.filter(w=>w.b<t).pop(),nx=ws.find(w=>w.a>t);
   const w=cur||(past&&dayDiff(past.b,t)<=45?past:null);
   if(!w)return {s:'next',nx,got:0,n};
   const got=vCover(v,addDays(w.a,-30)),ok=n>0&&got>=n*.8;

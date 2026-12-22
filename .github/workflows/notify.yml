@@ -1,0 +1,27 @@
+name: notify
+# إشعارات الجوال: كل يوم حوالي 6:40 الصبح بتوقيت الرياض، أو يدوي من زر Run workflow
+on:
+  schedule:
+    - cron: '37 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency: notify
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --ignore-scripts
+      - run: node tools/notify/index.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: GitHub يوقف الجدولة بعد 60 يوم بدون تعديلات، وهذا يجددها
+        if: always()
+        run: gh workflow enable notify.yml --repo ${{ github.repository }} || true
+        env:
+          GH_TOKEN: ${{ github.token }}

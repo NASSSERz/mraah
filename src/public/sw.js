@@ -1,4 +1,4 @@
-const C='maraah-app-v155';
+const C='maraah-app-v156';
 // مكتبات Firebase نحفظها من أول زيارة عشان التطبيق يفتح بدون شبكة
 const LIBS=['app','auth','firestore'].map(n=>'https://www.gstatic.com/firebasejs/10.12.2/firebase-'+n+'-compat.js');
 // نطلب الملفات الخارجية بوضع cors: بدونه الرد يكون معتم (ok=false) وما ينحفظ
@@ -19,3 +19,9 @@ self.addEventListener('fetch',e=>{
   const slow=new Promise(ok=>setTimeout(ok,3000)).then(()=>find(r)).then(m=>m||n);
   e.respondWith(Promise.race([n,slow]).catch(()=>find(r).then(m=>m||n)));
 });
+// إشعارات الجوال: توصل من tools/notify حتى والتطبيق مقفل. الآيفون يلغي الاشتراك إذا وصل شي وما انعرض، فدايم نعرض
+self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(_){}
+  const n=+d.n||0;if(n&&self.navigator.setAppBadge)self.navigator.setAppBadge(n).catch(()=>{});
+  e.waitUntil(self.registration.showNotification(d.title||'حلالي',{body:d.body||'افتح التطبيق وشف التنبيهات',icon:'icon-192.png',lang:'ar',dir:'rtl',tag:d.tag||'halali'}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{const c=cs.find(x=>x.url.startsWith(self.registration.scope));if(!c)return self.clients.openWindow('./#bell');c.postMessage({t:'bell'});return c.focus()}))});
