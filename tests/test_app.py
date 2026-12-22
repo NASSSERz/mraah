@@ -391,3 +391,39 @@ def test_edit_animal_lists(app):
     _set(app, 'tclF', 'أخضر'); assert app.get_attribute('#sheet #tclF', 'aria-label') == 'لون الوسم: أخضر'
     _set(app, 'ageF', ''); _set(app, 'ppF', 'للبيع'); app.click('#sheet #sv'); app.wait_for_timeout(300)
     a = app.evaluate("()=>aById('f1')"); assert a['color'] == 'أخضر' and a['purpose'] == 'للبيع' and a['status'] == 'موجود'
+
+
+def test_head_page_short_form_and_return(app):
+    """من صفحة الرأس: النموذج ما يسأل عن الرأس ولا النوع، وبعد الحفظ يرجع لنفس التبويب"""
+    seed(app, FLOCK); app.evaluate("()=>openAnimalPage('f1','vacc')"); app.wait_for_timeout(200)
+    app.locator('#sheet .bigbtn', has_text='أضف تطعيم').click(); app.wait_for_timeout(200)
+    assert '#1' in app.inner_text('#sheet h3') and not app.is_visible('#sheet #whb') and not app.is_visible('#sheet #kdF')
+    _pick(app, 'الجدري'); app.click('#sheet #sv'); app.wait_for_timeout(700)
+    assert store(app, 'health')[0]['target'] == {'t': 'ids', 'ids': ['f1']}
+    assert app.locator('#sheet .atabs [aria-pressed=true]').inner_text() == 'التطعيم' and 'الجدري' in app.inner_text('#sheet .abody')
+
+
+def test_head_menu(app):
+    seed(app, FLOCK); app.evaluate("()=>openAnimalPage('m1','weight')"); app.wait_for_timeout(200)
+    menu = lambda n: (app.click('#sheet .hbar .glass[aria-label="خيارات الرأس"]'), _row(app, n), app.wait_for_timeout(500))
+    menu('تفحيل'); assert app.evaluate("()=>aById('m1').purpose") == 'فحل'
+    assert app.locator('#sheet .atabs [aria-pressed=true]').inner_text() == 'الأوزان'
+    menu('تفحيل'); assert app.evaluate("()=>aById('m1').purpose") == ''
+    menu('ذبح'); app.click('#sheet #sv'); app.wait_for_timeout(600)
+    assert app.evaluate("()=>aById('m1').status") == 'مذبوح' and app.is_visible('#sheet .apg')
+    menu('حذف'); app.click('.dlg .dlgn'); app.wait_for_timeout(400); assert app.evaluate("()=>!!aById('m1')") and app.is_visible('#sheet .apg')
+    menu('حذف'); app.click('.dlg .dlgy'); app.wait_for_timeout(400)
+    assert app.evaluate("()=>!aById('m1')") and not app.is_visible('#sheet .apg')
+
+
+def test_more_than_one_medicine(app):
+    """علاج آخر: سجل لحاله، ينخصم من الصيدلية، وعليه تحريمه، والمكرر ما ينحفظ"""
+    seed(app, FLOCK + PHARM); app.evaluate("()=>openSick(['f1'])"); app.wait_for_timeout(200)
+    _pick(app, 'إسهال'); _pick(app, 'بنسلين'); app.click('#sheet .medadd')
+    _pick(app, 'بنسلين'); app.click('#sheet #sv'); app.wait_for_timeout(150)
+    assert 'مكرر' in app.inner_text('#sheet #er') and store(app, 'health') == []
+    app.click('#sheet .med .npk'); _row(app, 'أوكسي'); app.fill('#sheet #us_1', '1'); app.fill('#sheet #wd_1', '7')
+    app.click('#sheet #sv'); app.wait_for_timeout(300)
+    h = {x['kind']: x for x in store(app, 'health')}
+    assert h['مرض']['treat'] == 'بنسلين' and h['علاج']['name'] == 'أوكسي تتراسيكلين' and h['علاج']['wd'] == 7
+    assert store(app, 'items')[0]['qty'] == 2 and app.evaluate("()=>!!heldBy('f1',today())")

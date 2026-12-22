@@ -34,7 +34,7 @@ __fx.push(()=>{(function(){let y0=0,dy=0,on=false,st=0;
 })();});
 export function closeSheet(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();ov.classList.remove('on');if(hasSt()&&!pendBack)pendBack=setTimeout(()=>{pendBack=null;if(!ov.classList.contains('on')&&hasSt()){ignorePop=true;history.back()}},0);document.documentElement.classList.remove('lock');ov.style.top=ov.style.height=ov.style.bottom='';sheet.style.maxHeight='';sheet.style.height='';delete sheet.dataset.fixed;delete sheet.dataset.full;sheet.replaceChildren();
   // إذا كنا في خيار من صفحة رأس، نرجع لصفحته بعد ما يتسكر
-  if(window.__retAnimal){const r=window.__retAnimal;setTimeout(()=>{if(window.__retAnimal!==r)return;window.__retAnimal=null;if(!ov.classList.contains('on')&&typeof openAnimalPage==='function')openAnimalPage(r)},160)}}
+  if(window.__retAnimal){const r=window.__retAnimal;setTimeout(()=>{if(window.__retAnimal!==r)return;const rt=window.__retTab;window.__retAnimal=null;window.__retTab=null;if(!ov.classList.contains('on')&&typeof openAnimalPage==='function')openAnimalPage(r,rt||undefined)},160)}}
 __fx.push(()=>{addEventListener('popstate',()=>{if(ignorePop){ignorePop=false;return}if(listBack())return;if(ov.classList.contains('on')){if(pendBack){clearTimeout(pendBack);pendBack=null}closeSheet2()}});});
 export function closeSheet2(){const h=pendBack;pendBack=1;try{closeSheet()}finally{if(pendBack===1)pendBack=null}}
 __fx.push(()=>{if(window.visualViewport){visualViewport.addEventListener('resize',()=>{if(ov.classList.contains('on')){fitSheet();showField()}});visualViewport.addEventListener('scroll',()=>{if(ov.classList.contains('on'))fitSheet()})}});

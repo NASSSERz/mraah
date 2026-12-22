@@ -2,7 +2,7 @@ import { el, nHd, num } from './partners.js';
 import { H, SXI, addDays, aById, alabel, alive, breedList, byTag, gname, nDay, pregOf, spOf, today } from './herd-core.js';
 import { openBr } from './herd-features.js';
 import { amon, dstr, nursList } from './herd-ui.js';
-import { nrm, pharmOf, qf, stockOps } from './names.js';
+import { canon, namePick, nrm, pharmOf, qf, stockOps } from './names.js';
 
 /* ================= قوائم الاختيار: كل خانة سطر، تضغطه وتطلع لك قائمة ================= */
 let listEnd=null;
@@ -10,7 +10,7 @@ let listEnd=null;
 export function listBack(){if(!listEnd)return false;listEnd();try{history.pushState({hs:1},'')}catch(_){}return true}
 const CHEV='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 /* items: [{id,label,sub,bad}]. multi: يرجع مصفوفة. all: سطر "الكل" يفضّي الاختيار. make(q): أسطر إضافية حسب المكتوب. يرجع undefined إذا سكّرها */
-export function openList({title,items,multi,many,sel=[],all,make,search,empty}){if(listEnd)listEnd();return new Promise(ok=>{
+export function openList({title,items,multi,many,menu,sel=[],all,make,search,empty}){if(listEnd)listEnd();return new Promise(ok=>{
   const back=document.activeElement,cur=new Set(sel),w=el('div','lsw'),b=el('div','lsb'),hd=el('div','lsh'),x=el('button','lsx','إلغاء'),box=el('div','lsl');
   if(back&&back.blur)back.blur();
   b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');b.setAttribute('aria-label',title);b.tabIndex=-1;x.type='button';hd.append(el('b',null,title),x);b.append(hd);
@@ -20,7 +20,7 @@ export function openList({title,items,multi,many,sel=[],all,make,search,empty}){
   listEnd=end;x.onclick=()=>end();w.onclick=e=>{if(e.target===w)end()};
   let q=null;if(search||make||items.length>9){q=el('input','lsq');q.type='text';q.autocomplete='off';q.placeholder=typeof search==='string'?search:'ابحث';q.setAttribute('aria-label',q.placeholder);b.append(q)}
   const okb=el('button','save');okb.type='button';okb.onclick=()=>end([...cur]);
-  const row=(it,on,fn)=>{const r=el('button','lsr'+(it.make?' mk':''));r.type='button';r.setAttribute('aria-pressed',String(on));if(it.dot){const d=el('i','cdot');d.style.background=it.dot;r.append(d)}const t=el('span','lst');t.append(el('b',null,it.label));if(it.sub)t.append(el('small',null,it.sub));r.append(t);if(it.bad)r.append(el('span','lsbd',it.bad));r.append(el('i','lsc'));r.onclick=fn;box.append(r)};
+  const row=(it,on,fn)=>{const r=el('button','lsr'+(it.make?' mk':'')+(it.cls?' '+it.cls:''));r.type='button';if(menu&&it.on===undefined);else r.setAttribute('aria-pressed',String(menu?it.on:on));if(it.icon){const c=el('span','lsi');c.innerHTML=it.icon;r.append(c)}if(it.dot){const d=el('i','cdot');d.style.background=it.dot;r.append(d)}const t=el('span','lst');t.append(el('b',null,it.label));if(it.sub)t.append(el('small',null,it.sub));r.append(t);if(it.bad)r.append(el('span','lsbd',it.bad));if(!menu)r.append(el('i','lsc'));else if(it.on!==undefined)r.append(el('i','lsw2'));r.onclick=fn;box.append(r)};
   const paint=()=>{box.replaceChildren();const s=q?q.value.trim():'',k=nrm(s),ls=k?items.filter(i=>nrm(i.label+' '+(i.sub||'')+' '+(i.key||'')).includes(k)):items;
     if(s&&make)make(s).forEach(i=>row({...i,make:true},false,()=>end(i.id)));
     if(all&&!s)row({label:all},!cur.size,()=>{cur.clear();multi?paint():end('')});
@@ -48,7 +48,7 @@ export function breedPick(inp,spec){const b=el('button');inp.before(b);inp.style
   const paint=()=>set(inp.value.trim());paint();return paint}
 
 /* ---------- على مين؟ ---------- */
-export const headItem=a=>{const h=heldBy(a.id,today());return {id:a.id,label:(SXI[a.sex]||'')+' '+alabel(a),sub:[a.breed,a.groupId?gname(a.groupId):'',h?heldTxt(h):''].filter(Boolean).join('، '),key:(a.sex||'')+' '+spOf(a)}};
+export const headItem=a=>{const h=heldBy(a.id,today());return {id:a.id,label:(SXI[a.sex]||'')+' '+alabel(a),sub:[a.purpose==='فحل'?'فحل':'',a.breed,a.groupId?gname(a.groupId):'',h?heldTxt(h):''].filter(Boolean).join('، '),key:(a.sex||'')+' '+spOf(a)}};
 const headTxt=ids=>!ids.length?'':ids.length===1?alabel(aById(ids[0])):ids.length<=4?ids.map(i=>{const a=aById(i);return a&&a.tag?'#'+a.tag:'بدون رقم'}).join('، '):nHd(ids.length);
 // رؤوس بأرقامها. المختار من قبل يظل في القائمة حتى لو ما عاد موجود
 export function headsField(b,sel,onChange){const paint=()=>set(headTxt([...sel]),'اختر الرؤوس');const set=pickField(b,async()=>{const more=[...sel].map(aById).filter(a=>a&&a.status!=='موجود');
@@ -83,14 +83,15 @@ export function targetIds(t){t=t||{};return t.t==='ids'?t.ids||[]:alive().filter
 export function targetN(t){t=t||{};return targetIds(t).length+(t.t==='ids'?0:H.gr.filter(g=>t.t==='all'||g.id===t.id).reduce((s,g)=>s+(+g.count||0),0))}
 
 // رأس واحد من قائمة
-export const headField=(box,title,arr,get,set,all)=>listField(box,{title,items:()=>byTag(arr).map(headItem),get,set,all,search:'ابحث برقم الرأس'});
+export const headField=(box,title,arr,get,set,all)=>listField(box,{title,items:()=>byTag(arr).sort((a,b)=>(b.purpose==='فحل')-(a.purpose==='فحل')).map(headItem),get,set,all,search:'ابحث برقم الرأس'});
 
 /* ---------- الجرعة والخصم من الصيدلية ---------- */
 const uk=x=>nrm(x&&x.unit).toLowerCase(),isBox=x=>/علب|عبو|قارور|زجاج|بطل|كرتون/.test(uk(x)),isL=x=>/^(ليتر|لتر|l)$/.test(uk(x));
 const q4=n=>String(Math.round(n*1e4)/1e4);
-export function doseField(after,nameOf,edit,nOf){
-  const w=el('div','usef');w.innerHTML='<div class="row2"><div><label for="ds1">جرعة الرأس <small></small></label><input id="ds1" type="text" inputmode="decimal" placeholder="0" size="1"></div><div id="pkx"><label for="ds2">العلبة فيها كم مل؟</label><input id="ds2" type="text" inputmode="decimal" placeholder="مثال: 100" size="1"></div></div><div id="usx"><label for="us">كم استخدمت؟ <small></small></label><input id="us" type="text" inputmode="decimal" placeholder="0" size="1"></div><div class="hint" id="ush" role="status"></div>';after.after(w);
-  const q=s=>w.querySelector(s),D=q('#ds1'),P=q('#ds2'),U=q('#us'),h=q('#ush');let man=false,last=null;
+const ids=(h,x)=>x?h.replace(/ (id|for)="(\w+)"/g,' $1="$2'+x+'"'):h; // عشان يتكرر الحقل في نفس النموذج
+export function doseField(after,nameOf,edit,nOf,x=''){
+  const w=el('div','usef');w.innerHTML=ids('<div class="row2"><div><label for="ds1">جرعة الرأس <small></small></label><input id="ds1" type="text" inputmode="decimal" placeholder="0" size="1"></div><div id="pkx"><label for="ds2">العلبة فيها كم مل؟</label><input id="ds2" type="text" inputmode="decimal" placeholder="مثال: 100" size="1"></div></div><div id="usx"><label for="us">كم استخدمت؟ <small></small></label><input id="us" type="text" inputmode="decimal" placeholder="0" size="1"></div><div class="hint" id="ush" role="status"></div>',x);after.after(w);
+  const q=s=>w.querySelector(s+x),D=q('#ds1'),P=q('#ds2'),U=q('#us'),h=q('#ush');let man=false,last=null;
   if(edit){if(edit.dose>0)D.value=qf(edit.dose);if(edit.used>0){U.value=q4(edit.used);man=!(edit.dose>0)}}
   const item=()=>{const n=nameOf(),o=edit&&edit.usedItem?H.it.find(x=>x.id===edit.usedItem&&nrm(x.name)===nrm(n)):null;return o||pharmOf(n)};
   const have=x=>(+x.qty||0)+(edit&&edit.usedItem===x.id?+edit.used||0:0),dU=x=>!x||isBox(x)||isL(x)?'مل':x.unit||'';
@@ -109,8 +110,8 @@ export function doseField(after,nameOf,edit,nOf){
 export const doseTxt=h=>h.dose>0?'الجرعة '+qf(h.dose)+' '+(h.doseUnit||''):'';
 
 /* ---------- فترة التحريم ---------- */
-export function wdField(after,nameOf,dateOf,edit){
-  const w=el('div','usef');w.innerHTML='<label for="wd">فترة التحريم بالأيام <small>(اختياري، مكتوبة على العلبة)</small></label><input id="wd" type="text" inputmode="numeric" placeholder="0" size="1"><div class="hint" id="wdh" role="status"></div>';after.after(w);
+export function wdField(after,nameOf,dateOf,edit,x=''){
+  const w=el('div','usef');w.innerHTML=ids('<label for="wd">فترة التحريم بالأيام <small>(اختياري، مكتوبة على العلبة)</small></label><input id="wd" type="text" inputmode="numeric" placeholder="0" size="1"><div class="hint" id="wdh" role="status"></div>',x);after.after(w);
   const i=w.querySelector('input'),h=w.querySelector('.hint');let own=!!edit,from='';if(edit&&edit.wd>0)i.value=String(edit.wd);
   const days=()=>Math.max(0,Math.floor(num(i.value)||0));
   const paint=()=>{const n=nameOf();w.style.display=n?'':'none';const d=days();h.textContent=d?'ما ينباع ولا ينذبح قبل '+dstr(addDays(dateOf()||today(),d))+(from?'. نفس المدة اللي سجلتها له قبل':''):''};
@@ -118,7 +119,20 @@ export function wdField(after,nameOf,dateOf,edit){
   const fill=()=>{if(!own){const k=nrm(nameOf()),p=k&&H.he.filter(x=>x.wd>0&&nrm(x.kind==='مرض'?x.treat:x.name)===k).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];from=p?'1':'';i.value=p?String(p.wd):''}paint()};
   i.addEventListener('input',()=>{own=true;from='';paint()});fill();
   // نحفظ الرؤوس وقت العلاج، عشان لو تغيرت حظيرة الرأس بعدين يظل عليه التحريم
-  return {paint,fill,read(target,date){const d=nameOf()?days():0;if(!d)return {wd:0,wdEnd:''};const same=edit&&edit.wdIds&&edit.date===date&&JSON.stringify(edit.target)===JSON.stringify(target);return {wd:d,wdEnd:addDays(date,d),...(target.t==='ids'?{}:{wdIds:same?edit.wdIds:targetIds(target)})}}}}
+  return {el:w,paint,fill,read(target,date){const d=nameOf()?days():0;if(!d)return {wd:0,wdEnd:''};const same=edit&&edit.wdIds&&edit.date===date&&JSON.stringify(edit.target)===JSON.stringify(target);return {wd:d,wdEnd:addDays(date,d),...(target.t==='ids'?{}:{wdIds:same?edit.wdIds:targetIds(target)})}}}}
+/* ---------- إضافة علاج آخر: كل علاج ينحفظ سجل لحاله بنفس الرؤوس والتاريخ ---------- */
+export function moreMeds(after,{kindOf,nOf,dateOf,firstOf,onShow}){
+  const box=el('div'),add=el('button','medadd','+ إضافة علاج آخر');add.type='button';after.after(box,add);let k=0;const L=[];
+  add.onclick=()=>{const x='_'+(++k),w=el('div','med'),l=el('label',null,'علاج آخر'),i=el('input'),rm=el('button','medx','حذف');i.id='nm'+x;i.type='text';i.size=1;l.htmlFor=i.id;rm.type='button';rm.setAttribute('aria-label','حذف العلاج الآخر');w.append(l,rm,i);box.append(w);
+    const o={i,w},nm=()=>i.value;o.np=namePick(i,kindOf,()=>{o.uf.calc();o.wf.fill()},'العلاج');o.uf=doseField(o.np.tip,nm,null,nOf,x);o.wf=wdField(o.uf.el,nm,dateOf,null,x);w.querySelectorAll('input').forEach(n=>{n.autocomplete='off'});
+    rm.onclick=()=>{L.splice(L.indexOf(o),1);w.remove();paint()};L.push(o)};
+  const paint=()=>{const on=onShow();box.style.display=on?'':'none';add.style.display=on?'':'none'};paint();
+  return {paint,calc(){L.forEach(o=>o.uf.calc())},dates(){L.forEach(o=>o.wf.paint())},kind(){L.forEach(o=>o.np.kindChanged());paint()},
+    // read: {err} أو {ops}
+    read(base,id,now){if(!onShow())return {ops:[]};const ops=[],seen=new Set([nrm(firstOf())]);let n=0;
+      for(const o of L){const nm=canon(kindOf(),o.i.value);if(!nm)continue;const key=nrm(nm);if(seen.has(key))return {err:nm+' مكرر. اكتبه مرة وحدة بالجرعة الكاملة.'};seen.add(key);const u=o.uf.read();if(u.err)return u;n++;
+        ops.push(...u.ops,['health',id+'m'+n,{...base,name:nm,cost:0,payer:'',next:'',nextDone:false,createdAt:now+n,expIds:[],...u.rec,...o.wf.read(base.target,base.date)}])}
+      return {ops}}}}
 const inWd=(h,date)=>h.wdEnd&&h.date<=date&&h.wdEnd>date;
 const longest=a=>a.sort((x,y)=>y.wdEnd.localeCompare(x.wdEnd))[0]||null;
 export const heldBy=(id,date)=>longest(H.he.filter(h=>inWd(h,date)&&(h.wdIds||h.target&&h.target.ids||[]).includes(id)));

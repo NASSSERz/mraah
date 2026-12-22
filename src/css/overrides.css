@@ -647,3 +647,9 @@ select{max-width:100%}
 :root:not(#z):not(#zz):not(#zzz) .idchip.hold{background:color-mix(in srgb,#D98A1F 18%,var(--card))!important;color:var(--warnT)!important}
 .pkf .cdot,.lsr .cdot{flex:none;width:16px;height:16px}.pkf .cdot{display:inline-block;margin-inline-end:8px;vertical-align:-2px}.pkf:disabled{opacity:.6}
 :root:not(#z):not(#zz):not(#zzz) .sheet .pkf+input{margin-top:10px!important}
+/* قائمة خيارات الرأس وإضافة علاج آخر */
+.lsi{flex:none;display:grid;color:var(--accT)}.lsr.bad,.lsr.bad .lsi{color:var(--bad)}
+.lsw2{flex:none;width:46px;height:28px;border-radius:999px;background:color-mix(in srgb,var(--ink) 22%,var(--card));position:relative}.lsw2:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.lsr[aria-pressed=true] .lsw2{background:#78B9A8}.lsr[aria-pressed=true] .lsw2:after{inset-inline-start:21px}
+.med{position:relative;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.med>label{display:block;margin:0 4px 6px!important}.medx{position:absolute;top:4px;inset-inline-end:0;min-height:36px;padding:0 10px;border:0;background:none;color:var(--bad);font:inherit;font-size:calc(13px*var(--fs,1));font-weight:600}
+.medadd{display:block;min-height:44px;margin:8px 0 0;padding:0 4px;border:0;background:none;color:var(--accT);font:inherit;font-size:calc(15px*var(--fs,1));font-weight:700}

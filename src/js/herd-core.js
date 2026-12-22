@@ -1,9 +1,9 @@
 import { $, FARM, IC, MEM, PIDS, S, WHO, db, el, fmt, nHd, num, pn, splitAmt, store, toast, why, ask } from './partners.js';
 import { auth, fc } from './firebase.js';
 import { renderHerd, setSec } from './herd-ui.js';
-import { openAnimal, openGroupForm, openGroups, openHealth, openSale, openWeights } from './herd-ops.js';
+import { openGroupForm, openGroups, openHealth, openSale, openWeights } from './herd-ops.js';
 import { closeSheet, showSheet } from './sheets.js';
-import { openBreeding } from './herd-features.js';
+import { openAnimalPage, openBreeding } from './herd-features.js';
 import { openCredit } from './credits.js';
 import { openForm } from './forms.js';
 import { esc } from './export.js';
@@ -105,7 +105,7 @@ export function paintFlock(box){
     const st=a.status==='موجود'?(pregOf(a.id)?['warn','حامل']:null):[a.status==='مباع'?'mu':'bad',a.status];
     if(st)m.append(el('span','tag '+st[0],st[1]));
     m.append(document.createTextNode((a.breed?a.breed+'، ':'')+ageStr(a.birth)+(a.groupId?'، '+gname(a.groupId):'')));mn.append(m);
-    mn.onclick=()=>openAnimal(a.id);r.append(mn);
+    mn.onclick=()=>openAnimalPage(a.id);r.append(mn);
     const w=lw[a.id];if(w)r.append(el('div','a',w[w.length-1].kg+' كجم'));
     box.append(r)});
 }
