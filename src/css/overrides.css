@@ -954,9 +954,9 @@ select{max-width:100%}
 /* مربع التاريخ: في نص الشاشة */
 .lsw.lsp{align-items:center;background:rgba(20,20,18,.32)}
 .lsw.lsp{padding:max(16px,env(safe-area-inset-top)) 0 max(16px,env(safe-area-inset-bottom));box-sizing:border-box}
-.lsp .lsb{width:min(332px,calc(100% - 32px));max-height:calc(100% - 32px);box-sizing:border-box;padding:8px 14px 14px;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.28);animation:dpin .24s cubic-bezier(.2,.9,.3,1.1)}
+.lsp .lsb{width:min(332px,calc(100% - 32px));max-height:calc(100% - 32px);box-sizing:border-box;padding:8px 14px 14px;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.28);animation:dpin .42s cubic-bezier(.3,1.5,.45,1)}
 [data-theme=dark] .lsp .lsb{background:#2A2A27;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.07)}
-@keyframes dpin{from{opacity:0;transform:scale(.82)}}@media(prefers-reduced-motion:reduce){.lsp .lsb{animation-name:dlgin}}
+@keyframes dpin{from{opacity:0;transform:scale(.6)}60%{opacity:1}}@media(prefers-reduced-motion:reduce){.lsp .lsb{animation-name:dlgin}}
 .lsp .lsh{padding:0 4px;touch-action:auto;min-height:48px}.lsp .lsh::before{display:none}.lsp .lsd{overflow:hidden auto}
 .dpk{justify-self:end;min-width:60px;height:36px;padding:0 16px;border:0;border-radius:999px;background:var(--acc);color:var(--on);font:inherit;font-size:calc(16px*var(--fs,1));font-weight:600;position:relative}.dpk::after{content:'';position:absolute;inset:-6px}
 .lsp .dpv{margin:0 0 2px}.lsp .dpc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;overflow:visible}
@@ -967,9 +967,9 @@ select{max-width:100%}
 .gld{position:relative!important;isolation:isolate}.gldi{position:absolute;z-index:0;pointer-events:none}
 :root:not(#z):not(#zz):not(#zzz):not(#zzzz) .gld>button{background:transparent!important;box-shadow:none!important;position:relative;z-index:1;transition:none!important}
 /* الضغط: ينكمش بسرعة ويرجع بنطّة خفيفة */
-:where(.save,.bigbtn,.chip,.cat,.tgk,.tsq,.fab,.gb,.glass,.abn,.pkf:not(.fv),.sno,.mrow,.dpk,.hic,.vcd,button.card2){transition:scale .28s cubic-bezier(.34,1.6,.5,1)}
-:where(.save,.bigbtn,.chip,.cat,.tgk,.tsq,.fab,.gb,.glass,.abn,.mrow,.dpk,.hic,.vcd,button.card2):active{scale:.95;transition-duration:.08s}
-.snq:active .sno{scale:.9;transition-duration:.08s}
+:where(.save,.bigbtn,.chip,.cat,.tgk,.tsq,.fab,.gb,.glass,.abn,.pkf:not(.fv),.sno,.mrow,.dpk,.hic,.vcd,button.card2){transition:scale .42s cubic-bezier(.3,2.2,.45,1)}
+:where(.save,.bigbtn,.chip,.cat,.tgk,.tsq,.fab,.gb,.glass,.abn,.mrow,.dpk,.hic,.vcd,button.card2):active{scale:.9;transition-duration:.09s}
+.snq:active .sno{scale:.82;transition-duration:.08s}
 @media(hover:none){.fr:active,.lsl button:not(.chip):active,#fin .rows .row:active,.srow:active{background-color:color-mix(in srgb,var(--ink) 6%,transparent)}}
-#fin .rows .row.fresh{animation:fresh 1.6s ease-out}@keyframes fresh{0%{opacity:0;translate:0 -14px;background:color-mix(in srgb,var(--acc) 34%,transparent)}20%{opacity:1;translate:0 0}60%{background:color-mix(in srgb,var(--acc) 22%,transparent)}}
+#fin .rows .row.fresh{animation:fresh 1.6s ease-out}@keyframes fresh{0%{opacity:0;translate:0 -40px;scale:.9;background:color-mix(in srgb,var(--acc) 50%,transparent)}18%{opacity:1;translate:0 4px;scale:1.02}28%{translate:0 0;scale:1}60%{background:color-mix(in srgb,var(--acc) 22%,transparent)}}
 @media(prefers-reduced-motion:reduce){#fin .rows .row.fresh{animation:none}:where(.save,.bigbtn,.chip,.cat,.tgk,.tsq,.fab,.gb,.glass,.abn,.mrow,.dpk,.hic,.vcd,button.card2,.sno){transition:none}}

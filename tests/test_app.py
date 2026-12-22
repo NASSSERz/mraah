@@ -543,18 +543,18 @@ def test_live_motion(app):
     """الحركة: القيم صحيحة من أول لحظة، تشتغل مع الفتح مهوب مع تحديث البيانات، وما يبقى منها شي، وتقليل الحركة يوقفها"""
     X = lambda i, a: ['expenses', f'm{i}', {'date': '2026-12-0%d' % i, 'desc': f'علف {i}', 'amount': a, 'payer': 'box', 'category': 'أعلاف', 'createdAt': i}]
     N = "document.querySelector('#hView').getAnimations({subtree:true}).length"
-    seed(app, FLOCK + [X(1, 100), X(2, 250)]); app.wait_for_timeout(1200)
-    app.evaluate("()=>setSec('home')"); app.wait_for_timeout(1300)
+    seed(app, FLOCK + [X(1, 100), X(2, 250)]); app.wait_for_timeout(2100)
+    app.evaluate("()=>setSec('home')"); app.wait_for_timeout(2100)
     assert app.evaluate("()=>{setSec('fin');roll(document.querySelector('#tExp'));return document.querySelector('#tExp').textContent}") == '350'
     assert app.evaluate("()=>document.querySelectorAll('.rol').length") > 0
     app.locator('.tabs [data-t=sum]').click(); assert app.evaluate("()=>S.tab") == 'sum'
-    app.locator('.tabs [data-t=exp]').click(); app.wait_for_timeout(1300)
+    app.locator('.tabs [data-t=exp]').click(); app.wait_for_timeout(2100)
     clean = lambda: app.evaluate("()=>[document.querySelectorAll('.rol,.gldi,.gld').length,document.querySelectorAll('#view .fresh').length]")
     assert clean() == [0, 0]
     # عملية جديدة: هي بس اللي تلمع، والمجموع يتحرك
     seed(app, [X(3, 50)]); assert clean()[1] == 1 and 'علف 3' in app.inner_text('#view .fresh') and app.evaluate("()=>document.querySelector('#tExp').textContent") == '400'
-    app.wait_for_timeout(900); assert app.evaluate("()=>document.querySelectorAll('.rol').length") == 0
-    app.evaluate("()=>setSec('flock')"); app.wait_for_timeout(1300)
+    app.wait_for_timeout(1300); assert app.evaluate("()=>document.querySelectorAll('.rol').length") == 0
+    app.evaluate("()=>setSec('flock')"); app.wait_for_timeout(2100)
     assert app.evaluate("()=>{renderHerd();return " + N + "}") == 0
     app.emulate_media(reduced_motion='reduce'); app.evaluate("()=>setSec('fin')"); assert app.evaluate("()=>document.querySelectorAll('.rol,.gldi').length") == 0
 
@@ -711,6 +711,7 @@ def test_head_page_like_snap(app):
     on = lambda: app.evaluate("()=>document.querySelector('#sheet .snb').classList.contains('on')")
     strip = lambda: app.evaluate("()=>getComputedStyle(document.querySelector('#sbar')).backgroundColor")
     assert app.evaluate("()=>getComputedStyle(document.querySelector('#sheet .snx h2')).color") == 'rgb(255, 255, 255)'
+    app.wait_for_function("()=>!document.querySelector('#sheet').getAnimations({subtree:true}).length")   # نقيس بعد ما تهدا الحركة
     assert len({b['y'] for b in [x.bounding_box() for x in app.locator('#sheet .snq').all()]}) == 1, 'الأزرار على خط واحد'
     top, h, w = r('.snp'); back = r('.hbar [aria-label=رجوع]'); assert top == 0 and w == 393 and not on() and strip() == 'rgb(200, 40, 40)'
     app.evaluate("()=>{document.querySelector('#sheet').scrollTop=120}"); app.wait_for_timeout(250)

@@ -1,4 +1,4 @@
-import { enter, pop } from './live.js';
+import { enter, pop, swing } from './live.js';
 import { H, HS, ageStr, alive, chipRow, dayDiff, nDay, emptyArt, farmSp, gname, mkSheet, spArt, spOf, today, weanList } from './herd-core.js';
 import { AS, alertRow, alertSec, brState, breedView, herdAlerts, homePage, inSp, mateList, nearList, openBr, pushList, reportView, tagCard, vaccDue, xlsOut } from './herd-features.js';
 import { feedView, healthView, moreView, openGroups, sickView, weightView } from './herd-ops.js';
@@ -57,6 +57,7 @@ const pgKey=()=>(HS.cat||'')+'|'+HS.page;
 function goPage(kind,set){const o=pgKey(),v=$('#hView');set();if(pgKey()===o){window.scrollTo(0,0);renderHerd();return}pageMove(v,kind,o,pgKey(),renderHerd);const t=$('#hTtl');if(t)fade(t,0,1,240)}
 export function setSec(s){
   const was=document.body.dataset.sec;popCat();
+  if(s==='home'&&$('#hBell')&&$('#hBell').dataset.n)swing($('#hBell svg'),350,22,'50% 10%');
   if(s==='fin'){document.body.classList.remove('nofab');document.body.dataset.sec='fin';store('sec','fin');updNav();window.scrollTo(0,0);resetRows();render();if(was!=='fin'){rise($('#fin'));enter($('#fin'));pop($('#add'))}return}
   document.body.dataset.sec='herd';store('sec',s);
   if(was!=='herd'){HS.page=s;HS.cat=null;updNav();window.scrollTo(0,0);renderHerd();if(was){rise($('#herd'));enter($('#hView'))}return}
