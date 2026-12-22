@@ -46,6 +46,17 @@ export function sorted(a){return a.slice().sort((x,y)=>(y.date||'').localeCompar
 export const cls=p=>ck(p);
 export const sh=(o,e,a)=>{if(e.payer in o)o[e.payer]+=a};
 export function toast(t,bad){let d=document.getElementById('toastx');if(!d){d=document.createElement('div');d.id='toastx';d.style.cssText='position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9999;max-width:90%;padding:10px 16px;border-radius:12px;font-size:calc(14px*var(--fs,1));color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25);transition:opacity .3s;text-align:center';document.body.appendChild(d)}d.textContent=t;d.style.background=bad?'#b3261e':'#1f6f4f';d.style.opacity='1';clearTimeout(d.__t);d.__t=setTimeout(()=>{d.style.opacity='0'},bad?6000:2200)}
+// نافذة تأكيد وتنبيه بشكل التطبيق (بدل confirm/alert حقت المتصفح). ask ترجع وعد: صح إذا وافق
+let dlgEnd=null;
+export function dialogBox(msg,yes,no,danger){if(dlgEnd)dlgEnd(false);return new Promise(ok=>{
+  const w=el('div','dlg'),b=el('div','dlgb'),t=el('p',null,msg),r=el('div','dlgr'),y=el('button','dlgy'+(danger?' bad':''),yes),back=document.activeElement;
+  b.setAttribute('role','alertdialog');b.setAttribute('aria-modal','true');b.setAttribute('aria-label',msg);y.type='button';r.append(y);
+  const end=v=>{if(dlgEnd!==end)return;dlgEnd=null;removeEventListener('popstate',pop);document.removeEventListener('keydown',key,true);w.remove();if(back&&back.isConnected&&back.tagName==='BUTTON')back.focus({preventScroll:true});ok(v)},pop=()=>end(false);
+  const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end(false)}else if(e.key==='Tab'){const bs=[...r.children],i=bs.indexOf(document.activeElement);e.preventDefault();bs[(i+(e.shiftKey?-1:1)+bs.length)%bs.length].focus()}};
+  dlgEnd=end;y.onclick=()=>end(true);if(no){const n=el('button','dlgn',no);n.type='button';n.onclick=()=>end(false);r.append(n)}
+  w.onclick=e=>{if(e.target===w)end(false)};b.append(t,r);w.append(b);document.body.append(w);addEventListener('popstate',pop);document.addEventListener('keydown',key,true);(danger?r.lastChild:y).focus({preventScroll:true})})}
+export const ask=msg=>{const del=/^ت?حذف/.test(msg);return dialogBox(msg,del?'حذف':'نعم','إلغاء',del)};
+export const notice=msg=>dialogBox(msg,'تمام');
 export function bg(p,ok){Promise.resolve(p).catch(x=>toast(why(x&&x.code),1));if(ok)toast(ok)}
 export const part=(t,n,i)=>{t=Math.round(t);if(n<2)return t;const h=Math.round(t/2);return i===0?h:t-h};
 
@@ -74,7 +85,7 @@ export function renderDash(){
   $('#pcard').style.display=MEM.length>1?'':'none';
   const ids=PIDS(),tot=ids.reduce((s,k)=>s+c.P[k],0)||1,sp=$('#split'),lg=$('#plg');sp.replaceChildren();lg.replaceChildren();
   ids.forEach(k=>{const i=el('i','s'+ck(k));i.style.flex=c.P[k]+' 1 0%';sp.append(i);
-    const s=el('span');s.append(el('b','dt d'+ck(k),String(pn(k)||'؟').trim().charAt(0)),pn(k)+' دفع ',el('strong',null,fmt(c.P[k])),' ',(()=>{const m=el('em');m.append('(',el('bdi',null,Math.round(c.P[k]/tot*100)+'٪'),')، وحصته ',el('bdi',null,Math.round(shareOf(k)*1000)/10+'٪'));return m})());lg.append(s)});
+    const s=el('span');s.append(el('b','dt d'+ck(k),String(pn(k)||'؟').trim().charAt(0)),pn(k)+' دفع ',el('strong',null,fmt(c.P[k])),'\u00a0',(()=>{const m=el('em');m.append('(',el('bdi',null,Math.round(c.P[k]/tot*100)+'٪'),')، وحصته ',el('bdi',null,Math.round(shareOf(k)*1000)/10+'٪'));return m})());lg.append(s)});
   const st=$('#stl');st.textContent='';
   if(!c.tr.length)st.textContent='الحساب متوازن، ما على أحد شي';
   else c.tr.forEach((t,i)=>{if(i)st.append(el('br'));st.append(pn(t.from)+' يسدد لـ'+pn(t.to)+' ');st.append(el('b',null,fmt(t.amount)))})

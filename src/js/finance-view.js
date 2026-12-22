@@ -1,4 +1,4 @@
-import { $, BOX, BOXALIAS, CATS, CICON, IC, MEM, MON, S, WHO, calc, ck, cls, el, fmt, nMov, nOp, pn, renderDash, sh, sorted, zero } from './partners.js';
+import { $, BOX, BOXALIAS, CATS, CICON, IC, MEM, MON, S, WHO, calc, ck, cls, el, fmt, nMov, nOp, pn, renderDash, sh, sorted, zero, ask } from './partners.js';
 import { dstr, renderHerd } from './herd-ui.js';
 import { openActions, openDetail, sheet } from './sheets.js';
 import { H, emptyArt, ymd } from './herd-core.js';
@@ -157,7 +157,7 @@ export function backupCard(only){
     try{const d=JSON.parse(await f.text());
       if(d.app!=='maraah'||!Array.isArray(d.expenses)||!Array.isArray(d.income)||!Array.isArray(d.withdrawals))throw 0;
       const n=d.expenses.length+d.income.length+d.withdrawals.length+(d.credits||[]).length+['animals','groups','health','breeding','weights','items','feedlog'].reduce((x,k)=>x+(d[k]||[]).length,0);
-      if(!confirm('استرجاع '+n+' عملية من النسخة؟ \n\nتنبيه: أي عملية موجودة بنفس الرقم بترجع لقيمتها في النسخة، وأي تعديل سويته بعد تاريخ النسخة عليها بيضيع. ما ينحذف شي.'))return;
+      if(!await ask('استرجاع '+n+' عملية من النسخة؟ \n\nتنبيه: أي عملية موجودة بنفس الرقم بترجع لقيمتها في النسخة، وأي تعديل سويته بعد تاريخ النسخة عليها بيضيع. ما ينحذف شي.'))return;
       say('جارٍ الاسترجاع…');
       const ops=[];for(const [col,arr] of [['expenses',d.expenses],['income',d.income],['withdrawals',d.withdrawals],['credits',d.credits||[]],['animals',d.animals||[]],['groups',d.groups||[]],['health',d.health||[]],['breeding',d.breeding||[]],['weights',d.weights||[]],['items',d.items||[]],['feedlog',d.feedlog||[]]])arr.forEach(o=>{const {id,...rest}=o;if(BOXALIAS.includes(rest.payer))rest.payer=BOX;if(id)ops.push([col,id,rest])});
       for(let i=0;i<ops.length;i+=400){const b=fs.batch();ops.slice(i,i+400).forEach(([col,id,x])=>b.set(fc(col).doc(id),x));await b.commit()}

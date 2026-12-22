@@ -1,4 +1,4 @@
-import { $, BOX, CATS, COL, IC, MEM, PIDS, S, WHO, bg, calc, db, el, fmt, form, num, pn, set_form, splitAmt, store, toast, why } from './partners.js';
+import { $, BOX, CATS, COL, IC, MEM, PIDS, S, WHO, bg, calc, db, el, fmt, form, num, pn, set_form, splitAmt, store, toast, why, ask } from './partners.js';
 import { closeSheet, showSheet } from './sheets.js';
 import { commit, ymd } from './herd-core.js';
 import { fc } from './firebase.js';
@@ -73,7 +73,7 @@ export function openForm(type,e){
         if(form.ws.length===1)store('who',form.ws[0]);closeSheet();
       }catch(x){er.textContent=why(x&&x.code)}
       q('#save').disabled=false;return}
-    if(form.k==='wd'&&!form.edit){const c=calc();if(a>c.box&&!confirm('المبلغ ('+fmt(a)+') أكبر من رصيد الصندوق الحالي ('+fmt(c.box)+'). الصندوق بيصير بالسالب. تكمل؟'))return}
+    if(form.k==='wd'&&!form.edit){const c=calc();if(a>c.box&&!await ask('المبلغ ('+fmt(a)+') أكبر من رصيد الصندوق الحالي ('+fmt(c.box)+'). الصندوق بيصير بالسالب. تكمل؟'))return}
     const cat=form.k==='exp'?(form.cat==='أخرى'?(q('#catx').value.trim()||'أخرى'):form.cat):null;
     if(form.edit){
       // التعديل: نحدّث الحقول المعدلة بس (ما نمسح روابط الحلال) ونطبقه على كل أطراف الدفعة المشتركة

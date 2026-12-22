@@ -7,7 +7,7 @@ import { render } from './finance-view.js';
 export const CPAL=['#5E9E8D','#D2975D','#6F8FAF','#C0796B','#9A86B8'];
 export function inkOn(c){const h=String(c||'').replace('#','');if(h.length<6)return '#fff';const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return (0.299*r+0.587*g+0.114*b)/255>0.62?'#1F1E1C':'#fff'}
 export function applyPColors(){const C=(FARM&&FARM.colors)||{};let css='';
-  const one=(k,c)=>{if(!/^#[0-9a-fA-F]{6}$/.test(c||''))return;css+=`.d${k},.s${k},.c${k}{background:${c}!important;color:${inkOn(c)}!important}.tag.${k}{background:color-mix(in srgb,${c} 16%,transparent)!important;color:${c}!important}`};
+  const one=(k,c)=>{if(!/^#[0-9a-fA-F]{6}$/.test(c||''))return;css+=`.d${k},.s${k},.c${k}{background:${c}!important;color:${inkOn(c)}!important}.tag.${k}{background:color-mix(in srgb,${c} 16%,transparent)!important;color:color-mix(in srgb,${c} 55%,var(--ink))!important}`};
   PIDS().forEach((id,i)=>one('P'+(i%6),C[id]));one('B',C.box);
   const cc=C.boxCard;if(/^#[0-9a-fA-F]{6}$/.test(cc||'')){const ink=inkOn(cc);const R=':root:not(#z):not(#zz):not(#zzz) ';css+=`${R}.cash,${R}[data-theme] .cash{background:linear-gradient(135deg,color-mix(in srgb,${cc} 72%,#fff) 0%,${cc} 100%)!important;background-image:linear-gradient(135deg,color-mix(in srgb,${cc} 72%,#fff) 0%,${cc} 100%)!important}${R}.cash .l,${R}.cash .v,${R}.cash #cashV{color:${ink}!important}${R}.cash .v .sar{background-color:${ink}!important;color:${ink}!important}`}
   let st=document.getElementById('pcols');if(!st){st=document.createElement('style');st.id='pcols';document.head.append(st)}st.textContent=css}

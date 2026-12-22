@@ -1,5 +1,5 @@
 import { FARMS, FP, FV, LF, auth, fc, fref, fs, lower, newMid, set_FARMS, showLogin } from './firebase.js';
-import { $, BOX, BOXALIAS, FARM, MEM, S, el, nOp, num, store, toast, why } from './partners.js';
+import { $, BOX, BOXALIAS, FARM, MEM, S, el, nOp, num, store, toast, why, ask } from './partners.js';
 import { esc } from './export.js';
 import { openFarm, stopData } from './data-sync.js';
 import { H, HS, farmSp, spPick } from './herd-core.js';
@@ -163,7 +163,7 @@ export function openFarmSettings(){
   // تبديل وإنشاء ومغادرة
   if(FARMS.length>1){const b=el('button','save alt','🔁 تبديل المراح');b.type='button';b.onclick=()=>{closeSheet();const u=auth.currentUser;stopData();afterLoginPick(u)};box.append(b)}
   const nb=el('button','save alt','➕ إنشاء مراح جديد');nb.type='button';nb.onclick=()=>{closeSheet();const u=auth.currentUser;stopData();viewCreate(u,true)};box.append(nb);
-  if(!own){const lb=el('button','act danger','🚪 مغادرة المراح');lb.type='button';lb.onclick=async()=>{if(!confirm('تغادر "'+(FARM.name||'')+'"؟ بياناتك المسجلة تبقى عند الشركاء، وما تقدر ترجع إلا بدعوة جديدة.'))return;
+  if(!own){const lb=el('button','act danger','🚪 مغادرة المراح');lb.type='button';lb.onclick=async()=>{if(!await ask('تغادر "'+(FARM.name||'')+'"؟ بياناتك المسجلة تبقى عند الشركاء، وما تقدر ترجع إلا بدعوة جديدة.'))return;
     try{await fref().update({memberUids:FV.arrayRemove(auth.currentUser.uid)});store('fid','');closeSheet()}catch(x){toast(why(x&&x.code),1)}};box.append(lb)}
   showSheet(f,true);
 }
@@ -182,11 +182,11 @@ export function inviteNote(nm,em){
 }
 export async function removeMember(m){
   if(hasRecs(m.id)||H.he.some(h=>h.payer===m.id)||H.it.some(i=>i.payer===m.id)){
-    if(!confirm(m.name+' له عمليات مسجلة، فما ينحذف عشان الحسابات ما تختل. نوقف دخوله على المراح بدلها؟ (تقدر تخلي حصته 0 من الحصص)'))return;
+    if(!await ask(m.name+' له عمليات مسجلة، فما ينحذف عشان الحسابات ما تختل. نوقف دخوله على المراح بدلها؟ (تقدر تخلي حصته 0 من الحصص)'))return;
     const args=['members.'+m.id+'.disabled',true];if(m.uid)args.push('memberUids',FV.arrayRemove(m.uid));
     if(m.email&&(FARM.pendingInvites||{})[lower(m.email)])args.push(new FP('pendingInvites',lower(m.email)),FV.delete(),'inviteEmails',FV.arrayRemove(lower(m.email)));
     try{await fref().update(...args);toast('تم إيقاف دخوله');closeSheet()}catch(x){toast(why(x&&x.code),1)}return}
-  if(!confirm('حذف '+m.name+' من الشركاء؟ حصته بتتوزع على الباقين بنفس النسب.'))return;
+  if(!await ask('حذف '+m.name+' من الشركاء؟ حصته بتتوزع على الباقين بنفس النسب.'))return;
   const rest=MEM.filter(x=>x.id!==m.id),rs=rest.reduce((s,x)=>s+(+x.share||0),0);
   const args=['members.'+m.id,FV.delete()];
   rest.forEach((x,i)=>{const v=rs>0?Math.round((+x.share||0)/rs*10000)/100:Math.round(10000/rest.length)/100;args.push('members.'+x.id+'.share',v)});
@@ -204,7 +204,7 @@ export function openImport(){
   const er=el('div','err'),b=el('button','save','📥 ابدأ الاستيراد');b.type='button';
   b.onclick=async()=>{const map={};for(const n of names){if(!sels[n].value){er.textContent='حدد مين يقابل '+n+'.';return}map[n]=sels[n].value}
     if(new Set(Object.values(map)).size<names.length){er.textContent='كل اسم لازم يقابل شريك مختلف.';return}
-    if((S.exp.length||S.inc.length||S.wd.length)&&!confirm('المراح فيه عمليات مسجلة. الاستيراد بيضيف البيانات القديمة فوقها. تكمل؟'))return;
+    if((S.exp.length||S.inc.length||S.wd.length)&&!await ask('المراح فيه عمليات مسجلة. الاستيراد بيضيف البيانات القديمة فوقها. تكمل؟'))return;
     b.disabled=true;er.textContent='';b.textContent='جارٍ الاستيراد…';
     try{const n=await importOld(map);toast('تم استيراد '+nOp(n)+' ✓');closeSheet()}catch(x){er.textContent=why(x&&x.code);b.disabled=false;b.textContent='📥 ابدأ الاستيراد'}};
   f.append(er,b);showSheet(f,true);
@@ -222,7 +222,7 @@ __fx.push(()=>{auth.onAuthStateChanged(u=>{
   if(!u){viewLogin('in');return}
   afterLogin(u);
 });});
-__fx.push(()=>{$('#out').onclick=()=>{if(confirm('تسجيل الخروج؟'))auth.signOut()};});
+__fx.push(()=>{$('#out').onclick=async ()=>{if(await ask('تسجيل الخروج؟'))auth.signOut()};});
 __fx.push(()=>{if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(rg=>{rg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)rg.update()})}).catch(()=>{});
   // أول ما تنزل نسخة جديدة نعيد تحميل الصفحة مرة وحدة عشان التعديلات تبان على طول
   let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||rl)return;rl=true;location.reload()})}});

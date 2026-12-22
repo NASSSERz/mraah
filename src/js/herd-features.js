@@ -1,6 +1,7 @@
 import { H, HKI, HS, aById, addDays, ageStr, alabel, alive, chipRow, chipsInto, commit, dayDiff, farmSp, gestOf, gname, lastWeights, mkSheet, nDay, nid, openWean, pregOf, spArt, spOf, targetLabel, today, val, weanLeft } from './herd-core.js';
 import { closeSheet, showSheet } from './sheets.js';
-import { S, el, fmt, nHd, toast, why } from './partners.js';
+import { S, el, fmt, nHd, toast, why, ask, notice } from './partners.js';
+import { needXlsx } from './export.js';
 import { HCATS, ageClass, amon, births, donut, dstr, openBell, openCat, renderHerd, setSec, shrink, tcol } from './herd-ui.js';
 import { doneHealth, openAnimal, openHealth, openItem, openSick, openWeights, pickOne, summaryReport } from './herd-ops.js';
 import { colorChips, feedItems, feedLow, feedQty, openFeedItem } from './herd-extra.js';
@@ -55,13 +56,13 @@ ${edit&&!['مقرعة','حامل'].includes(edit.status)?'':'<label>الحالة
     const id=edit?edit.id:nid('b'),date=q('#dt').value||today(),rec={femaleId:st.f,maleId:st.m,ramTag:st.m?'':val(f,'#rt'),date,expected:exp(),status:st.s,note:val(f,'#nt'),createdAt:edit?edit.createdAt||Date.now():Date.now()};
     if(st.s==='حامل'&&!(edit&&edit.confirmedAt))rec.confirmedAt=today();
     q('#sv').disabled=true;try{await commit([['breeding',id,rec,true]]);closeSheet();toast(st.s==='حامل'?'انسجلت دافع ✓':'انسجل التقريع ✓')}catch(x){q('#er').textContent=why(x&&x.code)}q('#sv').disabled=false};
-  if(edit)q('#dl').onclick=async()=>{if(!confirm('حذف سجل التقريع؟'))return;try{await commit([['breeding',edit.id,null]]);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}};
+  if(edit)q('#dl').onclick=async()=>{if(!await ask('حذف سجل التقريع؟'))return;try{await commit([['breeding',edit.id,null]]);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}};
   showSheet(f,true);
 }
 // تغيير حالة السجل: تأكد الحمل / غير دافع / إجهاض
-export function brSet(b,status,done){const msg={'حامل':'تأكيد: الحمل مؤكد وصارت دافع؟','لم تحمل':'تأكيد: غير دافع؟ ترجع جاهزة لتقريع جديد.','أجهضت':'تأكيد: أجهضت؟ ترجع جاهزة لتقريع جديد.'}[status];
-  if(!confirm(msg))return;const x={status};if(status==='حامل')x.confirmedAt=today();else x.endAt=today();
-  commit([['breeding',b.id,x,true]]).then(()=>{toast(status==='حامل'?'صارت دافع ✓':'تم ✓');done&&done()}).catch(e=>alert(why(e&&e.code)))}
+export async function brSet(b,status,done){const msg={'حامل':'تأكيد: الحمل مؤكد وصارت دافع؟','لم تحمل':'تأكيد: غير دافع؟ ترجع جاهزة لتقريع جديد.','أجهضت':'تأكيد: أجهضت؟ ترجع جاهزة لتقريع جديد.'}[status];
+  if(!await ask(msg))return;const x={status};if(status==='حامل')x.confirmedAt=today();else x.endAt=today();
+  commit([['breeding',b.id,x,true]]).then(()=>{toast(status==='حامل'?'صارت دافع ✓':'تم ✓');done&&done()}).catch(e=>notice(why(e&&e.code)))}
 export function openBirth(b){
   const PK=window._pk||null;window._pk=null;const mom=aById(b.femaleId),kids=PK&&PK.kids&&PK.kids.length?PK.kids:[{sex:'أنثى',tag:'',dead:false}];
   const f=mkSheet('تسجيل ولادة',`<div class="hint" style="text-align:right;color:var(--ink)">الأم: <b id="mm"></b><br>الفحل: <b id="fm"></b></div><label for="dt">تاريخ الولادة</label><input id="dt" type="date"><label>المواليد</label><div id="ks"></div>
@@ -276,8 +277,8 @@ export function openAnimalPage(id,tab){
   hb.append(cl,more);hero.append(hb);
   const hf=el('div','hfoot');
   const cam=el('label','glass');cam.setAttribute('aria-label','تغيير الصورة');cam.innerHTML=ic('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>');const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.hidden=true;cam.append(fi);
-  fi.onchange=async()=>{const fl=fi.files[0];if(!fl)return;try{const d=await shrink(fl);await commit([['animals',id,{photo:d},true]]);reopen()}catch(e){alert('ما انحفظت الصورة. '+why(e&&e.code))}};
-  const lf=el('div','hfl');lf.append(cam);if(a.photo){const rm=el('button','glass');rm.type='button';rm.setAttribute('aria-label','حذف الصورة');rm.innerHTML=ic('<path d="M6 6l12 12M18 6 6 18"/>');rm.onclick=async()=>{if(!confirm('حذف الصورة؟'))return;try{await commit([['animals',id,{photo:''},true]]);reopen()}catch(e){}};lf.append(rm)}
+  fi.onchange=async()=>{const fl=fi.files[0];if(!fl)return;try{const d=await shrink(fl);await commit([['animals',id,{photo:d},true]]);reopen()}catch(e){notice('ما انحفظت الصورة. '+why(e&&e.code))}};
+  const lf=el('div','hfl');lf.append(cam);if(a.photo){const rm=el('button','glass');rm.type='button';rm.setAttribute('aria-label','حذف الصورة');rm.innerHTML=ic('<path d="M6 6l12 12M18 6 6 18"/>');rm.onclick=async()=>{if(!await ask('حذف الصورة؟'))return;try{await commit([['animals',id,{photo:''},true]]);reopen()}catch(e){}};lf.append(rm)}
   if(a.buyPrice){const pb=el('div','hprice');pb.append(el('small',null,'سعر الشراء'),el('b',null,fmt(a.buyPrice)+' ريال'));hf.append(pb)}else hf.append(el('span'));
   hf.append(lf);hero.append(hf);f.append(hero);
   // ===== بطاقة الهوية =====
@@ -319,7 +320,7 @@ export function openAnimalPage(id,tab){
         const t=el('div','vt');t.append(el('b',null,h.name||'تطعيم'),el('span','vd',d<0?'متأخر '+nDay(-d):d===0?'اليوم':'باقي '+nDay(d)));
         c.append(t,el('small',null,'الموعد '+dstr(h.next)+'، تكرار التطعيم'));
         const ac=el('div','vac');const dn=el('button','chip','✓ تم التطعيم');dn.type='button';dn.onclick=()=>{closeSheet();setTimeout(()=>doneHealth(h),30)};
-        const stp=el('button','chip','✕ إيقاف التكرار');stp.type='button';stp.onclick=()=>{if(!confirm('إيقاف تكرار '+(h.name||'التطعيم')+'؟ يبقى في السجل.'))return;commit([['health',h.id,{nextDone:true},true]]).then(reopen)};
+        const stp=el('button','chip','✕ إيقاف التكرار');stp.type='button';stp.onclick=async ()=>{if(!await ask('إيقاف تكرار '+(h.name||'التطعيم')+'؟ يبقى في السجل.'))return;commit([['health',h.id,{nextDone:true},true]]).then(reopen)};
         ac.append(dn,stp);c.append(ac);body.append(c)})}
       body.append(el('div','grp','السجل'));rowsOf(vs,h=>{const r=hrow(h);if(h.note||h.target&&h.target.t!=='ids'){const n=el('small','vn',[h.target&&h.target.t!=='ids'?'تم التطعيم لـ'+targetLabel(h)+(h.cost?' بقيمة '+fmt(h.cost)+' ريال':''):'',h.note||''].filter(Boolean).join('، '));r.append(n);r.classList.add('col')}return r},'ما فيه تطعيم مسجل')}
     else if(tab==='health'){addBtn('+ تجريع / فحص / علاج وقائي',()=>openHealth([id]));rowsOf(mine(h=>h.kind!=='مرض'&&h.kind!=='تطعيم'),hrow)}
@@ -335,7 +336,7 @@ export function openAnimalPage(id,tab){
           const acts=el('div','bacts');const ab=(t,cls,fn)=>{const b=el('button','bab '+cls,t);b.type='button';b.onclick=fn;acts.append(b)};
           ab('✓ صارت دافع','ok',()=>brSet(ob,'حامل',reopen));ab('غير دافع','mu',()=>brSet(ob,'لم تحمل',reopen));
           const ed=el('button','bed');ed.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></svg>تعديل';ed.type='button';ed.onclick=()=>{closeSheet();setTimeout(()=>openBreeding(null,ob),30)};
-          const dl=el('button','bed del');dl.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>حذف';dl.type='button';dl.onclick=()=>{if(!confirm('حذف سجل التقريع؟'))return;commit([['breeding',ob.id,null]]).then(reopen)};
+          const dl=el('button','bed del');dl.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>حذف';dl.type='button';dl.onclick=async ()=>{if(!await ask('حذف سجل التقريع؟'))return;commit([['breeding',ob.id,null]]).then(reopen)};
           const er=el('div','bedr');er.append(ed,dl);c.append(acts,er);body.append(c)}
         else if(ob){const c=el('div','hint');c.textContent='هي دافع الحين، تفاصيلها في خانة الدافع.';body.append(c);const g=el('button','bigbtn','عرض الدافع');g.type='button';g.onclick=()=>{tab='preg';paint()};body.append(g)}
         else addBtn('+ تسجيل تقريع',()=>openBreeding(id));
@@ -354,7 +355,7 @@ export function openAnimalPage(id,tab){
         const acts=el('div','bacts');const ab=(t,cls,fn)=>{const b=el('button','bab '+cls,t);b.type='button';b.onclick=fn;acts.append(b)};
         ab('تسجيل ولادة','ok',()=>{closeSheet();setTimeout(()=>openBirth(ob),30)});ab('إجهاض','bad',()=>brSet(ob,'أجهضت',reopen));ab('غير دافع','mu',()=>brSet(ob,'لم تحمل',reopen));
         const ed=el('button','bed');ed.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></svg>تعديل';ed.type='button';ed.onclick=()=>{closeSheet();setTimeout(()=>brNoMate(ob)?openDafe(null,ob):openBreeding(null,ob),30)};
-        const dl=el('button','bed del');dl.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>حذف';dl.type='button';dl.onclick=()=>{if(!confirm('حذف سجل الدافع؟'))return;commit([['breeding',ob.id,null]]).then(reopen)};
+        const dl=el('button','bed del');dl.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>حذف';dl.type='button';dl.onclick=async ()=>{if(!await ask('حذف سجل الدافع؟'))return;commit([['breeding',ob.id,null]]).then(reopen)};
         const er=el('div','bedr');er.append(ed,dl);c.append(acts,er);body.append(c)}
       else if(ob){const c=el('div','bcard');c.append(el('div','bst2','مقرّعة، ما تأكد الحمل'));kv0(c,'تاريخ التقريع',dstr(ob.date));
         const acts=el('div','bacts');const b1=el('button','bab ok','✓ صارت دافع');b1.type='button';b1.onclick=()=>brSet(ob,'حامل',reopen);acts.append(b1);c.append(acts);body.append(c)}
@@ -389,7 +390,7 @@ export function openAnimalPage(id,tab){
 /* ================= التقارير ================= */
 export const RP={from:'',to:'',pre:'all',cat:''};
 export function rpIn(d){return !!d&&(!RP.from||d>=RP.from)&&(!RP.to||d<=RP.to)}
-export function xlsOut(name,head,rows){if(typeof XLSX==='undefined'){toast('ملف الإكسل ما تحمّل، تأكد من الاتصال',1);return}
+export async function xlsOut(name,head,rows){await needXlsx();if(typeof XLSX==='undefined'){toast('ملف الإكسل ما تحمّل، تأكد من الاتصال',1);return}
   const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};const ws=XLSX.utils.aoa_to_sheet([head,...rows]);ws['!cols']=head.map(()=>({wch:16}));XLSX.utils.book_append_sheet(wb,ws,name.slice(0,28));
   const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});saveFile(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fnm()+'_'+name.replace(/\s+/g,'_')+'.xlsx')}
 export const brDate=b=>b.birthDate||b.endAt||b.date;

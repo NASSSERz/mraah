@@ -112,3 +112,29 @@ def test_phone_number_is_not_saved_as_cost(app):
     app.wait_for_timeout(300)
     assert 'جوال' in app.inner_text('#sheet #er')
     assert store(app, 'health') == [] and store(app, 'expenses') == []
+
+
+def test_flock_page_with_untagged_count(app):
+    """حظيرة فيها عدد رؤوس بدون أرقام كانت تطيّح صفحة الحلال كلها"""
+    seed(app, ANIMALS + [['groups', 'g1', {'name': 'حظيرة الفحول', 'count': 4, 'createdAt': 1}]])
+    app.evaluate("()=>setSec('flock')"); app.wait_for_timeout(300)
+    assert 'حظيرة الفحول، 4 رأس' in app.inner_text('#hView')
+
+
+def test_delete_asks_inside_app(app):
+    """الحذف يسأل بنافذة التطبيق: إلغاء ما يحذف، وحذف يحذف"""
+    seed(app, [['groups', 'g1', {'name': 'حظيرة', 'count': 0, 'createdAt': 1}]])
+    app.evaluate("()=>openGroupForm(H.gr[0])"); app.wait_for_timeout(150)
+    app.click('#sheet #dl'); app.click('.dlg .dlgn'); app.wait_for_timeout(150)
+    assert len(store(app, 'groups')) == 1 and app.locator('.dlg').count() == 0
+    app.click('#sheet #dl'); app.click('.dlg .dlgy'); app.wait_for_timeout(200)
+    assert store(app, 'groups') == [] and app.locator('.dlg').count() == 0
+
+
+def test_edit_health_keeps_payer(app):
+    seed(app, [['health', 'h1', {'date': '2026-12-08', 'kind': 'تطعيم', 'name': 'الجدري', 'target': {'t': 'all'}, 'cost': 450, 'payer': 'p1', 'next': '', 'createdAt': 1, 'expIds': []}]])
+    app.evaluate("()=>openHealth(null,H.he[0])"); app.wait_for_timeout(150)
+    app.fill('#sheet #nt', 'ملاحظة'); app.click('#sheet #sv'); app.wait_for_timeout(300)
+    h = store(app, 'health')[0]
+    assert h['note'] == 'ملاحظة' and h['payer'] == 'p1'
+    assert [e['amount'] for e in store(app, 'expenses')] == [450]

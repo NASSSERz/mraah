@@ -1,4 +1,4 @@
-import { $, FARM, IC, MEM, PIDS, S, WHO, db, el, fmt, nHd, num, pn, splitAmt, store, toast, why } from './partners.js';
+import { $, FARM, IC, MEM, PIDS, S, WHO, db, el, fmt, nHd, num, pn, splitAmt, store, toast, why, ask } from './partners.js';
 import { auth, fc } from './firebase.js';
 import { renderHerd, setSec } from './herd-ui.js';
 import { openAnimal, openGroupForm, openGroups, openHealth, openSale, openWeights } from './herd-ops.js';
@@ -48,7 +48,7 @@ export const weanDate=a=>a&&a.birth?addDays(a.birth,weanDays(a)):'';
 // يحتاج فطام: موجود، له تاريخ ولادة، ما انفطم، وموعده خلال أسبوع أو فات
 export function weanLeft(a){if(!a||a.status!=='موجود'||!a.birth||a.weanedAt)return null;const d=dayDiff(today(),weanDate(a));return d<-30?null:d} // اللي فات موعده بأكثر من شهر نعتبره انفطم
 export function weanList(){return alive().filter(a=>{const d=weanLeft(a);return d!==null&&d<=7})}
-export async function openWean(a,back){if(!a)return;if(!confirm('تم فطام '+alabel(a)+'؟'))return;
+export async function openWean(a,back){if(!a)return;if(!await ask('تم فطام '+alabel(a)+'؟'))return;
   try{await commit([['animals',a.id,{weanedAt:today()},true]]);toast('تم تسجيل الفطام ✓');if(back)setTimeout(back,80)}catch(x){toast(why(x&&x.code),1)}}
 export const alabel=a=>a?((a.tag?'#'+a.tag+(a.color?' '+a.color:''):'بدون رقم')+(a.name?'، '+a.name:'')):'غير معروف';
 export const gname=id=>{const g=gById(id);return g?g.name:'بدون حظيرة'};
@@ -67,7 +67,7 @@ export async function commit(ops){ // ops: [col,id,data,merge?] or [col,id,null]
 /* ---------- section switch ---------- */
 __fx.push(()=>{document.querySelectorAll('#bnav button').forEach(b=>b.onclick=()=>setSec(b.dataset.s));});
 __fx.push(()=>{$('#hTheme').onclick=()=>setSec('more');});
-__fx.push(()=>{$('#hOut').onclick=()=>{if(confirm('تسجيل الخروج؟'))auth.signOut()};});
+__fx.push(()=>{$('#hOut').onclick=async ()=>{if(await ask('تسجيل الخروج؟'))auth.signOut()};});
 
 /* ---------- header stats + alerts ---------- */
 export function targetLabel(h){const t=h.target||{};if(t.t==='all')return 'كل القطيع';if(t.t==='group')return 'حظيرة '+gname(t.id);const ids=t.ids||[];if(ids.length===1)return alabel(aById(ids[0]));return nHd(ids.length)}

@@ -1,4 +1,5 @@
-import { $, FID, WHO, el, fmt, nHd, num, splitAmt, store, toast, why } from './partners.js';
+import { $, FID, WHO, el, fmt, nHd, num, splitAmt, store, toast, why, ask } from './partners.js';
+import { needXlsx } from './export.js';
 import { GEST, H, HS, aById, addDays, alabel, chipsInto, commit, emptyArt, farmSp, mkSheet, nid, pad2, payerList, payerPick, today, val, ymd } from './herd-core.js';
 import { openBr } from './herd-features.js';
 import { closeSheet, fitSheet, ov, showSheet } from './sheets.js';
@@ -15,7 +16,7 @@ export function xlImportView(){
   const lb=el('label','bigbtn','📂 اختر الملفات');const fi=document.createElement('input');fi.type='file';fi.multiple=true;fi.accept='.xlsx,.xls,.csv';fi.hidden=true;lb.append(fi);c.append(lb);
   const out=el('div');v.append(out);
   fi.onchange=async()=>{const fs=[...fi.files];fi.value='';if(!fs.length)return;out.replaceChildren(el('div','hint','جارٍ قراءة الملفات…'));
-    try{if(typeof XLSX==='undefined')throw new Error('xlsx');const sheets=[];
+    try{await needXlsx();if(typeof XLSX==='undefined')throw new Error('xlsx');const sheets=[];
       for(const f of fs){const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});wb.SheetNames.forEach(n=>sheets.push({name:f.name+' / '+n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true})}))}
       xlPreview(out,sheets)}
     catch(e){out.replaceChildren(el('div','err','ما قدرنا نقرأ الملفات. تأكد إنها ملفات إكسل وفيها سطر العناوين بأول صف.'))}};
@@ -78,7 +79,7 @@ export function xlPreview(out,sheets){
   sm.append(el('div','hint','المبيعات والمصاريف ما نستوردها هنا عشان ما تتكرر مع حساباتك في المالية.'));
   const er=el('div','err');const b=el('button','save','📥 استورد الحين');b.type='button';
   const total=st.newA+st.upd+st.push+st.births;if(!total){b.disabled=true;b.textContent='ما فيه شي جديد للاستيراد'}
-  b.onclick=async()=>{if(!confirm('نستورد الحين؟ ما ينحذف شي من بياناتك.'))return;b.disabled=true;b.textContent='جارٍ الاستيراد…';er.textContent='';
+  b.onclick=async()=>{if(!await ask('نستورد الحين؟ ما ينحذف شي من بياناتك.'))return;b.disabled=true;b.textContent='جارٍ الاستيراد…';er.textContent='';
     try{const ops=[...newA.map(r=>['animals',r.id,r.rec]),...updList.map(r=>['animals',r.id,r.up,true]),...brs];
       for(let k=0;k<ops.length;k+=400)await commit(ops.slice(k,k+400));
       toast('تم الاستيراد ✓');out.replaceChildren();const d=el('section','card2');d.append(el('h2',null,'تم الاستيراد'),el('p','hint','انضاف '+nHd(st.newA)+'، واكتملت بيانات '+nHd(st.upd)+'، وانسجلت '+nHd(st.births)+' ولادة و'+nHd(st.push)+' دافع.'));out.append(d)}
@@ -150,7 +151,7 @@ export function openFeedForm(edit){
     if(!edit&&feedItems().some(i=>i.name===nm)){q('#er').textContent='الصنف موجود قبل.';return}
     const id=edit?edit.id:nid('i');q('#sv').disabled=true;
     try{await commit([['items',id,{type:'feed',name:nm,unit:st.unit,qty0:num(q('#q0').value)||0,min:num(q('#mn').value)||0,date:edit?edit.date||today():today(),createdAt:edit?edit.createdAt||Date.now():Date.now()},true]]);closeSheet();toast('تم الحفظ ✓')}catch(x){q('#er').textContent=why(x&&x.code)}q('#sv').disabled=false};
-  if(edit)q('#dl').onclick=async()=>{if(!confirm('حذف '+edit.name+' وكل حركاته؟ مصروفات الشراء في المالية تبقى.'))return;try{await commit([['items',edit.id,null],...feedLogs(edit.id).map(l=>['feedlog',l.id,null])]);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}};
+  if(edit)q('#dl').onclick=async()=>{if(!await ask('حذف '+edit.name+' وكل حركاته؟ مصروفات الشراء في المالية تبقى.'))return;try{await commit([['items',edit.id,null],...feedLogs(edit.id).map(l=>['feedlog',l.id,null])]);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}};
   showSheet(f,true);
 }
 export function openFeedItem(i){
@@ -163,7 +164,7 @@ export function openFeedItem(i){
   f.append(el('div','grp','الحركات'));
   if(!logs.length)f.append(el('div','empty','ما فيه حركات للحين.'));
   logs.forEach(l=>{const r=el('div','arow');r.append(el('span',null,(l.kind==='in'?'＋ وارد ':'− صرف ')+l.qty+' '+(i.unit||'')+(l.price?'، '+fmt(l.price)+' ريال':'')+(l.note?'، '+l.note:'')),el('small',null,dstr(l.date)));
-    const x=el('button','chip','✕');x.type='button';x.setAttribute('aria-label','حذف الحركة');x.onclick=()=>{if(!confirm('حذف الحركة؟'+(l.expIds&&l.expIds.length?' (مصروفها في المالية بيبقى، احذفه من المالية إذا يلزم)':'')))return;commit([['feedlog',l.id,null]]).then(()=>{closeSheet();setTimeout(()=>openFeedItem(i),90)})};r.append(x);f.append(r)});
+    const x=el('button','chip','✕');x.type='button';x.setAttribute('aria-label','حذف الحركة');x.onclick=async ()=>{if(!await ask('حذف الحركة؟'+(l.expIds&&l.expIds.length?' (مصروفها في المالية بيبقى، احذفه من المالية إذا يلزم)':'')))return;commit([['feedlog',l.id,null]]).then(()=>{closeSheet();setTimeout(()=>openFeedItem(i),90)})};r.append(x);f.append(r)});
   const ed=el('button','bed','✏ تعديل الصنف');ed.type='button';ed.onclick=()=>{closeSheet();setTimeout(()=>openFeedForm(i),30)};f.append(ed);
   showSheet(f,true);
 }
@@ -176,7 +177,7 @@ ${kind==='in'?'<label for="pr">السعر الإجمالي <small>(اختيار�
   const q=x=>f.querySelector(x);q('#dt').value=today();
   if(kind==='in'){const paint=()=>{const p=num(q('#pr').value)>0;q('#fw').style.display=p?'block':'none';q('#pyb').style.display=p&&q('#fe').checked?'block':'none'};q('#pr').oninput=paint;q('#fe').onchange=paint;payerPick(q('#py'),st,true);paint()}
   q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';const n=num(q('#qt').value);if(!(n>0)){er.textContent='اكتب الكمية.';return}
-    if(kind==='out'&&n>qn&&!confirm('الكمية أكثر من المتوفر ('+qn+'). تكمل؟'))return;
+    if(kind==='out'&&n>qn&&!await ask('الكمية أكثر من المتوفر ('+qn+'). تكمل؟'))return;
     const date=q('#dt').value||today(),now=Date.now(),id=nid('f'),ops=[],rec={itemId:i.id,kind,qty:n,date,note:val(f,'#nt'),createdAt:now,expIds:[]};
     if(kind==='in'){const pr=num(q('#pr').value)||0;rec.price=pr;
       if(pr>0&&q('#fe').checked){if(!st.payer){er.textContent='اختر مين دفع.';return}

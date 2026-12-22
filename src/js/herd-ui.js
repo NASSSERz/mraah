@@ -1,7 +1,7 @@
 import { H, HS, ageStr, alive, chipRow, dayDiff, emptyArt, farmSp, gname, mkSheet, spArt, spOf, today, weanList } from './herd-core.js';
 import { alertRow, brState, breedView, herdAlerts, homePage, inSp, mateList, nearList, openBr, pushList, reportView, tagCard, vaccDue, xlsOut } from './herd-features.js';
 import { feedView, healthView, moreView, openGroups, sickView, weightView } from './herd-ops.js';
-import { $, DAYS, MON, S, el, store } from './partners.js';
+import { $, DAYS, MON, S, el, store, ask } from './partners.js';
 import { backupCard, render, summary } from './finance-view.js';
 import { applyMode, closeSheet, curMode, head, segRow, sheet, showSheet , showSheetHooks } from './sheets.js';
 import { fsSlider, openNotes, storeView, xlImportView } from './herd-extra.js';
@@ -114,7 +114,7 @@ export function flockPage(){
   fb.onclick=()=>{HS.fo=!HS.fo;fl.style.display=HS.fo?'block':'none';fb.classList.toggle('on',HS.fo)};{const w=el('div','gsrow');bar.replaceWith(w);w.append(bar,fb);fb.classList.add('gfb');fb.insertAdjacentHTML('beforeend','<span>الفلاتر</span>')}v.append(fl);
   const box=el('div');v.append(box);
   const paint=()=>{const q=(HS.q||'').trim();let l=H.an.filter(a=>(HS.sp==='all'||spOf(a)===HS.sp)&&(HS.st==='all'||a.status===HS.st)&&(HS.sex==='all'||a.sex===HS.sex)&&(HS.grp==='all'||(HS.grp==='none'?!a.groupId:a.groupId===HS.grp))&&(!q||[a.tag,a.tag2,a.name,a.breed,a.sex,gname(a.groupId)].some(x=>x&&String(x).includes(q))));gridInto(box,l,null,1);
-    if(HS.st==='موجود'&&HS.grp==='all'&&!q)H.gr.filter(g=>+g.count>0).forEach(g=>box.append(el('div','row',null)).lastChild.append(el('div','ic','🏚'),el('div','main',g.name+'، '+g.count+' رأس (بدون أرقام)')))};
+    if(HS.st==='موجود'&&HS.grp==='all'&&!q)H.gr.filter(g=>+g.count>0).forEach(g=>{const r=el('div','row');r.append(el('div','ic','🏚'),el('div','main',g.name+'، '+g.count+' رأس (بدون أرقام)'));box.append(r)})};
   si.oninput=()=>{HS.q=si.value;paint()};paint();return v;
 }
 
@@ -123,7 +123,7 @@ export const SICO={"مطابقة البيع والذبح":"<svg viewBox=\"0 0 24
 export function morePage(){
   const v=el('div');
   const ap=el('div','apcard');ap.append(el('div','aplbl','المظهر'),segRow([['light','فاتح'],['dark','غامق']],curMode(),m=>{store('mode',m);applyMode(m)}),el('div','aplbl','حجم الخط'),fsSlider(),el('div','aplbl','التاريخ'),segRow([['0','ميلادي'],['1','هجري']],store('hijri')==='1'?'1':'0',k=>{store('hijri',k);renderHerd();render()}));v.append(ap);
-  const items=[['👥','المراح والشركاء',()=>openFarmSettings()],['🎨','الألوان',()=>openPColors()],['🧾','مطابقة البيع والذبح',()=>openReconcile()],['📊','التقارير',()=>openCat2('rep')],['💰','الإدارة المالية',()=>openCat2('fsum')],['🌽','حساب العليقة',()=>openCat2('feed')],['📥','استيراد الحلال من إكسل',()=>openCat2('xlimp')],['💾','النسخ الاحتياطي',()=>{const f=el('div');f.append(head('النسخ الاحتياطي'));f.append(backupCard('backup'));showSheet(f)}],['🏪','مستودع الأعلاف',()=>openCat2('store')],['🧰','أصول المراح',()=>{HS.mk='asset';openCat2('more')}],['💊','صيدليتي',()=>{HS.mk='pharm';openCat2('more')}],['📝','ملاحظات المربي',()=>openNotes()],['⚖','الأوزان',()=>openCat('wts')],['🏚','الحظائر',()=>openGroups()],['⏰','التنبيهات',()=>openBell()],['🚪','تسجيل الخروج',()=>{if(confirm('تسجيل الخروج؟'))auth.signOut()}]];
+  const items=[['👥','المراح والشركاء',()=>openFarmSettings()],['🎨','الألوان',()=>openPColors()],['🧾','مطابقة البيع والذبح',()=>openReconcile()],['📊','التقارير',()=>openCat2('rep')],['💰','الإدارة المالية',()=>openCat2('fsum')],['🌽','حساب العليقة',()=>openCat2('feed')],['📥','استيراد الحلال من إكسل',()=>openCat2('xlimp')],['💾','النسخ الاحتياطي',()=>{const f=el('div');f.append(head('النسخ الاحتياطي'));f.append(backupCard('backup'));showSheet(f)}],['🏪','مستودع الأعلاف',()=>openCat2('store')],['🧰','أصول المراح',()=>{HS.mk='asset';openCat2('more')}],['💊','صيدليتي',()=>{HS.mk='pharm';openCat2('more')}],['📝','ملاحظات المربي',()=>openNotes()],['⚖','الأوزان',()=>openCat('wts')],['🏚','الحظائر',()=>openGroups()],['⏰','التنبيهات',()=>openBell()],['🚪','تسجيل الخروج',async ()=>{if(await ask('تسجيل الخروج؟'))auth.signOut()}]];
   const IT={};items.forEach(x=>IT[x[1]]=x);
   const GR=[['المراح',[['المراح والشركاء','الاسم، أنواع الحلال، الشركاء وحصصهم'],['الألوان','لون كل شريك والصندوق وبطاقة الرصيد']]],
     ['الحلال',[['الحظائر','توزيع الحلال على الحظائر'],['الأوزان','سجل الأوزان والنمو'],['التنبيهات','الولادات والفطام والتطعيم القريبة'],['ملاحظات المربي','ملاحظاتك على المراح'],['استيراد الحلال من إكسل','نقل بياناتك من تطبيق ثاني']]],
@@ -132,7 +132,7 @@ export function morePage(){
   const go=fn=>()=>{window.__fullSheet=true;try{fn()}finally{setTimeout(()=>{window.__fullSheet=false},0)}};
   const row=(x,sub)=>{const b=el('button','srow');b.type='button';const tx=el('span','st');tx.append(el('b',null,x[1]));if(sub)tx.append(el('small',null,sub));const ic=el('i');if(SICO[x[1]])ic.innerHTML=SICO[x[1]];else ic.textContent=x[0];const ch=el('em');ch.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6 8.5 12l6 6"/></svg>';b.append(ic,tx,ch);b.onclick=go(x[2]);return b};
   GR.forEach(([g,rs])=>{v.append(el('div','sgl',g));const c=el('div','sgrp');rs.forEach(([t,sub])=>{if(IT[t])c.append(row(IT[t],sub))});v.append(c)});
-  {const d=el('div','dbgv');const vv=window.visualViewport;d.textContent='نسخة '+APPV+' · زوم '+(document.documentElement.style.zoom||1)+' · عرض '+innerWidth+' (أساس '+(window.__baseW||'?')+')'+' · شاشة '+screen.width+' · تكبير '+(vv?vv.scale.toFixed(2):'?');v.append(d);setTimeout(()=>{try{d.append(el('div','dbgw',wideHunt()))}catch(e){d.append(el('div','dbgw','err '+e.message))}},400)}
+  v.append(el('div','dbgv','نسخة '+APPV));
   {const lo=IT['تسجيل الخروج'];const c=el('div','sgrp out');const b=row(lo);b.onclick=lo[2];c.append(b);v.append(c)}
   return v;
 }

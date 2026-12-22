@@ -1,4 +1,4 @@
-import { BOX, CATS, S, WHO, el, fmt, num, pn, splitAmt, store, toast, why } from './partners.js';
+import { BOX, CATS, S, WHO, el, fmt, num, pn, splitAmt, store, toast, why, ask } from './partners.js';
 import { kv, sec } from './finance-view.js';
 import { H, chipsInto, commit, mkSheet, nid, payerList, payerPick, today, val } from './herd-core.js';
 import { dstr } from './herd-ui.js';
@@ -54,7 +54,7 @@ export function openCreditDetail(id){
   if(ps.length){const p=sec('الدفعات');ps.forEach(x=>p.append(kv(dstr(x.date)+(c.type==='pay'?' · '+pn(x.payer):''),fmt(x.amount)+' ريال')));f.append(p)}
   if(left>0){const b=el('button','save',c.type==='recv'?'استلمت دفعة':'سددت دفعة');b.type='button';b.onclick=()=>openCreditPay(c.id);f.append(b)}
   const ed=el('button','bigbtn','تعديل');ed.type='button';ed.style.marginTop='10px';ed.onclick=()=>openCredit(c.type,c);f.append(ed);
-  const d=el('button','bigbtn','حذف هذي العملية');d.type='button';d.style.marginTop='10px';d.onclick=async()=>{if(!confirm('تحذف هذي العملية الآجلة؟'+(ps.length?'\nالدفعات اللي انسجلت تبقى في المصروفات/المبيعات.':'')))return;try{await commit([['credits',c.id,null]]);closeSheet()}catch(x){toast(why(x&&x.code),1)}};f.append(d);
+  const d=el('button','bigbtn','حذف هذي العملية');d.type='button';d.style.marginTop='10px';d.onclick=async()=>{if(!await ask('تحذف هذي العملية الآجلة؟'+(ps.length?'\nالدفعات اللي انسجلت تبقى في المصروفات/المبيعات.':'')))return;try{await commit([['credits',c.id,null]]);closeSheet()}catch(x){toast(why(x&&x.code),1)}};f.append(d);
   showSheet(f,true);
 }
 export function openCreditPay(id){

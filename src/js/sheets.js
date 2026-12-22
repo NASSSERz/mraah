@@ -1,4 +1,4 @@
-import { $, BOXN, CICON, COL, IC, S, db, el, fmt, pn, store, toast, why } from './partners.js';
+import { $, BOXN, CICON, COL, IC, S, db, el, fmt, pn, store, toast, why, ask } from './partners.js';
 import { openAnimalPage } from './herd-features.js';
 import { dfull, dstr, setSec } from './herd-ui.js';
 import { openForm } from './forms.js';
@@ -16,7 +16,7 @@ export const PG=()=>matchMedia('(max-width:699px)').matches;
 export let pendBack=null,ignorePop=false;export const hasSt=()=>!!(history.state&&history.state.hs);
 export const showSheetHooks=[];
 export function showSheet(n,fixed){const was=ov.classList.contains('on');if(pendBack){clearTimeout(pendBack);pendBack=null}else if(!was&&!hasSt()){try{history.pushState({hs:1},'')}catch(_){}}
-  if(fixed)sheet.dataset.fixed='1';else delete sheet.dataset.fixed;if(n&&n.classList&&(n.classList.contains('apg')||window.__fullSheet||PG()))sheet.dataset.full='1';else delete sheet.dataset.full;sheet.replaceChildren(n);sheet.querySelectorAll('input:not([autocomplete])').forEach(i=>{i.autocomplete='off'});if(sheet.dataset.full&&!n.classList.contains('apg')){const x=sheet.querySelector('.shh .x');if(x){x.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';x.setAttribute('aria-label','رجوع');x.parentNode.prepend(x);x.parentNode.style.justifyContent='flex-start';x.parentNode.style.gap='12px'}}try{if(!sheet.dataset.full)groupSheet(n)}catch(e){}sheet.style.transform='';ov.classList.add('on');document.documentElement.classList.add('lock');fitSheet();sheet.scrollTop=0;showSheetHooks.forEach(h=>h())}
+  if(fixed)sheet.dataset.fixed='1';else delete sheet.dataset.fixed;if(n&&n.classList&&(n.classList.contains('apg')||window.__fullSheet||PG()))sheet.dataset.full='1';else delete sheet.dataset.full;sheet.replaceChildren(n);sheet.querySelectorAll('input:not([autocomplete])').forEach(i=>{i.autocomplete='off'});sheet.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(i=>{if(!i.labels.length&&!i.getAttribute('aria-label'))i.setAttribute('aria-label',i.placeholder)});if(sheet.dataset.full&&!n.classList.contains('apg')){const x=sheet.querySelector('.shh .x');if(x){x.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';x.setAttribute('aria-label','رجوع');x.parentNode.prepend(x);x.parentNode.style.justifyContent='flex-start';x.parentNode.style.gap='12px'}}try{if(!sheet.dataset.full)groupSheet(n)}catch(e){}sheet.style.transform='';ov.classList.add('on');document.documentElement.classList.add('lock');fitSheet();sheet.scrollTop=0;showSheetHooks.forEach(h=>h())}
 
 // تجميع حقول النماذج في بطاقات (مثل الصفحات الأنيقة): كل عنوان + حقوله في بطاقة
 export function groupSheet(n){if(!n||!n.children||n.dataset.grouped)return;const kids=[...n.children];if(n.querySelectorAll('label').length<2||n.classList.contains('apg')||n.querySelector('.atabs'))return;n.dataset.grouped='1';
@@ -73,9 +73,9 @@ export function openActions(e,type){
     const ops=[[COL[type],e.id,null],...mates.map(x=>[COL[type],x.id,null])];
     if(e.src==='herd'){
       const sold=type==='inc'&&Array.isArray(e.animals)?e.animals.map(aById).filter(x=>x&&x.saleId===e.id):[];
-      if(sold.length){if(!confirm('هذا بيع مسجل من قسم الحلال. بحذفه ترجع '+sold.length+' رأس لحالة "موجود". تكمل؟'))return;
+      if(sold.length){if(!await ask('هذا بيع مسجل من قسم الحلال. بحذفه ترجع '+sold.length+' رأس لحالة "موجود". تكمل؟'))return;
         const FD=firebase.firestore.FieldValue.delete();sold.forEach(x=>ops.push(['animals',x.id,{status:'موجود',saleId:FD,salePrice:FD,soldAt:FD},true]))}
-      else if(!confirm('هذي العملية مرتبطة بقسم الحلال، وحذفها من هنا ما يعدّل سجلات الحلال (الأعداد أو الحيوانات أو العلاجات). الأفضل تعدّلها من قسم الحلال. تحذفها من المالية بس؟'))return}
+      else if(!await ask('هذي العملية مرتبطة بقسم الحلال، وحذفها من هنا ما يعدّل سجلات الحلال (الأعداد أو الحيوانات أو العلاجات). الأفضل تعدّلها من قسم الحلال. تحذفها من المالية بس؟'))return}
     try{await commit(ops);closeSheet();toast('تم الحذف')}catch(x){er.textContent=why(x&&x.code)}
   };
   const c=el('button','save alt','إلغاء');c.type='button';c.onclick=closeSheet;

@@ -1,5 +1,5 @@
 import { H, addDays, alabel, alive, chipsInto, commit, mkSheet, nid, payerList, payerPick, pregOf, today, val } from './herd-core.js';
-import { BOX, CATS, MEM, el, num, splitAmt, store, why } from './partners.js';
+import { BOX, CATS, MEM, el, num, splitAmt, store, why, notice } from './partners.js';
 import { closeSheet, showSheet } from './sheets.js';
 import { openBirth } from './herd-features.js';
 import { openHealth, openWeights } from './herd-ops.js';
@@ -56,16 +56,16 @@ export function applySmart(r){
   setTimeout(()=>{
   if(r.intent==='birth'){
     const ms=r.mother?findAn(r.mother,r.mcolor).filter(a=>a.sex==='أنثى'):[];
-    if(!ms.length){alert('ما لقيت أنثى برقم '+(r.mother||'؟')+'. تأكد من الرقم وجرب مرة ثانية.');return}
+    if(!ms.length){notice('ما لقيت أنثى برقم '+(r.mother||'؟')+'. تأكد من الرقم وجرب مرة ثانية.');return}
     const go=m=>{const pb=pregOf(m.id);const b=pb||{id:nid('b'),femaleId:m.id,maleId:'',date:r.date,expected:r.date,status:'حامل',createdAt:Date.now()};window._pk={kids:r.kids,date:r.date};openBirth(b)};
     ms.length>1?chooseOne('أي أنثى برقم '+r.mother+'؟',ms,go):go(ms[0]);
   }
   else if(r.intent==='weight'){
-    if(!r.pairs.length){alert('ما فهمت الأوزان. مثال: الرأس 41 وزنه 38 كيلو');return}
+    if(!r.pairs.length){notice('ما فهمت الأوزان. مثال: الرأس 41 وزنه 38 كيلو');return}
     const ids=[],pw={},amb=[];r.pairs.forEach(p=>{const l=findAn(p.tag,p.color);if(l.length===1){ids.push(l[0].id);pw[l[0].id]=p.kg}else if(l.length>1){l.forEach(a=>ids.push(a.id));amb.push(p.tag)}});
-    if(!ids.length){alert('ما لقيت الرؤوس برقم '+r.pairs.map(p=>p.tag).join(' و'));return}
+    if(!ids.length){notice('ما لقيت الرؤوس برقم '+r.pairs.map(p=>p.tag).join(' و'));return}
     window._pwt=pw;window._pwd=r.date;openWeights([...new Set(ids)]);window._pwt=null;
-    if(amb.length)setTimeout(()=>alert('فيه أكثر من رأس بنفس الرقم ('+amb.join(' ،')+'). اكتب الوزن للرأس الصحيح بنفسك.'),400);
+    if(amb.length)setTimeout(()=>notice('فيه أكثر من رأس بنفس الرقم ('+amb.join(' ،')+'). اكتب الوزن للرأس الصحيح بنفسك.'),400);
   }
   else if(r.intent==='health'){
     let t='ids',ids=[],gid='';
@@ -147,6 +147,6 @@ export function openSmart(){
     ok.forEach(({l,r})=>{const b=el('button','arow');b.type='button';b.append(el('span',null,l.body),el('small',null,({birth:'مولود',expense:'مصروف',health:'تطعيم/علاج',weight:'وزن'})[r.intent]||''));b.onclick=()=>applySmart(r);q('#ls').append(b)})};
   showSheet(f,true);
 }
-__fx.push(()=>{(function(){const b=el('button','micfab','📋');b.type='button';b.setAttribute('aria-label','إضافة من نص الواتساب');b.onclick=openSmart;document.body.append(b)})();});
+__fx.push(()=>{(function(){const b=el('button','micfab');b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1.2"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2M8 12h8M8 16h5"/></svg>';b.type='button';b.setAttribute('aria-label','إضافة من نص الواتساب');b.onclick=openSmart;document.body.append(b)})();});
 
 export function init_smart_entry() { __fx.forEach(f => f()); }
