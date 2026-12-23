@@ -15,14 +15,12 @@ export function roll(n,wait=0){if(calm()||!n||n.children.length)return;const t=n
 // دخول محتوى الصفحة: القطع ورا بعض، ثم الأرقام والأشرطة
 export function enter(root,wait=0){if(!root||calm())return;const ps=pieces(root);
   ps.forEach(([p,t])=>anim(p,[{opacity:0,translate:'0 56px',scale:'.84'},{opacity:1,offset:.45},{}],580,{delay:wait+t,easing:BOUNCE,fill:'backwards'}));
-  let k=0,g=0;ps.forEach(([p,t])=>{const at=wait+t;
+  let k=0;ps.forEach(([p,t])=>{const at=wait+t;
     [p,...p.querySelectorAll('b,strong,bdi,span,.bv')].forEach(n=>{if(k<14&&!n.children.length&&NUM.test(n.textContent)&&!n.closest('.gtag,.etag,.fab')&&parseFloat(getComputedStyle(n).fontSize)>=20){k++;roll(n,at+80)}});
     [p,...p.querySelectorAll('.fill,.sbar,.split')].forEach(n=>{if(n.matches('.fill,.sbar,.split')){n.style.transformOrigin='100% 50%';anim(n,[{scale:'0 1'},{scale:'1 1'}],850,{delay:at+120,easing:SOFT,fill:'backwards'})}});
-    [p,...p.querySelectorAll('.empty.art')].forEach(n=>{const s=n.matches('.empty.art')&&n.querySelector('svg');if(s)pop(s,at+120)});
-    // وسوم البطاقات تتأرجح وهي داخلة
-    [p,...p.querySelectorAll('.gtag:not(.htg)')].forEach(n=>{if(n.matches('.gtag:not(.htg)')&&g<24){g++;swing(n,at+60,14)}})})}
+    [p,...p.querySelectorAll('.empty.art')].forEach(n=>{const s=n.matches('.empty.art')&&n.querySelector('svg');if(s)pop(s,at+120)});})}
 export const pop=(n,wait=0,from='.2')=>calm()?null:anim(n,[{scale:from,opacity:.2},{}],560,{delay:wait,easing:SPRING,fill:'backwards'});
-// الوسم يتأرجح من فتحته كأنه معلّق، والجرس يهتز
+// الجرس يهتز. الوسوم ثابتة
 export function swing(n,wait=0,deg=20,origin='50% -4px'){if(!n||calm())return;n.style.transformOrigin=origin;anim(n,[0,-1,.7,-.45,.25,-.1,0].map(x=>({rotate:x*deg+'deg'})),1100,{delay:wait,easing:'ease-in-out'})}
 /* الاختيار ينزلق من زر لزر في الشرايط */
 const GRP='.seg,.tabs,.vms',ON='[aria-pressed=true],[aria-selected=true],.vms>.on';

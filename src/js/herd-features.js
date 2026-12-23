@@ -1,4 +1,4 @@
-import { enter, swing } from './live.js';
+import { enter } from './live.js';
 import { svgOf } from './icons.js';
 import { headHero } from './head-hero.js';
 import { openList } from './lists.js';
@@ -394,7 +394,7 @@ export function openAnimalPage(id,tab){
       if(pg.children.length)body.append(pg);else body.append(el('div','empty','ما فيه إنتاج مسجل'));
       const nt=kids.filter(k=>!k.tag&&k.status==='موجود');if(nt.length){body.append(el('div','grp','بدون رقم'));nt.forEach(k=>body.append(kidRow(k)))}}
   };
-  w.append(tb,body);paint();showSheet(f,true);size();nav();swing(f.querySelector('.htg'),260);
+  w.append(tb,body);paint();showSheet(f,true);size();nav();
 }
 
 /* ================= التقارير ================= */

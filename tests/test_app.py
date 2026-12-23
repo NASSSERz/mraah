@@ -555,6 +555,9 @@ def test_live_motion(app):
     seed(app, [X(3, 50)]); assert clean()[1] == 1 and 'علف 3' in app.inner_text('#view .fresh') and app.evaluate("()=>document.querySelector('#tExp').textContent") == '400'
     app.wait_for_timeout(1300); assert app.evaluate("()=>document.querySelectorAll('.rol').length") == 0
     app.evaluate("()=>setSec('flock')"); app.wait_for_timeout(2100)
+    # الوسوم ما لها حركة خاصة فيها
+    assert app.evaluate("()=>{setSec('home');setSec('flock');const h=[...document.querySelectorAll('#hView .gtag')];openAnimalPage('f1');h.push(document.querySelector('#sheet .htg'));return h.length>1&&h.every(t=>!t.getAnimations().length)}")
+    app.evaluate("()=>closeSheet()"); app.wait_for_timeout(2100)
     assert app.evaluate("()=>{renderHerd();return " + N + "}") == 0
     app.emulate_media(reduced_motion='reduce'); app.evaluate("()=>setSec('fin')"); assert app.evaluate("()=>document.querySelectorAll('.rol,.gldi').length") == 0
 
