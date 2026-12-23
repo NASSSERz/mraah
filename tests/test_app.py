@@ -304,6 +304,42 @@ def test_mistyped_name_is_corrected(app):
     assert store(app, 'health')[0]['name'] == 'الجدري'            # نفس اللقاح ينحفظ باسم واحد
 
 
+def _png(rgb, w=900, h=1200):
+    import struct, zlib
+    c = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d))
+    return b'\x89PNG\r\n\x1a\n' + c(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + c(b'IDAT', zlib.compress((b'\0' + bytes(rgb) * w) * h)) + c(b'IEND', b'')
+
+
+def test_medicine_photo(app):
+    """صورة العلبة: تنحفظ مصغّرة مع الدواء، وتطلع في الصيدلية وفي اختيار العلاج، وتعديل الدواء ما يضيّعها، وتنحذف"""
+    seed(app, ANIMALS + PHARM + [['items', 'p2', {'type': 'pharm', 'name': 'بنسلين', 'qty': 1, 'unit': 'علبة', 'createdAt': 2}]])
+    it = lambda i='p1': next(x for x in store(app, 'items') if x['id'] == i)
+    app.evaluate("()=>openItem('pharm',H.it.find(i=>i.id==='p1'))"); app.wait_for_timeout(300)
+    assert 'صوّر العلبة' in app.inner_text('#sheet .mph')
+    app.set_input_files('#sheet .mph input', {'name': 'x.txt', 'mimeType': 'image/png', 'buffer': b'not an image'})
+    app.wait_for_function("()=>document.querySelector('#sheet #er').textContent.includes('الصورة')")
+    app.set_input_files('#sheet .mph input', {'name': 'a.png', 'mimeType': 'image/png', 'buffer': _png((200, 40, 40))})
+    app.click('#sheet #sv'); app.wait_for_timeout(500)                 # الحفظ ينتظر الصورة
+    p = it()['photo']; assert p.startswith('data:image/jpeg') and len(p) < 200000 and it()['qty'] == 3
+    assert app.evaluate("async s=>{const i=new Image();i.src=s;await i.decode();return Math.max(i.width,i.height)}", p) == 640
+    # التعديل العادي يخليها
+    app.evaluate("()=>openItem('pharm',H.it.find(i=>i.id==='p1'))"); app.wait_for_timeout(300); assert app.locator('#sheet .mpb img').count() == 1
+    app.fill('#sheet #qt', '7'); app.click('#sheet #sv'); app.wait_for_timeout(300); assert it()['photo'] == p and it()['qty'] == 7
+    # الصيدلية: صورة مصغرة تكبر بالضغط
+    app.evaluate("()=>{setSec('more');HS.mk='pharm';openCat2('more')}"); app.wait_for_timeout(500); assert app.locator('#hView .ic.pic img').count() == 1
+    app.click('#hView .ic.pic'); assert app.locator('.lsw .bigpic').count() == 1 and app.inner_text('.lsw .lsx') == 'إغلاق' and not app.is_visible('#ov')
+    app.click('.lsw .lsx'); app.wait_for_timeout(350)
+    # اختيار العلاج: الصورة جنب الاسم، وبعد الاختيار تحت الخانة. والمرض ما له صور
+    _open_health(app); _set(app, 'kdF', 'علاج'); app.click('#sheet .npk')
+    r = app.locator('.lsw:not(.bye) .lsr'); assert r.filter(has_text='أوكسي').locator('.lsi.pic img').count() == 1
+    assert app.locator('.lsw:not(.bye) .lsi.pic').count() == 1 and r.filter(has_text='بنسلين').locator('.lsi svg').count() == 1
+    _row(app, 'أوكسي تتراسيكلين'); assert app.locator('#sheet .tpic img').count() == 1 and 'في صيدليتك' in app.inner_text('#sheet .vwn.hasp')
+    _set(app, 'kdF', 'تطعيم'); assert app.locator('#sheet .tpic').count() == 0
+    app.evaluate("()=>closeSheet()"); app.wait_for_timeout(350)
+    app.evaluate("()=>openItem('pharm',H.it.find(i=>i.id==='p1'))"); app.wait_for_timeout(300)
+    app.locator('#sheet .mpr .chip', has_text='حذف').click(); app.click('#sheet #sv'); app.wait_for_timeout(300); assert not it().get('photo') and it()['qty'] == 7
+
+
 def test_picker_sorted_by_tag(app):
     seed(app, [['animals', f'a{t}', {'tag': str(t), 'sex': 'ذكر', 'status': 'موجود', 'createdAt': i}] for i, t in enumerate([14, 86, 12, 101])])
     app.evaluate("()=>openHealth()"); app.wait_for_timeout(200)

@@ -4,7 +4,8 @@ import { H, SXI, addDays, aById, alabel, alive, breedList, byTag, gname, nDay, p
 import { openBr } from './herd-features.js';
 import { amon, dstr, nursList } from './herd-ui.js';
 import { leave } from './motion.js';
-import { canon, namePick, nrm, pharmOf, qf, stockOps } from './names.js';
+import { svgOf } from './icons.js';
+import { canon, namePick, nrm, pharmOf, picImg, qf, stockOps } from './names.js';
 
 /* ================= قوائم الاختيار: كل خانة سطر، تضغطه وتطلع لك قائمة ================= */
 let listEnd=null;
@@ -26,7 +27,8 @@ export function openList({title,items,multi,many,menu,info,sel=[],all,make,searc
   listEnd=end;x.onclick=()=>end();w.onclick=e=>{if(e.target===w)end()};
   let q=null;if(search||make||items.length>9){q=el('input','lsq');q.type='text';q.autocomplete='off';q.placeholder=typeof search==='string'?search:'ابحث';q.setAttribute('aria-label',q.placeholder);b.append(q)}
   const okb=el('button','save');okb.type='button';okb.onclick=()=>end([...cur]);
-  const row=(it,on,fn)=>{const r=el('button','lsr'+(it.make?' mk':'')+(it.cls?' '+it.cls:''));r.type='button';if(menu&&it.on===undefined);else r.setAttribute('aria-pressed',String(menu?it.on:on));if(it.icon){const c=el('span','lsi');c.innerHTML=it.icon;r.append(c)}if(it.dot){const d=el('i','cdot');d.style.background=it.dot;r.append(d)}const t=el('span','lst');t.append(el('b',null,it.label));if(it.sub)t.append(el('small',null,it.sub));r.append(t);if(it.bad)r.append(el('span','lsbd',it.bad));if(!menu)r.append(el('i','lsc'));else if(it.on!==undefined)r.append(el('i','lsw2'));r.onclick=fn;box.append(r)};
+  const pics=items.some(i=>i.img); // إذا فيه صور، كل سطر ياخذ مكان الصورة عشان الأسماء تتساوى
+  const row=(it,on,fn)=>{const r=el('button','lsr'+(it.make?' mk':'')+(it.cls?' '+it.cls:''));r.type='button';if(menu&&it.on===undefined);else r.setAttribute('aria-pressed',String(menu?it.on:on));if(it.icon){const c=el('span','lsi');c.innerHTML=it.icon;r.append(c)}else if(pics&&!it.make){const c=el('span','lsi '+(it.img?'pic':'nop'));if(it.img)c.append(picImg(it.img));else c.innerHTML=svgOf('pill',20);r.append(c)}if(it.dot){const d=el('i','cdot');d.style.background=it.dot;r.append(d)}const t=el('span','lst');t.append(el('b',null,it.label));if(it.sub)t.append(el('small',null,it.sub));r.append(t);if(it.bad)r.append(el('span','lsbd',it.bad));if(!menu)r.append(el('i','lsc'));else if(it.on!==undefined)r.append(el('i','lsw2'));r.onclick=fn;box.append(r)};
   if(info){const d=el('div','lsk');info.forEach(([k,v])=>{const r=el('div','kv');r.append(el('span',null,k),el('strong',null,v));d.append(r)});b.append(d)}
   const paint=()=>{box.replaceChildren();const s=q?q.value.trim():'',k=nrm(s),ls=k?items.filter(i=>nrm(i.label+' '+(i.sub||'')+' '+(i.key||'')).includes(k)):items;
     if(s&&make)make(s).forEach(i=>row({...i,make:true},false,()=>end(i.id)));

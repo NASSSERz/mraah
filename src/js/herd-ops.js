@@ -3,7 +3,7 @@ import { svgOf } from './icons.js';
 import { H, HKI, HKINDS, HS, SXI, aById, addDays, alabel, alive, breedList, chipRow, chipsInto, commit, dayDiff, emptyArt, gById, groupChips, lastWeights, mkSheet, nDay, nid, payerList, payerPick, openWean, pregOf, spArt, spOf, spPick, targetLabel, today, val, weanLeft } from './herd-core.js';
 import { vOf, vState, vWarn, vaccProgram } from './vaccines.js';
 import { openBatch } from './batch.js';
-import { canon, namePick, qf, stockOps, usedTxt } from './names.js';
+import { canon, namePick, photoField, picBtn, picOf, qf, stockOps, usedTxt } from './names.js';
 import { breedPick, doseField, doseTxt, headField, headsField, heldTxt, listField, moreMeds, openList, wdField, wdPenWarn, wdWarn, whoField } from './lists.js';
 import { BOX, S, el, fmt, isPhone, nHd, num, splitAmt, store, toast, why, ask, notice } from './partners.js';
 import { closeSheet, nextSheet, showSheet } from './sheets.js';
@@ -387,14 +387,15 @@ export function openItem(type,edit,preId){
   const T=ITY[type],st={payer:''};
   const f=mkSheet(edit?'تعديل':'إضافة '+T[2],type==='note'?`
 <label for="tx">الملاحظة</label><textarea class="hsr" id="tx" rows="4" style="min-height:100px"></textarea><label>على رأس معيّن؟ <small>(اختياري)</small></label><div id="pkb"></div>
-<label for="dt">التاريخ</label><input id="dt" type="date"><div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>${edit?'<button class="save alt" id="dl" type="button" style="color:var(--bad)">حذف</button>':''}`:`
+<label for="dt">التاريخ</label><input id="dt" type="date"><div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>${edit?'<button class="save alt" id="dl" type="button" style="color:var(--bad)">حذف</button>':''}`:`${type==='pharm'?'<div class="mph" id="ph"></div>':''}
 <label for="nm">الاسم</label><input id="nm" type="text" size="1" placeholder="${type==='pharm'?'مثال: بنسلين، إيفرمكتين':'مثال: مغذي، ماكينة تبريد'}">
 <div class="row2"><div><label for="qt">${type==='pharm'?'الكمية المتوفرة':'العدد'}</label><input id="qt" type="text" inputmode="decimal" size="1"></div><div><label for="un">${type==='pharm'?'الوحدة':'القيمة'}</label><input id="un" type="text" size="1" ${type==='pharm'?'placeholder="علبة / مل"':'inputmode="decimal"'}></div></div>
-${type==='pharm'?'<label for="pk">العلبة فيها كم مل؟ <small>(اختياري، عشان ينحسب الخصم بالجرعة)</small></label><input id="pk" type="text" inputmode="decimal" size="1" placeholder="مثال: 100"><label for="ex">تاريخ الانتهاء</label><input id="ex" type="date">':''}
+${type==='pharm'?'<label for="pk">العلبة فيها كم مل؟ <small>(اختياري، لحساب الجرعة)</small></label><input id="pk" type="text" inputmode="decimal" size="1" placeholder="مثال: 100"><label for="ex">تاريخ الانتهاء</label><input id="ex" type="date">':''}
 <label for="dt">${type==='pharm'?'تاريخ الشراء':'تاريخ الشراء'}</label><input id="dt" type="date">
-<label for="co">${edit?'':'سعر الشراء '}<small>${edit?'':'(اختياري، يضاف مصروف في المالية)'}</small></label>${edit?'':'<input id="co" class="big-in" style="font-size:calc(20px*var(--fs,1))!important" type="text" inputmode="decimal" placeholder="0" size="1"><div id="pyb"><label>مين دفع؟</label><div class="chips" id="py"></div></div>'}
+${edit?'':'<label for="co">سعر الشراء <small>(اختياري، يضاف مصروف في المالية)</small></label><input id="co" class="big-in" style="font-size:calc(20px*var(--fs,1))!important" type="text" inputmode="decimal" placeholder="0" size="1"><div id="pyb"><label>مين دفع؟</label><div class="chips" id="py"></div></div>'}
 <div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>${edit?'<button class="save alt" id="dl" type="button" style="color:var(--bad)">حذف</button>':''}`);
   const q=x=>f.querySelector(x);q('#dt').value=edit?edit.date||today():today();
+  const pf=type==='pharm'?photoField(q('#ph'),edit&&edit.photo,()=>q('#nm').value.trim(),t=>{q('#er').textContent=t}):null;
   const sel=new Set(edit&&edit.animalId?[edit.animalId]:(preId?[preId]:[]));
   if(type==='note'){q('#tx').value=edit?edit.text||'':'';const hs=alive(),a0=aById([...sel][0]);if(a0&&!hs.includes(a0))hs.push(a0);headField(q('#pkb'),'الرأس',hs,()=>[...sel][0]||'',v=>{sel.clear();if(v)sel.add(v)},'بدون رأس')}
   else{q('#nm').value=edit?edit.name||'':'';q('#qt').value=edit?(edit.qty?qf(edit.qty):''):'';q('#un').value=edit?(type==='pharm'?edit.unit||'':edit.value||''):'';if(type==='pharm')q('#ex').value=edit?edit.expiry||'':'';if(type==='pharm')q('#pk').value=edit&&edit.pack?qf(edit.pack):'';
@@ -403,7 +404,7 @@ ${type==='pharm'?'<label for="pk">العلبة فيها كم مل؟ <small>(اخ
     if(type==='note'){const tx=val(f,'#tx');if(!tx){er.textContent='اكتب الملاحظة.';return}rec={type,text:tx,date,animalId:[...sel][0]||'',pinned:!!(edit&&edit.pinned),createdAt:edit?edit.createdAt||now:now}}
     else{const nm=val(f,'#nm');if(!nm){er.textContent='اكتب الاسم.';return}const cost=edit?0:(num(q('#co').value)||0);if(cost>0&&!st.payer){er.textContent='اختر مين دفع.';return}
       rec={type,name:nm,qty:num(q('#qt').value)||0,date,createdAt:edit?edit.createdAt||now:now,expIds:edit?edit.expIds||[]:[]};
-      if(type==='pharm'){rec.unit=val(f,'#un');rec.expiry=q('#ex').value||'';rec.pack=num(q('#pk').value)||0}else rec.value=num(q('#un').value)||0;
+      if(type==='pharm'){rec.unit=val(f,'#un');rec.expiry=q('#ex').value||'';rec.pack=num(q('#pk').value)||0;q('#sv').disabled=true;const p=await pf.read();q('#sv').disabled=false;if(er.textContent)return;if(p)rec.photo=p}else rec.value=num(q('#un').value)||0;
       if(cost>0)payerList(st.payer).forEach((p,i,a)=>{const eid=nid('x')+i;rec.expIds.push(eid);ops.push(['expenses',eid,{date,desc:(type==='pharm'?'شراء دواء ':'شراء ')+nm,amount:splitAmt(cost,a)[i],payer:p,...(a.length>1?{grp:'g'+now.toString(36)+'h'}:{}),category:type==='pharm'?'علاجات وبيطري':'معدات وأجهزة',createdAt:now+i,src:'herd',itemId:id}])})}
     ops.push(['items',id,rec]);q('#sv').disabled=true;try{await commit(ops);closeSheet()}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
   if(edit)q('#dl').onclick=async()=>{if(!await ask('حذف؟'))return;const ops=[['items',edit.id,null]];
@@ -420,7 +421,7 @@ export function moreView(){
   const arr=H.it.filter(i=>i.type===type).sort((a,b)=>type==='pharm'?(a.expiry||'9').localeCompare(b.expiry||'9'):(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
   if(type==='asset'&&arr.length)v.append(el('div','grp',arr.length+' أصل، القيمة '+fmt(arr.reduce((s,i)=>s+(+i.value||0)*(+i.qty||1),0))));
   if(!arr.length){v.append(el('div','empty','ما فيه شي مسجل.'));return v}
-  arr.forEach(i=>{const r=el('div','row');r.append(el('div','ic',T[0]));const mn=el('button','main');mn.type='button';
+  arr.forEach(i=>{const r=el('div','row');const pic=type==='pharm'&&picOf(i);r.append(pic?picBtn(pic,i.name,'ic pic'):el('div','ic',T[0]));const mn=el('button','main');mn.type='button';
     if(type==='note'){const a=i.animalId?aById(i.animalId):null;mn.append(el('div','d',i.text),el('div','m',dstr(i.date)+(a?'، '+alabel(a):'')))}
     else{mn.append(el('div','d',i.name));const m=el('div','m');
       if(type==='pharm'){const d=i.expiry?dayDiff(today(),i.expiry):null;m.append(document.createTextNode(qf(i.qty)+' '+(i.unit||'')));if(d!==null)m.append(el('span','tag '+(d<0?'bad':d<=60?'warn':'ok'),d<0?'منتهي':d<=60?'ينتهي بعد '+nDay(d):'ينتهي '+dstr(i.expiry)))}
