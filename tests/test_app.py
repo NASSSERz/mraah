@@ -310,6 +310,28 @@ def _png(rgb, w=900, h=1200):
     return b'\x89PNG\r\n\x1a\n' + c(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + c(b'IDAT', zlib.compress((b'\0' + bytes(rgb) * w) * h)) + c(b'IEND', b'')
 
 
+def test_header_stays_during_motion(app):
+    """العنوان المثبت ما يتحرك من مكانه وقت الانتقال بين الأقسام (كان ينزل على بطاقة الرصيد ثم ينط فوق)"""
+    seed(app, ANIMALS)
+    JS = """async s=>{const h=()=>[...document.querySelectorAll('.topbar')].find(x=>x.offsetHeight),out=[];setSec(s);
+      for(let i=0;i<14;i++){out.push(Math.round(h().getBoundingClientRect().top));await new Promise(r=>setTimeout(r,60))}return out}"""
+    for s in ['fin', 'home', 'fin', 'flock', 'more', 'fin']:
+        assert set(app.evaluate(JS, s)) == {0}, s
+
+
+def test_splash_until_data(app):
+    """شاشة البداية تبقى لين توصل البيانات، وما تعلق لو تأخرت"""
+    on = "()=>document.querySelector('#login').classList.contains('on')"
+    app.evaluate("""()=>{const real=fs.collection.bind(fs),subs=[];window.__go=()=>subs.forEach(f=>f());stopData();setSec('home');
+      fs.collection=c=>c!=='farms'?real(c):{doc:id=>({onSnapshot:f=>{setTimeout(()=>f({id,exists:true,data:()=>({name:'مراح',memberUids:['u1'],members:{}})}),5);return()=>{}},
+        collection:k=>({onSnapshot:f=>{subs.push(()=>f({docs:[]}));return()=>{}}})})};
+      Object.defineProperty(auth,'currentUser',{configurable:true,get:()=>({uid:'u1'})});
+      document.querySelector('#login').classList.add('on');openFarm('f1')}""")
+    app.wait_for_timeout(500); assert app.evaluate(on)
+    app.evaluate("()=>__go()"); app.wait_for_timeout(700); assert not app.evaluate(on) and 'جارٍ' not in app.inner_text('#hView')
+    app.evaluate("()=>{stopData();document.querySelector('#login').classList.add('on');openFarm('f1')}"); app.wait_for_timeout(3200); assert not app.evaluate(on)
+
+
 def test_medicine_photo(app):
     """صورة العلبة: تنحفظ مصغّرة مع الدواء، وتطلع في الصيدلية وفي اختيار العلاج، وتعديل الدواء ما يضيّعها، وتنحذف"""
     seed(app, ANIMALS + PHARM + [['items', 'p2', {'type': 'pharm', 'name': 'بنسلين', 'qty': 1, 'unit': 'علبة', 'createdAt': 2}]])

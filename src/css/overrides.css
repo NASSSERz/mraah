@@ -985,3 +985,16 @@ select{max-width:100%}
 #hView .row .ic.pic{width:52px!important;height:52px!important;min-width:52px!important;padding:0;border:0;border-radius:14px!important;overflow:hidden;cursor:zoom-in}
 .bigpic{display:block;width:100%;max-height:64vh;object-fit:contain;border-radius:18px;background:var(--bg)}
 .lsi.nop{width:52px;height:52px;border-radius:14px}:root:not(#z):not(#zz):not(#zzz) .mpr .chip{min-height:44px;border:0;border-radius:999px;background:var(--bg)!important;box-shadow:none;font-size:calc(15px*var(--fs,1))}
+/* الرقم وهو يتحرك ياخذ نفس خط مكانه */
+:root:not(#z):not(#zz):not(#zzz):not(#zzzz) :is(.rol,.rol>span){font:inherit!important;color:inherit!important;letter-spacing:inherit!important;margin:0!important;padding:0!important;background:none!important;border:0!important}
+/* ===== شاشة البداية والدخول في الوضع الغامق ===== */
+:root:not(#z):not(#zz)[data-theme=dark] #login{--lac:#78B9A8;background-color:#171715!important;background-image:radial-gradient(110% 45% at 50% 100%,#1E2A26 0%,rgba(30,42,38,0) 70%)!important}
+:root:not(#z):not(#zz)[data-theme=dark] #login .wimg img{content:url("/wordmark-dark.png")}
+:root:not(#z):not(#zz)[data-theme=dark] #login .emb{border-color:#2C2C28!important;box-shadow:none!important}
+:root:not(#z):not(#zz)[data-theme=dark] #login :is(p,.ldp,.alt){color:var(--mute)!important}
+:root:not(#z):not(#zz)[data-theme=dark] #login .spn{border-color:#2F3E39;border-top-color:#78B9A8}
+:root:not(#z):not(#zz)[data-theme=dark] #login h2:not(.wm){color:var(--ink)!important}
+:root:not(#z):not(#zz):not(#zzz)[data-theme=dark] #login :is(.fld,.fl){background:#22221F!important;border-color:#33332F!important;color:var(--ink)!important}
+:root:not(#z):not(#zz):not(#zzz)[data-theme=dark] #login .fld~.fld{border-top-color:#33332F!important}
+:root:not(#z):not(#zz):not(#zzz):not(#zzzz)[data-theme=dark] #login .fld input{color:var(--ink)!important}
+:root:not(#z):not(#zz):not(#zzz)[data-theme=dark] #login .lnk{color:var(--accT)!important}

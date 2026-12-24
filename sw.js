@@ -1,4 +1,4 @@
-const C='maraah-app-v169';
+const C='maraah-app-v170';
 // مكتبات Firebase نحفظها من أول زيارة عشان التطبيق يفتح بدون شبكة
 const LIBS=['app','auth','firestore'].map(n=>'https://www.gstatic.com/firebasejs/10.12.2/firebase-'+n+'-compat.js');
 // نطلب الملفات الخارجية بوضع cors: بدونه الرد يكون معتم (ok=false) وما ينحفظ
@@ -14,6 +14,8 @@ self.addEventListener('fetch',e=>{
   const net=()=>(same?fetch(u.href,{cache:'no-store',credentials:'same-origin'}):ext(u.href)).then(res=>{if(res&&res.ok){const c=res.clone();e.waitUntil(caches.open(C).then(k=>k.put(r,c)).catch(()=>{}))}return res});
   // ملفات اسمها يتغير مع كل نسخة (assets) والمكتبات والخطوط: من المحفوظ على طول
   if(!same||/\/assets\//.test(u.pathname)){e.respondWith(find(r).then(m=>m||net()));return}
+  // الشعار والصور: من المحفوظ على طول عشان شاشة البداية ما تطلع ناقصة، ونحدّثها ورا
+  if(/\.(png|jpg)$/.test(u.pathname)){e.respondWith(find(r).then(m=>{const n=net();if(m){e.waitUntil(n.catch(()=>{}));return m}return n}));return}
   // الباقي: الشبكة أولاً، وإذا تأخرت أكثر من 3 ثواني نعرض النسخة المحفوظة
   const n=net();n.catch(()=>{});
   const slow=new Promise(ok=>setTimeout(ok,3000)).then(()=>find(r)).then(m=>m||n);
