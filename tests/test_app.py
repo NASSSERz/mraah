@@ -909,3 +909,11 @@ def test_smart_page_separate(app):
     t=app.evaluate("()=>{const v=smartPage();const i=v.querySelector('input');i.value='14';i.oninput();return v.textContent}")
     assert 'ملف الراس' in t
     assert 'ss' in app.evaluate("()=>Object.keys(EXTRA)")
+def test_smart_button_on_herd_home(app):
+    seed(app,[['animals','a1',{'tag':'14','sex':'أنثى','status':'موجود','createdAt':1}]])
+    app.evaluate("()=>setSec('herd')");app.wait_for_timeout(800)
+    b=[x for x in app.query_selector_all('.bigbtn') if 'البحث الذكي' in x.inner_text()]
+    assert len(b)==1
+    b[0].click();app.wait_for_timeout(600)
+    app.fill('input[type=search]','14');app.wait_for_timeout(300)
+    assert 'ملف الراس' in app.evaluate("()=>document.body.innerText")

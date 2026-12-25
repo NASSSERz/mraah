@@ -9,7 +9,7 @@ import { openVacc, vAlerts } from './vaccines.js';
 import { headField, heldBy, heldTxt, listField } from './lists.js';
 import { needXlsx } from './export.js';
 import { rise } from './motion.js';
-import { HCATS, ageClass, amon, births, donut, dstr, openBell, openCat, renderHerd, setSec, shrink, tcol } from './herd-ui.js';
+import { HCATS, ageClass, amon, births, donut, dstr, openBell, openCat, openCat2, renderHerd, setSec, shrink, tcol } from './herd-ui.js';
 import { doneHealth, openAnimal, openHealth, openItem, openSick, openWeights, summaryReport } from './herd-ops.js';
 import { colorChips, feedItems, feedLow, feedQty, openFeedItem } from './herd-extra.js';
 import { saveFile } from './finance-view.js';
@@ -170,7 +170,7 @@ export function statCards(){
 export const HGR=[
  ['يحتاج متابعة',['near','wean','vacc','sick','mated','nopush']],
  ['القطيع',['fem','mal','lamb','push','nurs','twin','unp','fat','pens']],
- ['السجلات',['ss','mate','prev','chk','wts','dead','reps']]];
+ ['السجلات',['mate','prev','chk','wts','dead','reps']]];
 export function homePage(){
   const v=el('div');HS.hb=HS.hb||'all';HS.hsp=HS.hsp||'all';
   const wrap=el('section','hwrap');
@@ -191,10 +191,11 @@ export function homePage(){
    car.addEventListener('touchcancel',()=>{if(drag)goC(ci);drag=null},{passive:true});
    requestAnimationFrame(()=>requestAnimationFrame(()=>goC(0,false)));addEventListener('resize',()=>car.isConnected&&goC(ci,false))}
   wrap.append(car,dots);v.append(wrap);
+  {const sb=el('button','bigbtn','🔎 البحث الذكي: اكتب رقم الراس يطلع ملفها كامل');sb.type='button';sb.onclick=()=>openCat2('ss');v.append(sb)}
   const s=el('div','hsch');const si=document.createElement('input');si.type='search';si.placeholder='ابحث برقم أو كلمة دلالية';si.setAttribute('enterkeyhint','search');const sb=el('button','hsgo');sb.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';sb.type='button';sb.setAttribute('aria-label','بحث');const go=()=>{HS.q=si.value.trim();setSec('flock')};sb.onclick=go;si.onkeydown=e=>{if(e.key==='Enter')go()};s.append(sb,si);v.append(s);
   // المربعات ثلاث مجموعات، وأي مربع جديد ما له مجموعة يطلع في السجلات
   const inG=new Set(HGR.flatMap(x=>x[1]));HGR.forEach(([gt,ks],gi)=>{v.append(el('h2','hsec',gt));
-   const g=el('div','cats hcats');[...ks,...(gi===HGR.length-1?HCATS.map(c=>c[0]).filter(k=>!inG.has(k)):[])].map(k=>HCATS.find(c=>c[0]===k)).forEach(([k,,t,cnt])=>{const b=el('button','cat');b.type='button';b.dataset.g=TGRP[k]||'herd';const n=cnt();const top=el('div','ct');const i=el('span','cic');i.innerHTML=tIcon(k);top.append(i);const c=el('b','cn',n?String(n):k==='mate'||k==='reps'?'':'—');if(!n)c.classList.add('z');top.append(c);b.append(top,el('span','cl',t));b.onclick=()=>openCat(k);g.append(b)});v.append(g)});
+   const g=el('div','cats hcats');[...ks,...(gi===HGR.length-1?HCATS.map(c=>c[0]).filter(k=>!inG.has(k)&&k!=='ss'):[])].map(k=>HCATS.find(c=>c[0]===k)).forEach(([k,,t,cnt])=>{const b=el('button','cat');b.type='button';b.dataset.g=TGRP[k]||'herd';const n=cnt();const top=el('div','ct');const i=el('span','cic');i.innerHTML=tIcon(k);top.append(i);const c=el('b','cn',n?String(n):k==='mate'||k==='reps'?'':'—');if(!n)c.classList.add('z');top.append(c);b.append(top,el('span','cl',t));b.onclick=()=>openCat(k);g.append(b)});v.append(g)});
   // تنبيه مختصر فوق الصفحة بدل قائمة التنبيهات تحت (القائمة كاملة في الجرس)
   const al=herdAlerts();if(al.length){const a=al[0],bn=el('button','abn'+(a.d<0&&a.k!=='m'?' late':''));bn.type='button';
     const tx=el('span','abt');tx.append(el('b',null,a.t),el('small',null,a.s));bn.append(el('span','abi',a.ic),tx);
