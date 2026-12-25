@@ -194,7 +194,7 @@ def test_vaccine_calendar(app):
     seed(app, ANIMALS + [H('h1', '2026-04-05', 'الطاعون', '2026-10-05'), H('h2', '2026-10-01', 'الجدري', '2026-11-20'), H('h3', '2026-05-01', 'حمى قلاعية', '2026-10-20'),
                          H('h4', '2026-05-02', 'التسمم المعوي', '2026-10-21', nextDone=True), H('h5', '2026-10-02', 'دواء', '', kind='علاج')])
     app.evaluate("()=>{setSec('home');openCat('vacc')}"); app.wait_for_timeout(200)
-    marks = lambda: app.evaluate("()=>Object.fromEntries([...document.querySelectorAll('.vcd')].filter(x=>x.querySelector('u')).map(x=>[x.dataset.d,[...x.querySelectorAll('u')].map(u=>u.className).join()]))")
+    marks = lambda: app.evaluate("()=>Object.fromEntries([...document.querySelectorAll('.vcd')].filter(x=>x.querySelector('.vic')).map(x=>[x.dataset.d,x.querySelector('.vic').className.replace('vic ','')]))")
     assert marks() == {'2026-10-01': 'done', '2026-10-05': 'late', '2026-10-20': 'due'}
     assert app.locator('.vcd').count() == 31 and 'الجدري' in app.inner_text('.vcs')
     app.click('[aria-label="الشهر التالي"]'); assert marks() == {'2026-11-20': 'due'} and app.locator('.vcd').count() == 30

@@ -3,6 +3,7 @@ import { H, addDays, dayDiff, nDay, targetLabel, today } from './herd-core.js';
 import { HJ, dstr, hjf } from './herd-ui.js';
 import { doneHealth, openHealth } from './herd-ops.js';
 import { VPROG, vWins } from './vprog.js';
+import { svgOf } from './icons.js';
 
 /* ================= تقويم التطعيمات: شهر كامل، المسجل والموعد القادم. عرض بس، ما يحفظ شي ================= */
 let CM='',CS=''; // يوم داخل الشهر المعروض، واليوم المختار
@@ -20,12 +21,17 @@ export function vaccCalendar(sheep){
   const c=el('section','card2 vcal');if(!CM){CM=CS=today()}
   const go=i=>{CM=i;const r=calRange(i),t=today();CS=t>=r.a&&t<=r.b?t:'';paint()};
   const paint=()=>{c.replaceChildren();const {a,b}=calRange(CM),t=today(),ev=calDays(a,b);
+    c.classList.add('wall');const left=Object.entries(ev).reduce((n,[,L])=>n+L.filter(e=>e.s!=='done').length,0),late=Object.values(ev).reduce((n,L)=>n+L.filter(e=>e.s==='late').length,0);
+    const sm=el('div','vsum');sm.append(el('strong',null,String(left)),el('small',null,left?'موعد تطعيم باقي هالشهر'+(late?'، منها '+late+' متأخر':''):'ما فيه مواعيد باقية هالشهر'));c.append(sm);
+    const rg=el('div','vring');for(let i=0;i<12;i++)rg.append(el('i'));c.append(rg);
     const hd=el('div','vch'),pv=btn('vcn','الشهر السابق',()=>go(addDays(a,-1))),nx=btn('vcn','الشهر التالي',()=>go(addDays(b,1)));pv.innerHTML=ar('m9 6 6 6-6 6');nx.innerHTML=ar('m15 6-6 6 6 6');
     const tt=el('h2',null,title(a));tt.setAttribute('aria-live','polite');hd.append(pv,tt,nx);
     if(t<a||t>b){const n=btn('vct','رجوع لهذا الشهر',()=>go(t));n.textContent='اليوم';hd.append(n)}c.append(hd);
     const g=el('div','vcg');DN.forEach(n=>g.append(el('small',null,n)));for(let i=wd(a);i>0;i--)g.append(el('span'));
     for(let d=a;d<=b;d=addDays(d,1)){const l=ev[d]||[],k=d,x=btn('vcd'+(d===t?' tod':''),dstr(d)+(l.length?'، '+l.map(e=>(e.h.name||'تطعيم')+' '+(e.s==='done'?'مسجل':e.s==='late'?'متأخر':'موعد')).join('، '):''),()=>{CS=k;paint();const y=c.querySelector('.vcd[data-d="'+k+'"]');y&&y.focus({preventScroll:true})});
-      x.dataset.d=d;x.setAttribute('aria-pressed',String(d===CS));x.append(el('b',null,String(dnum(d))));const p=el('i');['late','due','done'].forEach(s=>{if(l.some(e=>e.s===s))p.append(el('u',s))});x.append(p);g.append(x)}
+      x.dataset.d=d;x.setAttribute('aria-pressed',String(d===CS));
+      if(l.length){const st=['late','due','done'].find(s=>l.some(e=>e.s===s)),ic=el('span','vic '+st),bd=el('em',null,String(dnum(d)));ic.innerHTML=svgOf('syringe',20);ic.append(bd);if(l.length>1)ic.append(el('sup',null,String(l.length)));x.classList.add('has');x.append(ic)}
+      else x.append(el('b',null,String(dnum(d))));g.append(x)}
     c.append(g);
     const lg=el('div','vcl');[['done','مسجل'],['due','موعد قادم'],['late','متأخر']].forEach(([s,n])=>{const x=el('span');x.append(el('u',s),document.createTextNode(n));lg.append(x)});c.append(lg);
     if(sheep){const m=VPROG.filter(v=>vWins(v,a).some(w=>w.a<=b&&w.b>=a)).map(v=>v.n);if(m.length){const s=el('p','vcs');s.append(el('b',null,'وقتها هالشهر: '),document.createTextNode(m.join('، ')));c.append(s)}}

@@ -45,7 +45,6 @@ export const HCATS=[
  ['fat','⚖','تسمين',()=>fatList().length,{list:()=>fatList(),note:'الرؤوس اللي حظيرتها اسمها فيه كلمة "تسمين".'}],
  ['wts','⚖','الأوزان',()=>H.wt.length,{view:()=>weightView()}],
  ['pens','🏚','الحظائر',()=>H.gr.length,{act:()=>openGroups()}],
- ['ss','🔎','البحث الذكي',()=>0,{act:()=>openCat2('ss')}],
  ['reps','📊','التقارير',()=>0,{act:()=>openCat2('rep')}],
 ];
 export function adults(sx){return alive().filter(a=>inSp(a)&&a.sex===sx&&!(amon(a.birth)!==null&&amon(a.birth)<6))}
