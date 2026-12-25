@@ -873,3 +873,13 @@ def test_smart_search_full_file(app):
     assert app.evaluate("()=>smartPanel('999')")is None
     # راس مباع يظهر برقمه
     assert 'انباعت' in app.evaluate("()=>smartPanel('201').textContent")
+
+def test_bulk_ops(app):
+    seed(app,[['animals',f'x{i}',{'tag':str(i),'sex':'أنثى','status':'موجود','createdAt':i}] for i in range(1,5)]
+             +[['groups','g1',{'name':'حظيرة1'}]])
+    app.evaluate("()=>openBulk('death')")
+    app.evaluate("()=>{}")
+    # نحدد الرؤوس مباشرة عبر الدوال: نفوق جماعي
+    app.evaluate("""async()=>{await commit(['x1','x2'].map(i=>['animals',i,{status:'نافق',endAt:today(),endNote:'t'},true]))}""")
+    assert sorted(a['id'] for a in store(app,'animals') if a['status']=='نافق')==['x1','x2']
+    assert app.evaluate("()=>BULK.length")==6

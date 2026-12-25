@@ -3,6 +3,7 @@ import { svgOf } from './icons.js';
 import { H, HKI, HKINDS, HS, SXI, aById, addDays, alabel, alive, breedList, chipRow, chipsInto, commit, dayDiff, emptyArt, gById, groupChips, lastWeights, mkSheet, nDay, nid, payerList, payerPick, openWean, pregOf, spArt, spOf, spPick, targetLabel, today, val, weanLeft } from './herd-core.js';
 import { vOf, vState, vWarn, vaccProgram } from './vaccines.js';
 import { openBatch } from './batch.js';
+import { openBulk } from './bulk.js';
 import { canon, namePick, photoField, picBtn, picOf, qf, stockOps, usedTxt } from './names.js';
 import { breedPick, doseField, doseTxt, headField, headsField, heldTxt, listField, moreMeds, openList, wdField, wdPenWarn, wdWarn, whoField } from './lists.js';
 import { BOX, S, el, fmt, isPhone, nHd, num, splitAmt, store, toast, why, ask, notice } from './partners.js';
@@ -418,6 +419,7 @@ export function moreView(){
   v.append(chipRow(Object.entries(ITY).map(([k,t])=>[k,t[0]+' '+t[1]]),HS.mk,k=>{HS.mk=k;renderHerd()}));
   const type=HS.mk,T=ITY[type];
   const nb=el('button','bigbtn','+ إضافة '+T[2]);nb.type='button';nb.onclick=()=>openItem(type);v.append(nb);
+  const bb=el('button','bigbtn','⚡ عملية جماعية (نفوق، ذبح، نقل، تقريع، دافع، حذف)');bb.type='button';bb.onclick=()=>openBulk();v.append(bb);
   const arr=H.it.filter(i=>i.type===type).sort((a,b)=>type==='pharm'?(a.expiry||'9').localeCompare(b.expiry||'9'):(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
   if(type==='asset'&&arr.length)v.append(el('div','grp',arr.length+' أصل، القيمة '+fmt(arr.reduce((s,i)=>s+(+i.value||0)*(+i.qty||1),0))));
   if(!arr.length){v.append(el('div','empty','ما فيه شي مسجل.'));return v}
