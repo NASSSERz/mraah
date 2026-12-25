@@ -199,3 +199,17 @@ export function sireReport() {
   });
   showSheet(f);
 }
+
+// صفحة البحث الذكي المستقلة (داخل الحلال): رقم الراس يطلع ملفها الكامل، وما تختلط مع قائمة القطيع
+export function smartPage() {
+  const v = el('div'), bar = el('div', 'hsch gsr'); bar.style.display = 'flex';
+  const i = document.createElement('input'); i.type = 'search'; i.placeholder = 'اكتب رقم الراس أو اسمه'; i.inputMode = 'search'; i.autocomplete = 'off';
+  i.setAttribute('aria-label', 'البحث الذكي'); bar.append(i);
+  const out = el('div'); v.append(bar, out);
+  const go = () => {
+    const q = i.value.trim(), p = q && smartPanel(q);
+    out.replaceChildren(...(p ? [p] : [el('div', 'empty', q ? 'ما لقيت راس بهالرقم.' : 'اكتب رقم الراس يطلع لك ملفها كامل: الولادات والإنتاج والسجل بالتاريخ.')]));
+  };
+  i.oninput = go; go(); setTimeout(() => i.focus(), 150);
+  return v;
+}

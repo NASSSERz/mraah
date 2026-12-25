@@ -170,7 +170,7 @@ export function statCards(){
 export const HGR=[
  ['يحتاج متابعة',['near','wean','vacc','sick','mated','nopush']],
  ['القطيع',['fem','mal','lamb','push','nurs','twin','unp','fat','pens']],
- ['السجلات',['mate','prev','chk','wts','dead','reps']]];
+ ['السجلات',['ss','mate','prev','chk','wts','dead','reps']]];
 export function homePage(){
   const v=el('div');HS.hb=HS.hb||'all';HS.hsp=HS.hsp||'all';
   const wrap=el('section','hwrap');

@@ -903,3 +903,9 @@ def test_pen_feed(app):
     app.evaluate("()=>commit([['animals','a2',{groupId:''},true]])");app.wait_for_timeout(300)
     assert app.evaluate("()=>penKg(H.gr[0])")==1.5
     app.evaluate("()=>{const v=feedView();return v.textContent}")
+
+def test_smart_page_separate(app):
+    seed(app,[['animals','a1',{'tag':'14','sex':'أنثى','status':'موجود','createdAt':1}]])
+    t=app.evaluate("()=>{const v=smartPage();const i=v.querySelector('input');i.value='14';i.oninput();return v.textContent}")
+    assert 'ملف الراس' in t
+    assert 'ss' in app.evaluate("()=>Object.keys(EXTRA)")

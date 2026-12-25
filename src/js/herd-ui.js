@@ -12,7 +12,7 @@ import { openPColors } from './box-colors.js';
 import { openPush } from './push.js';
 import { openReconcile } from './reconcile.js';
 import { auth } from './firebase.js';
-import { smartPanel } from './smart-search.js';
+import { smartPage } from './smart-search.js';
 
 const __fx = [];
 /* ================= Mqane-style UI ================= */
@@ -45,6 +45,7 @@ export const HCATS=[
  ['fat','⚖','تسمين',()=>fatList().length,{list:()=>fatList(),note:'الرؤوس اللي حظيرتها اسمها فيه كلمة "تسمين".'}],
  ['wts','⚖','الأوزان',()=>H.wt.length,{view:()=>weightView()}],
  ['pens','🏚','الحظائر',()=>H.gr.length,{act:()=>openGroups()}],
+ ['ss','🔎','البحث الذكي',()=>0,{act:()=>openCat2('ss')}],
  ['reps','📊','التقارير',()=>0,{act:()=>openCat2('rep')}],
 ];
 export function adults(sx){return alive().filter(a=>inSp(a)&&a.sex===sx&&!(amon(a.birth)!==null&&amon(a.birth)<6))}
@@ -127,7 +128,7 @@ export function flockPage(){
   fl.classList.add('hfp');
   fb.onclick=()=>{HS.fo=!HS.fo;fl.style.display=HS.fo?'block':'none';fb.classList.toggle('on',HS.fo)};{const w=el('div','gsrow');bar.replaceWith(w);w.append(bar,fb);fb.classList.add('gfb');fb.insertAdjacentHTML('beforeend','<span>الفلاتر</span>')}v.append(fl);
   const box=el('div');v.append(box);
-  const paint=()=>{const q=(HS.q||'').trim();let l=H.an.filter(a=>(HS.sp==='all'||spOf(a)===HS.sp)&&(HS.st==='all'||a.status===HS.st)&&(HS.sex==='all'||a.sex===HS.sex)&&(HS.grp==='all'||(HS.grp==='none'?!a.groupId:a.groupId===HS.grp))&&(!q||[a.tag,a.tag2,a.name,a.breed,a.sex,gname(a.groupId)].some(x=>x&&String(x).includes(q))));gridInto(box,l,null,1);{const sp=q&&smartPanel(q);if(sp)box.prepend(sp)}
+  const paint=()=>{const q=(HS.q||'').trim();let l=H.an.filter(a=>(HS.sp==='all'||spOf(a)===HS.sp)&&(HS.st==='all'||a.status===HS.st)&&(HS.sex==='all'||a.sex===HS.sex)&&(HS.grp==='all'||(HS.grp==='none'?!a.groupId:a.groupId===HS.grp))&&(!q||[a.tag,a.tag2,a.name,a.breed,a.sex,gname(a.groupId)].some(x=>x&&String(x).includes(q))));gridInto(box,l,null,1);
     if(HS.st==='موجود'&&HS.grp==='all'&&!q)H.gr.filter(g=>+g.count>0).forEach(g=>{const r=el('div','row');r.append(el('div','ic','🏚'),el('div','main',g.name+'، '+g.count+' رأس (بدون أرقام)'));box.append(r)})};
   si.oninput=()=>{HS.q=si.value;paint()};paint();return v;
 }
@@ -150,7 +151,7 @@ export function morePage(){
   {const lo=IT['تسجيل الخروج'];const c=el('div','sgrp out');const b=row(lo);b.onclick=lo[2];c.append(b);v.append(c)}
   return v;
 }
-export const EXTRA={xlimp:['استيراد من إكسل',()=>xlImportView()],fsum:['الإدارة المالية',()=>{const v=summary();v.append(backupCard('export'));return v}],rep:['التقارير',()=>reportView()],store:['مستودع الأعلاف',()=>storeView()],feed:['حساب العليقة',()=>feedView()],more:['المستلزمات',()=>moreView()]};
+export const EXTRA={ss:['البحث الذكي',()=>smartPage()],xlimp:['استيراد من إكسل',()=>xlImportView()],fsum:['الإدارة المالية',()=>{const v=summary();v.append(backupCard('export'));return v}],rep:['التقارير',()=>reportView()],store:['مستودع الأعلاف',()=>storeView()],feed:['حساب العليقة',()=>feedView()],more:['المستلزمات',()=>moreView()]};
 export function openCat2(k){goCat('x:'+k)}
 // التنبيهات: أقسام حسب الأهمية، والمتشابه (3 وفوق) يتجمع في صف واحد ينفتح
 export function openBell(){
