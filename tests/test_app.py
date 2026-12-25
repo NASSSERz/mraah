@@ -862,3 +862,14 @@ def test_form_fields_are_rows(app):
     n = app.locator('#sheet .brec').count(); app.click('#ad'); app.wait_for_timeout(300)
     assert app.locator('#sheet .brec').count() == n + 1
     assert app.evaluate("()=>[...document.querySelectorAll('#sheet .brec')].every(r=>r.querySelectorAll('.fr').length>=4)")
+
+def test_smart_search_full_file(app):
+    seed(app,[['animals','m1',{'tag':'14','color':'أحمر','sex':'أنثى','breed':'بربر','status':'موجود','birth':'2022-01-01','createdAt':1}],
+              ['animals','k1',{'tag':'201','sex':'ذكر','status':'مباع','birth':'2024-03-01','motherId':'m1','soldAt':'2024-09-01','salePrice':900,'createdAt':2}],
+              ['animals','k2',{'tag':'202','sex':'أنثى','status':'موجود','birth':'2024-03-01','motherId':'m1','createdAt':3}],
+              ['breeding','b1',{'femaleId':'m1','date':'2023-10-01','status':'ولدت','birthDate':'2024-03-01','kidsTotal':2}]])
+    t=app.evaluate("()=>{const p=smartPanel('١٤');return p?p.textContent:''}")
+    assert 'الولادات' in t and 'توأم' in t and '#201' in t and 'السجل الكامل' in t and 'ولادة' in t
+    assert app.evaluate("()=>smartPanel('999')")is None
+    # راس مباع يظهر برقمه
+    assert 'انباعت' in app.evaluate("()=>smartPanel('201').textContent")

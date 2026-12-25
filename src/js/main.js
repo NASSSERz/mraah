@@ -4,6 +4,7 @@ import '../css/herd.css';
 import '../css/theme.css';
 import '../css/layout.css';
 import '../css/overrides.css';
+import '../css/smart.css';
 import * as m_partners from './partners.js';
 import * as m_finance_view from './finance-view.js';
 import * as m_sheets from './sheets.js';
@@ -26,6 +27,7 @@ import * as m_icons from './icons.js';
 import * as m_head_hero from './head-hero.js';
 import * as m_batch from './batch.js';
 import * as m_smart_entry from './smart-entry.js';
+import * as m_smart_search from './smart-search.js';
 import * as m_credits from './credits.js';
 import * as m_firebase from './firebase.js';
 import * as m_box_colors from './box-colors.js';
@@ -35,7 +37,7 @@ import * as m_auth from './auth.js';
 
 // مهم: الكود يستخدم onclick="..." داخل القوالب، فلازم كل الدوال تكون عامة على window (مثل النسخة القديمة)
 {
-  const all = [m_partners, m_finance_view, m_sheets, m_forms, m_export, m_herd_core, m_herd_ops, m_herd_ui, m_herd_features, m_herd_extra, m_vaccines, m_vcal, m_date_pick, m_live, m_vprog, m_push, m_names, m_lists, m_icons, m_head_hero, m_batch, m_smart_entry, m_credits, m_firebase, m_box_colors, m_reconcile, m_data_sync, m_auth];
+  const all = [m_partners, m_finance_view, m_sheets, m_forms, m_export, m_herd_core, m_herd_ops, m_herd_ui, m_herd_features, m_herd_extra, m_vaccines, m_vcal, m_date_pick, m_live, m_vprog, m_push, m_names, m_lists, m_icons, m_head_hero, m_batch, m_smart_entry, m_smart_search, m_credits, m_firebase, m_box_colors, m_reconcile, m_data_sync, m_auth];
   for (const ns of all) for (const k of Object.keys(ns)) {
     if (k.startsWith('set_') || k.startsWith('init_')) continue;
     const setter = ns['set_' + k];

@@ -12,6 +12,7 @@ import { openPColors } from './box-colors.js';
 import { openPush } from './push.js';
 import { openReconcile } from './reconcile.js';
 import { auth } from './firebase.js';
+import { smartPanel } from './smart-search.js';
 
 const __fx = [];
 /* ================= Mqane-style UI ================= */
@@ -126,7 +127,7 @@ export function flockPage(){
   fl.classList.add('hfp');
   fb.onclick=()=>{HS.fo=!HS.fo;fl.style.display=HS.fo?'block':'none';fb.classList.toggle('on',HS.fo)};{const w=el('div','gsrow');bar.replaceWith(w);w.append(bar,fb);fb.classList.add('gfb');fb.insertAdjacentHTML('beforeend','<span>الفلاتر</span>')}v.append(fl);
   const box=el('div');v.append(box);
-  const paint=()=>{const q=(HS.q||'').trim();let l=H.an.filter(a=>(HS.sp==='all'||spOf(a)===HS.sp)&&(HS.st==='all'||a.status===HS.st)&&(HS.sex==='all'||a.sex===HS.sex)&&(HS.grp==='all'||(HS.grp==='none'?!a.groupId:a.groupId===HS.grp))&&(!q||[a.tag,a.tag2,a.name,a.breed,a.sex,gname(a.groupId)].some(x=>x&&String(x).includes(q))));gridInto(box,l,null,1);
+  const paint=()=>{const q=(HS.q||'').trim();let l=H.an.filter(a=>(HS.sp==='all'||spOf(a)===HS.sp)&&(HS.st==='all'||a.status===HS.st)&&(HS.sex==='all'||a.sex===HS.sex)&&(HS.grp==='all'||(HS.grp==='none'?!a.groupId:a.groupId===HS.grp))&&(!q||[a.tag,a.tag2,a.name,a.breed,a.sex,gname(a.groupId)].some(x=>x&&String(x).includes(q))));gridInto(box,l,null,1);{const sp=q&&smartPanel(q);if(sp)box.prepend(sp)}
     if(HS.st==='موجود'&&HS.grp==='all'&&!q)H.gr.filter(g=>+g.count>0).forEach(g=>{const r=el('div','row');r.append(el('div','ic','🏚'),el('div','main',g.name+'، '+g.count+' رأس (بدون أرقام)'));box.append(r)})};
   si.oninput=()=>{HS.q=si.value;paint()};paint();return v;
 }
