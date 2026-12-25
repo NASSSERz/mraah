@@ -4,6 +4,8 @@ import { H, HKI, HKINDS, HS, SXI, aById, addDays, alabel, alive, breedList, chip
 import { vOf, vState, vWarn, vaccProgram } from './vaccines.js';
 import { openBatch } from './batch.js';
 import { openBulk } from './bulk.js';
+import { penFeedCard } from './feed-pens.js';
+import { sireReport } from './smart-search.js';
 import { canon, namePick, photoField, picBtn, picOf, qf, stockOps, usedTxt } from './names.js';
 import { breedPick, doseField, doseTxt, headField, headsField, heldTxt, listField, moreMeds, openList, wdField, wdPenWarn, wdWarn, whoField } from './lists.js';
 import { BOX, S, el, fmt, isPhone, nHd, num, splitAmt, store, toast, why, ask, notice } from './partners.js';
@@ -335,6 +337,7 @@ export function feedView(){
     if(cost>0){kv('تكلفة العلف يومياً',fmt(Math.round(cost)));kv('تكلفة العلف شهرياً',fmt(Math.round(cost*30)),1);if(heads)kv('تكلفة الرأس يومياً',(cost/heads).toFixed(2))}
     res._txt=()=>'حساب العلف\nالرؤوس: '+heads+'\nيومياً: '+tot.toFixed(1)+' كجم\nشهرياً: '+Math.round(tot*30)+' كجم\n'+S.ings.filter(i=>i.n).map(i=>'- '+i.n+' '+(+i.p||0)+'٪ = '+(tot*(+i.p||0)/100).toFixed(1)+' كجم/يوم').join('\n')+(cost>0?'\nالتكلفة الشهرية: '+Math.round(cost*30):'');
   };
+  v.append(penFeedCard());
   const c1=el('section','card2');c1.append(el('h2',null,'فئات القطيع'));
   const fill=el('button','bigbtn','تعبئة الأعداد من القطيع');fill.type='button';
   fill.onclick=()=>{const al=alive(),lw=lastWeights(),avg=(arr)=>{const w=arr.map(a=>lw[a.id]).filter(Boolean).map(x=>x[x.length-1].kg);return w.length?Math.round(w.reduce((s,x)=>s+x,0)/w.length):0};
@@ -420,6 +423,7 @@ export function moreView(){
   const type=HS.mk,T=ITY[type];
   const nb=el('button','bigbtn','+ إضافة '+T[2]);nb.type='button';nb.onclick=()=>openItem(type);v.append(nb);
   const bb=el('button','bigbtn','⚡ عملية جماعية (نفوق، ذبح، نقل، تقريع، دافع، حذف)');bb.type='button';bb.onclick=()=>openBulk();v.append(bb);
+  const sr=el('button','bigbtn','🐏 إنتاج الفحول');sr.type='button';sr.onclick=()=>sireReport();v.append(sr);
   const arr=H.it.filter(i=>i.type===type).sort((a,b)=>type==='pharm'?(a.expiry||'9').localeCompare(b.expiry||'9'):(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
   if(type==='asset'&&arr.length)v.append(el('div','grp',arr.length+' أصل، القيمة '+fmt(arr.reduce((s,i)=>s+(+i.value||0)*(+i.qty||1),0))));
   if(!arr.length){v.append(el('div','empty','ما فيه شي مسجل.'));return v}

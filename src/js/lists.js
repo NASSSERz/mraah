@@ -120,15 +120,15 @@ export const doseTxt=h=>h.dose>0?'الجرعة '+qf(h.dose)+' '+(h.doseUnit||'')
 
 /* ---------- فترة التحريم ---------- */
 export function wdField(after,nameOf,dateOf,edit,x=''){
-  const w=el('div','usef');w.innerHTML=ids('<label for="wd">فترة التحريم بالأيام <small>(اختياري، مكتوبة على العلبة)</small></label><input id="wd" type="text" inputmode="numeric" placeholder="0" size="1"><div class="hint" id="wdh" role="status"></div>',x);after.after(w);
-  const i=w.querySelector('input'),h=w.querySelector('.hint');let own=!!edit,from='';if(edit&&edit.wd>0)i.value=String(edit.wd);
+  const w=el('div','usef');w.innerHTML=ids('<label for="wd">فترة التحريم بالأيام <small>(اختياري، مكتوبة على العلبة)</small></label><input id="wd" type="text" inputmode="numeric" placeholder="0" size="1"><div class="hint" id="wdh" role="status"></div><label for="wm">تحريم الحليب بالأيام <small>(اختياري)</small></label><input id="wm" type="text" inputmode="numeric" placeholder="0" size="1">',x);after.after(w);
+  const i=w.querySelector('input'),h=w.querySelector('.hint'),wm=w.querySelectorAll('input')[1];let own=!!edit,from='';if(edit&&edit.wd>0)i.value=String(edit.wd);if(edit&&edit.wm>0)wm.value=String(edit.wm);
   const days=()=>Math.max(0,Math.floor(num(i.value)||0));
   const paint=()=>{const n=nameOf();w.style.display=n?'':'none';const d=days();h.textContent=d?'ما ينباع ولا ينذبح قبل '+dstr(addDays(dateOf()||today(),d))+(from?'. نفس المدة اللي سجلتها له قبل':''):''};
   // نفس الدواء من قبل: نحط مدته لحالها إلا إذا المستخدم كتبها
   const fill=()=>{if(!own){const k=nrm(nameOf()),p=k&&H.he.filter(x=>x.wd>0&&nrm(x.kind==='مرض'?x.treat:x.name)===k).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];from=p?'1':'';i.value=p?String(p.wd):''}paint()};
   i.addEventListener('input',()=>{own=true;from='';paint()});fill();
   // نحفظ الرؤوس وقت العلاج، عشان لو تغيرت حظيرة الرأس بعدين يظل عليه التحريم
-  return {el:w,paint,fill,read(target,date){const d=nameOf()?days():0;if(!d)return {wd:0,wdEnd:''};const same=edit&&edit.wdIds&&edit.date===date&&JSON.stringify(edit.target)===JSON.stringify(target);return {wd:d,wdEnd:addDays(date,d),...(target.t==='ids'?{}:{wdIds:same?edit.wdIds:targetIds(target)})}}}}
+  return {el:w,paint,fill,read(target,date){const d=nameOf()?days():0;if(!d){const m0=nameOf()?Math.max(0,Math.floor(num(wm.value)||0)):0;return {wd:0,wdEnd:'',...(m0?{wm:m0,wmEnd:addDays(date,m0)}:{wm:0,wmEnd:''}),...(m0&&target.t!=='ids'?{wdIds:targetIds(target)}:{})}}const same=edit&&edit.wdIds&&edit.date===date&&JSON.stringify(edit.target)===JSON.stringify(target);const mk=Math.max(0,Math.floor(num(wm.value)||0));return {wd:d,wdEnd:addDays(date,d),...(mk?{wm:mk,wmEnd:addDays(date,mk)}:{wm:0,wmEnd:''}),...(target.t==='ids'?{}:{wdIds:same?edit.wdIds:targetIds(target)})}}}}
 /* ---------- إضافة علاج آخر: كل علاج ينحفظ سجل لحاله بنفس الرؤوس والتاريخ ---------- */
 export function moreMeds(after,{kindOf,nOf,dateOf,firstOf,onShow}){
   const box=el('div'),add=el('button','medadd','+ إضافة علاج آخر');add.type='button';after.after(box,add);let k=0;const L=[];

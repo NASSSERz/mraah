@@ -143,6 +143,8 @@ __fx.push(()=>{let y0=0;const c=document.body.classList;addEventListener('scroll
   if(y<40||Math.abs(d)>innerHeight/2)c.remove('fabhide');else if(Math.abs(d)<8)return;else if(d>0)c.add('fabhide');else if(y<end-4)c.remove('fabhide');y0=y},{passive:true})});
 
 /* ---------- add animals (buy / existing) ---------- */
+// أول 8 أرقام فاضية (ما يستخدمها راس موجود بنفس اللون)
+export function freeNums(color){const cn=c=>String(c||'').replace(/[أإآ]/g,'ا').trim(),k=cn(color),used=new Set(H.an.filter(a=>a.status==='موجود'&&cn(a.color)===k).map(a=>String(a.tag)));const o=[];for(let i=1;o.length<8&&i<5000;i++)if(!used.has(String(i)))o.push(i);return 'أرقام فاضية'+(color?' للون '+color:' بدون لون')+': '+o.join('، ')}
 export function openAddAnimals(mode){
   const st={mode,sex:'أنثى',pm:'tot',payer:store('who')&&WHO().includes(store('who'))?store('who'):'',grp:'',countOnly:false};
   const f=mkSheet(mode==='buy'?'شراء حلال':'تسجيل حلال موجود',`
@@ -151,7 +153,7 @@ export function openAddAnimals(mode){
 <div class="row2"><div><label for="n">عدد الرؤوس</label><input id="n" type="text" inputmode="numeric" value="1" size="1"></div><div><label>الجنس</label><div class="seg" id="sx"><button type="button" data-s="أنثى">أنثى</button><button type="button" data-s="ذكر">ذكر</button></div></div></div>
 <label for="br">السلالة</label><input id="br" type="text" list="brl" placeholder="مثال: بربري، نعيمي" size="1"><datalist id="brl"></datalist>
 <label for="tg">أرقام الوسم <small>(اختياري، افصل بينها بمسافة أو سطر)</small></label><textarea id="tg" class="hsr" placeholder="101 102 103"></textarea>
-<label>لون الوسم</label><div id="tcl"></div>
+<div class="hint" id="fr" style="text-align:right"></div><label>لون الوسم</label><div id="tcl"></div>
 <div id="t2w"><label for="t2">الرقم الثانوي <small>(اختياري، مثل رقم الوزارة)</small></label><input id="t2" type="text" size="1" placeholder="Ma-123456" dir="ltr"></div>
 <label for="bd">تاريخ الولادة <small>(اختياري)</small></label><input id="bd" type="date"><div id="acb"></div>
 <label for="dt" id="dtl">التاريخ</label><input id="dt" type="date">
@@ -160,7 +162,7 @@ export function openAddAnimals(mode){
 <div id="fin"><div class="seg" id="pm"><button type="button" data-p="tot">السعر الإجمالي</button><button type="button" data-p="head">سعر الرأس</button></div>
 <label for="am" id="aml">المبلغ</label><input id="am" class="big-in" type="text" inputmode="decimal" placeholder="0" size="1"><div class="hint" id="ah"></div>
 <label>مين دفع؟</label><div class="chips" id="py"></div></div>
-<label for="nt">ملاحظة</label><input id="nt" type="text" size="1" placeholder="مثال: من مزرعة فلان">
+<div id="srw"><label for="sr">مصدر الرؤوس <small>(اختياري)</small></label><input id="sr" type="text" size="1" list="srl" placeholder="من السوق / من مراح فلان"><datalist id="srl"><option value="من السوق"><option value="من مراح"></datalist></div><label for="nt">ملاحظة</label><input id="nt" type="text" size="1" placeholder="مثال: من مزرعة فلان">
 <div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>`);
   const q=s=>f.querySelector(s);q('#dt').value=today();
   q('#brl').innerHTML=breedList().map(b=>'<option value="'+esc(b)+'">').join('');
@@ -168,7 +170,7 @@ export function openAddAnimals(mode){
   const paint=()=>{q('#md').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===st.mode)));
     q('#sx').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===st.sex)));
     q('#pm').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===st.pm)));
-    q('#fin').style.display=st.mode==='buy'?'block':'none';
+    q('#fin').style.display=st.mode==='buy'?'block':'none';q('#srw').style.display=st.mode==='buy'?'':'none';q('#fr').textContent=freeNums(st.color);
     const tags=q('#tg').value.split(/[\s,،;]+/).filter(Boolean);const n=tags.length||Math.max(1,Math.floor(num(q('#n').value))||1);
     const a=num(q('#am').value);q('#aml').textContent=st.pm==='head'?'سعر الرأس الواحد':'المبلغ الإجمالي';
     q('#ah').textContent=a>0?(st.pm==='head'?'الإجمالي '+fmt(a*n)+' لـ '+nHd(n):'سعر الرأس '+fmt(a/n)+' (لـ '+n+' رأس)'):'';
@@ -199,7 +201,7 @@ export function openAddAnimals(mode){
     }
     if(q('#co').checked){const g=gById(st.grp);ops.push(['groups',g.id,{count:firebase.firestore.FieldValue.increment(n)},true])}
     else for(let i=0;i<n;i++){const id=nid('a')+i;ids.push(id);
-      ops.push(['animals',id,{tag:tags[i]||'',color:st.color||'',tag2:n===1?val(f,'#t2'):'',...(ageEst?{ageEst:true,ageClass:st.ac}:{}),species:st.sp[0],sex:st.sex,breed,birth,status:'موجود',groupId:st.grp||'',src:st.mode==='buy'?'شراء':'سابق',buyIds:expIds,buyPrice:st.mode==='buy'?Math.round(total/n):0,boughtAt:st.mode==='buy'?date:'',note:val(f,'#nt'),createdAt:now+i}])}
+      ops.push(['animals',id,{tag:tags[i]||'',color:st.color||'',tag2:n===1?val(f,'#t2'):'',...(ageEst?{ageEst:true,ageClass:st.ac}:{}),species:st.sp[0],sex:st.sex,breed,birth,status:'موجود',groupId:st.grp||'',src:st.mode==='buy'?'شراء':'سابق',buyIds:expIds,buyPrice:st.mode==='buy'?Math.round(total/n):0,boughtAt:st.mode==='buy'?date:'',source:st.mode==='buy'?val(f,'#sr'):'',note:val(f,'#nt'),createdAt:now+i}])}
     if(ids.length&&expIds.length)expIds.forEach((e,i)=>{ops.find(o=>o[1]===e)[2].animals=ids});
     q('#sv').disabled=true;
     try{await commit(ops);if(st.payer&&st.payer!=='AN'&&st.payer!=='ALL')store('who',st.payer);closeSheet()}catch(x){er.textContent=why(x&&x.code)}

@@ -883,3 +883,23 @@ def test_bulk_ops(app):
     app.evaluate("""async()=>{await commit(['x1','x2'].map(i=>['animals',i,{status:'نافق',endAt:today(),endNote:'t'},true]))}""")
     assert sorted(a['id'] for a in store(app,'animals') if a['status']=='نافق')==['x1','x2']
     assert app.evaluate("()=>BULK.length")==6
+
+def test_free_nums_milk_sire(app):
+    seed(app,[['animals','m1',{'tag':'1','color':'أحمر','sex':'أنثى','status':'موجود','createdAt':1}],
+              ['animals','m2',{'tag':'2','color':'أحمر','sex':'أنثى','status':'موجود','createdAt':2}],
+              ['animals','r1',{'tag':'50','sex':'ذكر','status':'موجود','createdAt':3}],
+              ['animals','k1',{'tag':'9','sex':'ذكر','status':'موجود','fatherId':'r1','motherId':'m1','createdAt':4}],
+              ['health','h1',{'kind':'علاج','name':'د','date':'2000-01-01','wm':3,'wmEnd':'2999-01-01','wdIds':['m1'],'target':{'t':'ids','ids':['m1']}}]])
+    assert app.evaluate("()=>freeNums('أحمر')").startswith('أرقام فاضية للون أحمر: 3، 4')
+    assert 'تحريم الحليب' in app.evaluate("()=>smartPanel('1').textContent")
+    app.evaluate("()=>sireReport()");app.wait_for_timeout(300)
+    assert '#50' in app.evaluate("()=>document.body.innerText")
+
+def test_pen_feed(app):
+    seed(app,[['groups','g1',{'name':'أ','count':2,'feedG':500}],
+              ['animals','a1',{'tag':'1','sex':'أنثى','status':'موجود','groupId':'g1','createdAt':1}],
+              ['animals','a2',{'tag':'2','sex':'أنثى','status':'موجود','groupId':'g1','createdAt':2}]])
+    assert app.evaluate("()=>penKg(H.gr[0])")==2.0
+    app.evaluate("()=>commit([['animals','a2',{groupId:''},true]])");app.wait_for_timeout(300)
+    assert app.evaluate("()=>penKg(H.gr[0])")==1.5
+    app.evaluate("()=>{const v=feedView();return v.textContent}")

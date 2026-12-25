@@ -1,9 +1,9 @@
-import { H, SXI, aById, alabel, dayDiff, gname, lastWeights, nDay, spOf, today } from './herd-core.js';
+import { mkSheet, H, SXI, aById, alabel, dayDiff, gname, lastWeights, nDay, spOf, today } from './herd-core.js';
 import { ageStr } from './herd-core.js';
 import { dstr } from './herd-ui.js';
 import { brState, brl, openAnimalPage } from './herd-features.js';
 import { fmt, el, nHd } from './partners.js';
-import { nextSheet } from './sheets.js';
+import { nextSheet, showSheet } from './sheets.js';
 
 /* ================= البحث الذكي: رقم راس يطلع ملفها الكامل =================
    يبحث في كل الرؤوس (الموجود والمباع والنافق) برقم الوسم أو الثانوي أو الاسم.
@@ -20,6 +20,11 @@ export function exactHeads(q) {
   return H.an.filter(a => [a.tag, a.tag2, a.name].some(x => x && normQ(x) === k));
 }
 
+// آخر نهاية تحريم حليب ما خلصت لهالراس
+export function milkHold(a) {
+  const t = today(), ends = H.he.filter(h => h.wmEnd && h.wmEnd > t && h.date <= t && (h.wdIds || (h.target && h.target.ids) || []).includes(a.id)).map(h => h.wmEnd).sort();
+  return ends.length ? ends[ends.length - 1] : '';
+}
 const dd = (d) => (d ? dstr(d) : 'بدون تاريخ');
 const gap = (a, b) => Math.abs(dayDiff(a, b));
 
@@ -96,7 +101,9 @@ export function fileView(a, onOpen) {
     m && ['العمر', m],
     a.tag2 && ['الرقم الثانوي', a.tag2],
     mo && ['الأم', alabel(mo)], fa && ['الأب', alabel(fa)],
+    a.source && ['المصدر', a.source],
     a.buyPrice && ['سعر الشراء', fmt(a.buyPrice) + ' ريال'],
+    milkHold(a) && ['تحريم الحليب', 'لين ' + dd(milkHold(a))],
     a.status === 'مباع' && ['البيع', dd(a.soldAt) + (a.salePrice ? '، ' + fmt(a.salePrice) + ' ريال' : '')],
     (a.status === 'نافق' || a.status === 'مذبوح') && [a.status === 'نافق' ? 'النفوق' : 'الذبح', dd(a.endAt) + (a.endNote ? '، ' + a.endNote : '')],
   );
@@ -175,4 +182,20 @@ export function smartPanel(q) {
   }
   w.append(box);
   return w;
+}
+
+// تقرير إنتاج الفحول: عدد الأولاد وحالتهم لكل فحل
+export function sireReport() {
+  const f = mkSheet('إنتاج الفحول', '<div id="bx"></div>');
+  const bx = f.querySelector('#bx');
+  const sires = H.an.filter(a => a.sex === 'ذكر' && (H.an.some(k => k.fatherId === a.id) || H.br.some(b => b.maleId === a.id)));
+  if (!sires.length) bx.append(el('div', 'empty', 'ما فيه فحول عليها مواليد أو تقريعات.'));
+  sires.map(a => ({ a, s: headStats(a) })).sort((x, y) => y.s.kids.length - x.s.kids.length).forEach(({ a, s }) => {
+    const r = el('button', 'arow'); r.type = 'button';
+    r.append(el('span', null, alabel(a) + (a.status !== 'موجود' ? ' (' + a.status + ')' : '')),
+      el('small', null, nHd(s.kids.length) + ' أولاد، ' + s.brs.length + ' تقريع' + (s.rate !== null ? '، نجاح ' + s.rate + '%' : '')));
+    r.onclick = () => nextSheet(() => { const w = mkSheet('ملف ' + alabel(a), '<div id="fv"></div>'); w.querySelector('#fv').append(fileView(a)); showSheet(w, true); });
+    bx.append(r);
+  });
+  showSheet(f);
 }

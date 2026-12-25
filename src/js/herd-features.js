@@ -94,7 +94,7 @@ export function openBirth(b){
     const dup=tags.find(t=>H.an.some(a=>String(a.tag)===t&&a.status==='موجود'&&cn(a.color)===kc));
     if(dup){er.textContent='الرقم '+dup+(kst.color?' '+kst.color:' بدون لون')+' موجود قبل. اختر لون الوسم أو غيّر الرقم.';return}
     const date=q('#dt').value||today(),now=Date.now(),ops=[],ids=[];
-    kids.forEach((k,i)=>{const id=nid('a')+i;ids.push(id);ops.push(['animals',id,{tag:k.tag,color:k.tag?kst.color:'',sex:k.sex,breed:mom&&mom.breed||'',species:spOf(mom),birth:date,status:k.dead?'نافق':'موجود',endAt:k.dead?date:'',groupId:mom&&mom.groupId||'',src:'ولادة',motherId:b.femaleId,fatherId:b.maleId||'',birthId:b.id,createdAt:now+i}])});
+    kids.forEach((k,i)=>{const id=nid('a')+i;ids.push(id);ops.push(['animals',id,{tag:k.tag,color:k.tag?kst.color:'',sex:k.sex,breed:mom&&mom.breed||'',species:spOf(mom),name:mom&&(mom.name||mom.tag)?(k.sex==='ذكر'?'ولد ':'بنت ')+(mom.name||'#'+mom.tag):'',birth:date,status:k.dead?'نافق':'موجود',endAt:k.dead?date:'',groupId:mom&&mom.groupId||'',src:'ولادة',motherId:b.femaleId,fatherId:b.maleId||'',birthId:b.id,createdAt:now+i}])});
     ops.push(['breeding',b.id,{femaleId:b.femaleId,maleId:b.maleId||'',date:b.date||date,expected:b.expected||date,createdAt:b.createdAt||now,status:'ولدت',birthDate:date,kids:ids,kidsTotal:kids.length,kidsDead:kids.filter(k=>k.dead).length},true]);
     q('#sv').disabled=true;try{await commit(ops);closeSheet();toast('انسجلت الولادة ✓ '+nHd(kids.length))}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
   showSheet(f,true);
