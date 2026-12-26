@@ -956,3 +956,16 @@ def test_mark_adhi_from_bulk(app):
     assert store(app, 'animals')[0]['adhi'] is True
     app.evaluate("()=>openAnimalPage('x1')"); app.wait_for_timeout(400)
     assert 'معلّم أضحية' in app.inner_text('#sheet')
+
+def test_share_cancel_is_silent(app):
+    # قفل نافذة المشاركة بالآيفون يرفض بـ AbortError: ما يطلع خطأ للمستخدم
+    stub = """(name)=>{Object.defineProperty(navigator,'canShare',{value:()=>true,configurable:true});
+      Object.defineProperty(navigator,'share',{value:()=>Promise.reject(new DOMException('Abort due to cancellation of share.',name)),configurable:true})}"""
+    app.evaluate(stub, 'AbortError')
+    assert app.evaluate("async()=>await saveFile(new Blob(['x']),'a.xlsx')") is False
+    app.evaluate("()=>{Promise.reject(new DOMException('Abort due to cancellation of share.','AbortError'))}")
+    app.wait_for_timeout(300)
+    assert app.locator('#fatal').count() == 0
+    # خطأ حقيقي يوصل للي نادى الدالة
+    app.evaluate(stub, 'DataError')
+    assert app.evaluate("async()=>{try{await saveFile(new Blob(['x']),'a.xlsx');return 'ok'}catch(e){return e.name}}") == 'DataError'

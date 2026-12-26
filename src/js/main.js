@@ -63,7 +63,11 @@ m_push.init_push();
 
 // أي خطأ يوقف التحميل يظهر على الشاشة بدل ما يعلّق
 addEventListener('error', e => showFatal(e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno));
-addEventListener('unhandledrejection', e => showFatal('وعد مرفوض: ' + (e.reason && (e.reason.message || e.reason))));
+addEventListener('unhandledrejection', e => {
+  // إلغاء المستخدم (مثل قفل نافذة المشاركة) مو خطأ
+  if (e.reason && e.reason.name === 'AbortError') { e.preventDefault(); return; }
+  showFatal('وعد مرفوض: ' + (e.reason && (e.reason.message || e.reason)));
+});
 function showFatal(msg) {
   let d = document.getElementById('fatal');
   if (!d) { d = document.createElement('div'); d.id = 'fatal'; d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#fff;color:#900;border:1px solid #900;border-radius:10px;padding:10px;font:12px monospace;direction:ltr;word-break:break-all'; document.body.appendChild(d); }

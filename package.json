@@ -1,7 +1,7 @@
 {
   "name": "halali",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "حلالي: تطبيق إدارة مواشي ومالية",
   "scripts": {
     "dev": "vite",

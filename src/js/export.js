@@ -96,7 +96,7 @@ export async function doPDF(say,sel){
     const n=pdf.getNumberOfPages();
     for(let p=1;p<=n;p++){pdf.setPage(p);pdf.setFontSize(9);pdf.setTextColor(120);pdf.text(String(p)+' / '+n,PW/2,PH-16,{align:'center'})}
     const blob=pdf.output('blob');
-    await saveFile(blob,fnm()+'_'+(sel.has('sum')&&sel.size===1?'ملخص':'تقرير')+'_'+ymd(now)+'.pdf');say('تم تجهيز ملف PDF.');
+    if(await saveFile(blob,fnm()+'_'+(sel.has('sum')&&sel.size===1?'ملخص':'تقرير')+'_'+ymd(now)+'.pdf'))say('تم تجهيز ملف PDF.');
   }finally{host.remove()}
 }
 export const doExcel=async()=>{
@@ -124,9 +124,7 @@ export const doExcel=async()=>{
     const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
     const fn='حسابات_'+fnm()+'_'+ymd(new Date())+'.xlsx';
     const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-    const file=new File([blob],fn,{type:blob.type});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fn})}
-    else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+    await saveFile(blob,fn);
     st.textContent='';
   }catch(e){st.textContent=e&&(e.name==='AbortError'||e.code==='declined')?'':'ما انحفظ الملف. حاول مرة ثانية.'}
 };

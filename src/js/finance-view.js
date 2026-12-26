@@ -156,10 +156,15 @@ export function render(){
   if(S.loaded.exp&&S.loaded.inc&&S.loaded.wd)seen=new Set([S.exp,S.inc,S.wd].flatMap(a=>a.map(e=>e.id)));
   if(typeof renderHerd==='function')renderHerd();
 }
+// يرجع false إذا المستخدم ألغى المشاركة (مو خطأ، فما نطلع له رسالة)
 export async function saveFile(blob,fn){
   const file=new File([blob],fn,{type:blob.type});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fn})}
-  else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:fn});return true}
+    catch(e){if(e&&e.name==='AbortError')return false;
+      // الآيفون يرفض المشاركة إذا طال التجهيز بعد الضغطة، فننزّل الملف بدلها
+      if(!(e&&e.name==='NotAllowedError'))throw e}}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true
 }
 export function backupCard(only){
   const c=el('div','card');c.id='backupCard';c.style.padding='14px';
@@ -167,7 +172,7 @@ export function backupCard(only){
   const m=c.querySelector('#bkm'),say=(t,bad)=>{window.__bk=[t,bad];m.textContent=t;m.style.color=bad?'var(--bad)':'var(--mute)'};if(window.__bk)say(window.__bk[0],window.__bk[1]);
   c.querySelector('#bk').onclick=async()=>{
     try{const d={app:'maraah',version:1,date:new Date().toISOString(),expenses:S.exp,income:S.inc,withdrawals:S.wd,credits:S.cr||[],animals:H.an,groups:H.gr,health:H.he,breeding:H.br,weights:H.wt,items:H.it,feedlog:H.fl||[]};
-      await saveFile(new Blob([JSON.stringify(d)],{type:'application/json'}),'نسخة_'+fnm()+'_'+ymd(new Date())+'.json');say('تم تجهيز النسخة.')}
+      if(await saveFile(new Blob([JSON.stringify(d)],{type:'application/json'}),'نسخة_'+fnm()+'_'+ymd(new Date())+'.json'))say('تم تجهيز النسخة.')}
     catch(e){if(!(e&&e.name==='AbortError'))say('ما انحفظ. تأكد من الاتصال وحاول مرة ثانية.',1)}};
   c.querySelector('#xl').onclick=doExcel;c.querySelector('#pdf').onclick=()=>pdfPicker(say);const rf=c.querySelector('#rf');c.querySelector('#rs').onclick=()=>rf.click();
   if(only==='export'){c.firstElementChild.textContent='التصدير';c.children[1].textContent='نزّل حساباتك ملف إكسل أو PDF.';['#bk','#rs'].forEach(x=>{const e=c.querySelector(x);if(e)e.style.display='none'})}

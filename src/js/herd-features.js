@@ -404,7 +404,8 @@ export const RP={from:'',to:'',pre:'all',cat:''};
 export function rpIn(d){return !!d&&(!RP.from||d>=RP.from)&&(!RP.to||d<=RP.to)}
 export async function xlsOut(name,head,rows){await needXlsx();if(typeof XLSX==='undefined'){toast('ملف الإكسل ما تحمّل، تأكد من الاتصال',1);return}
   const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};const ws=XLSX.utils.aoa_to_sheet([head,...rows]);ws['!cols']=head.map(()=>({wch:16}));XLSX.utils.book_append_sheet(wb,ws,name.slice(0,28));
-  const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});saveFile(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fnm()+'_'+name.replace(/\s+/g,'_')+'.xlsx')}
+  try{const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});await saveFile(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fnm()+'_'+name.replace(/\s+/g,'_')+'.xlsx')}
+  catch(e){if(!(e&&e.name==='AbortError'))toast('ما انحفظ ملف الإكسل. حاول مرة ثانية.',1)}}
 export const brDate=b=>b.birthDate||b.endAt||b.date;
 export const RCATS=[
  ['dead','🥀','النفوق',()=>H.an.filter(a=>a.status==='نافق'&&rpIn(a.endAt)),['الرقم','السلالة','الجنس','النوع','تاريخ النفوق','السبب'],a=>[a.tag||'بدون رقم',a.breed||'',a.sex||'',spOf(a),a.endAt||'',a.endNote||'']],
