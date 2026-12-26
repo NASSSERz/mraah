@@ -882,7 +882,7 @@ def test_bulk_ops(app):
     # نحدد الرؤوس مباشرة عبر الدوال: نفوق جماعي
     app.evaluate("""async()=>{await commit(['x1','x2'].map(i=>['animals',i,{status:'نافق',endAt:today(),endNote:'t'},true]))}""")
     assert sorted(a['id'] for a in store(app,'animals') if a['status']=='نافق')==['x1','x2']
-    assert app.evaluate("()=>BULK.length")==6
+    assert app.evaluate("()=>BULK.length")==8
 
 def test_free_nums_milk_sire(app):
     seed(app,[['animals','m1',{'tag':'1','color':'أحمر','sex':'أنثى','status':'موجود','createdAt':1}],
@@ -917,3 +917,42 @@ def test_smart_button_on_herd_home(app):
     b[0].click();app.wait_for_timeout(600)
     app.fill('input[type=search]','14');app.wait_for_timeout(300)
     assert 'ملف الراس' in app.evaluate("()=>document.body.innerText")
+
+def test_flock_filter_sheet(app):
+    old = '2023-01-01'; young = __import__('datetime').date.today().replace(day=1).isoformat()
+    seed(app, [['animals', 'f1', {'tag': '5', 'color': 'أحمر', 'sex': 'أنثى', 'breed': 'نعيمي', 'species': 'غنم', 'status': 'موجود', 'birth': old, 'createdAt': 1}],
+               ['animals', 'f2', {'tag': '12', 'color': 'أخضر', 'sex': 'ذكر', 'breed': 'بربر', 'species': 'غنم', 'status': 'موجود', 'birth': young, 'createdAt': 2}],
+               ['animals', 'f3', {'tag': '30', 'color': 'أحمر', 'sex': 'أنثى', 'breed': 'نعيمي', 'species': 'غنم', 'status': 'موجود', 'createdAt': 3, 'adhi': True}],
+               ['breeding', 'b1', {'femaleId': 'f1', 'status': 'حامل', 'date': '2026-01-01', 'expected': '2999-01-01'}]])
+    app.evaluate("()=>{HS.hf=null;setSec('flock')}"); app.wait_for_timeout(300)
+    tags = lambda: app.evaluate("()=>[...document.querySelectorAll('#hView .gtag')].map(e=>e.textContent.trim())")
+    assert tags()[:3] == ['5', '12', '30']
+    app.locator('#hView .gfb').click(); app.wait_for_timeout(300)
+    assert app.locator('#sheet h3').inner_text() == 'تصفية'
+    for t in ['نطاق الأرقام', 'السن', 'لون الوسم', 'السلالة', 'المجموعة', 'الفطام', 'الأضاحي', 'ترتيب حسب العمر']:
+        assert app.locator('#sheet .fgrp > label', has_text=t).count() == 1, t
+    # من الأصغر للأكبر: الصغير أول، واللي بدون تاريخ ميلاد آخر شي
+    app.locator('#sheet .chip', has_text='من الأصغر إلى الأكبر').click()
+    assert 'عرض' in app.inner_text('#hfGo')
+    app.click('#hfGo'); app.wait_for_timeout(300)
+    assert tags()[:3] == ['12', '5', '30']
+    assert '(1)' in app.inner_text('#hView .gfb')
+    # الدافع، ونطاق الأرقام، والأضاحي المعلّمة وبالعمر
+    f = "(x)=>hfApply(H.an,{...HF0(),...x},'').map(a=>a.tag)"
+    assert app.evaluate(f, {'set': 'push'}) == ['5']
+    assert app.evaluate(f, {'from': '10', 'to': '40'}) == ['12', '30']
+    assert app.evaluate(f, {'adh': 'mark'}) == ['30']
+    assert app.evaluate(f, {'adh': 'yes'}) == ['5']
+    assert app.evaluate(f, {'wean': 'no'}) == ['12']
+    assert app.evaluate(f, {'col': 'أحمر', 'breed': 'نعيمي'}) == ['5', '30']
+    assert app.evaluate(f, {'age': 'بهم'}) == ['12']
+    # إعادة ضبط
+    app.locator('#hView .gfb').click(); app.wait_for_timeout(300); app.click('#hfRs'); app.wait_for_timeout(300)
+    assert tags()[:3] == ['5', '12', '30'] and '(' not in app.inner_text('#hView .gfb')
+
+def test_mark_adhi_from_bulk(app):
+    seed(app, [['animals', 'x1', {'tag': '1', 'sex': 'ذكر', 'status': 'موجود', 'createdAt': 1}]])
+    app.evaluate("async()=>{await commit([['animals','x1',{adhi:true},true]])}"); app.wait_for_timeout(200)
+    assert store(app, 'animals')[0]['adhi'] is True
+    app.evaluate("()=>openAnimalPage('x1')"); app.wait_for_timeout(400)
+    assert 'معلّم أضحية' in app.inner_text('#sheet')

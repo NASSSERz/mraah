@@ -306,6 +306,7 @@ export function openAnimalPage(id,tab){
   bx('الحظيرة',gname(a.groupId),'',IC_BARN);
   if(lw)bx('آخر وزن',lw[lw.length-1].kg+' كجم','',IC_W);
   if(a.birth&&a.status==='موجود'){if(a.weanedAt)bx('الفطام','انفطم '+dstr(a.weanedAt),'',IC_B);else{const wd=weanLeft(a);if(wd!==null&&wd<=60){bx('الفطام',wd<0?'متأخر '+nDay(-wd):wd===0?'اليوم':'بعد '+nDay(wd),wd<=0?'bad':'',IC_B,()=>openWean(a,()=>openAnimalPage(a.id)))}}}
+  if(a.adhi)bx('الأضحية','معلّم أضحية','','<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>');
   if(a.src==='ولادة'||a.motherId||a.fatherId){const mo=aById(a.motherId),fa=aById(a.fatherId);if(mo)bx('الأم',alabel(mo),'',IC_P,()=>nextSheet(()=>openAnimalPage(mo.id)));if(fa)bx('الأب',alabel(fa),'',IC_P,()=>nextSheet(()=>openAnimalPage(fa.id)));}
   if(a.buyPrice)bx('سعر الشراء',fmt(a.buyPrice)+' ريال','','<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M14.5 9.5c-.5-1-4.5-1.3-4.5.6 0 2.2 4.6 1 4.6 3.4 0 1.900-4.300 1.700-4.900.4"/>');
   {const ft=info.querySelectorAll('.snc:not(.wide)');if(ft.length%2)ft[ft.length-1].classList.add('wide')}

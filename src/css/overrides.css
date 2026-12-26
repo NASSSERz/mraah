@@ -998,3 +998,10 @@ select{max-width:100%}
 :root:not(#z):not(#zz):not(#zzz)[data-theme=dark] #login .fld~.fld{border-top-color:#33332F!important}
 :root:not(#z):not(#zz):not(#zzz):not(#zzzz)[data-theme=dark] #login .fld input{color:var(--ink)!important}
 :root:not(#z):not(#zz):not(#zzz)[data-theme=dark] #login .lnk{color:var(--accT)!important}
+
+/* نافذة تصفية الحلال */
+.hflt .hfr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hflt .hfr input{min-width:0;width:100%;box-sizing:border-box}
+.hflt .hfd{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.hflt .save.alt{margin-top:10px}
+.hfclr{display:block;margin:0 0 10px auto;margin-inline-start:0;background:none;border:0;padding:6px 4px;color:var(--accT,var(--acc));font:inherit;font-weight:700;font-size:calc(13px*var(--fs,1))}

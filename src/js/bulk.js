@@ -8,7 +8,7 @@ import { ask, nHd, toast, why } from './partners.js';
    الحذف ما ينرجع، فيطلب تأكيد صريح فيه العدد. */
 export const BULK = [
   ['death', '🥀 نفوق'], ['slaughter', '🔪 ذبح'], ['move', '🏠 نقل لحظيرة'],
-  ['mate', '💞 تقريع'], ['preg', '💚 دافع'], ['del', '🗑 حذف'],
+  ['mate', '💞 تقريع'], ['preg', '💚 دافع'], ['adh', '🐑 أضحية'], ['unadh', '↩ شيل الأضحية'], ['del', '🗑 حذف'],
 ];
 
 export function openBulk(kind) {
@@ -24,6 +24,7 @@ export function openBulk(kind) {
     const k = st.k, dt = () => '<label for="dt">التاريخ</label><input id="dt" type="date">';
     if (k === 'death' || k === 'slaughter') ex.innerHTML = dt() + '<label for="nt">ملاحظة / السبب</label><input id="nt" type="text" size="1">';
     else if (k === 'move') ex.innerHTML = '<label>الحظيرة</label><div class="chips" id="gp"></div>';
+    else if (k === 'adh' || k === 'unadh') ex.innerHTML = '<div class="hint">' + (k === 'adh' ? 'يعلّم الرؤوس المختارة أضحية، وتطلع في تصفية الحلال تحت الأضاحي.' : 'يشيل علامة الأضحية من الرؤوس المختارة.') + '</div>';
     else if (k === 'mate') ex.innerHTML = dt() + '<label>الفحل</label><div id="mb"></div>';
     else if (k === 'preg') ex.innerHTML = dt();
     else ex.innerHTML = '<div class="hint">الحذف يمسح الرؤوس نهائياً من التطبيق (غير البيع والنفوق). استخدمه لتصحيح أخطاء الإدخال فقط.</div>';
@@ -61,6 +62,8 @@ export function openBulk(kind) {
         else ops.push(['breeding', nid('b'), { femaleId: i, maleId: m ? m.id : '', ramTag: '', date, expected: addDays(date, gestOf(i)), status: 'مقرعة', createdAt: Date.now() }]);
       });
       if (!ops.length) { er.textContent = 'كلهن عندهن تقريع مفتوح.'; return; }
+    } else if (k === 'adh' || k === 'unadh') {
+      L.forEach(i => ops.push(['animals', i, { adhi: k === 'adh' }, true]));
     } else if (k === 'del') {
       if (!await ask('تحذف ' + nHd(L.length) + ' نهائياً؟ ما يمديك ترجعها.')) return;
       L.forEach(i => ops.push(['animals', i, null]));

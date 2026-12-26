@@ -92,10 +92,11 @@ export async function openAnimal(id,tab){
   const M=[live&&['sale','بيع','coin',()=>openSale([id])],['edit','تعديل','edit',()=>openEditAnimal(a)],a.photo&&['nopic','حذف الصورة','image',async()=>{if(!await ask('حذف الصورة؟'))return;try{await commit([['animals',id,{photo:''},true]])}catch(x){notice(why(x&&x.code))}}],live&&['kill','ذبح','knife',()=>openStatus(a,'مذبوح')],
     live&&weanLeft(a)!==null&&['wean','الفطام','sheep',()=>openWean(a)],
     live&&a.sex==='ذكر'&&['ram','تفحيل','rings',async()=>{try{await commit([['animals',id,{purpose:ram?'':'فحل'},true]]);toast(ram?'انلغى التفحيل ✓':'صار فحل ✓')}catch(x){notice(why(x&&x.code))}},{on:ram}],
+    live&&['adhi',a.adhi?'شيل علامة الأضحية':'علامة أضحية','tag',async()=>{try{await commit([['animals',id,{adhi:!a.adhi},true]]);toast(a.adhi?'انشالت علامة الأضحية ✓':'انعلّم أضحية ✓')}catch(x){notice(why(x&&x.code))}},{on:!!a.adhi}],
     live&&['dead','نفوق','broken',()=>openStatus(a,'نافق'),{cls:'bad'}],['del','حذف','trash',del,{cls:'bad'}]].filter(Boolean);
   const v=await openList({title:alabel(a),menu:true,items:M.map(m=>({id:m[0],label:m[1],icon:ic(m[2]),...(m[4]||{})}))});const m=M.find(x=>x[0]===v);if(!m)return;
   // هذي تسأل فوق الصفحة وهي مفتوحة، وبعدها نحدّثها أو نسكّرها إذا انحذف الرأس
-  if(['ram','wean','nopic','del'].includes(v)){const gone=await m[3]();gone===true?closeSheet():nextSheet(()=>openAnimalPage(id,tab),'same');return}
+  if(['ram','adhi','wean','nopic','del'].includes(v)){const gone=await m[3]();gone===true?closeSheet():nextSheet(()=>openAnimalPage(id,tab),'same');return}
   nextSheet(()=>{window.__fullSheet=true;try{m[3]()}finally{window.__fullSheet=false}});window.__retAnimal=id;window.__retTab=tab||null;
 }
 export function openStatus(a,s){
