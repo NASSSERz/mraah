@@ -929,6 +929,8 @@ def test_flock_filter_sheet(app):
     assert tags()[:3] == ['5', '12', '30']
     app.locator('#hView .gfb').click(); app.wait_for_timeout(300)
     assert app.locator('#sheet h3').inner_text() == 'تصفية'
+    # نافذة من تحت فوق الصفحة، مو صفحة جديدة (الجوال)
+    assert app.evaluate("()=>!document.querySelector('#sheet').dataset.full&&document.querySelector('#sheet').getBoundingClientRect().top>40&&!!document.querySelector('#hView .gtag')")
     for t in ['نطاق الأرقام', 'السن', 'لون الوسم', 'السلالة', 'المجموعة', 'الفطام', 'الأضاحي', 'ترتيب حسب العمر']:
         assert app.locator('#sheet .fgrp > label', has_text=t).count() == 1, t
     # من الأصغر للأكبر: الصغير أول، واللي بدون تاريخ ميلاد آخر شي
@@ -969,3 +971,24 @@ def test_share_cancel_is_silent(app):
     # خطأ حقيقي يوصل للي نادى الدالة
     app.evaluate(stub, 'DataError')
     assert app.evaluate("async()=>{try{await saveFile(new Blob(['x']),'a.xlsx');return 'ok'}catch(e){return e.name}}") == 'DataError'
+
+def test_group_page_filter(app):
+    young = __import__('datetime').date.today().replace(day=1).isoformat()
+    seed(app, [['animals', 'l1', {'tag': '3', 'sex': 'ذكر', 'status': 'موجود', 'birth': young, 'createdAt': 1}],
+               ['animals', 'l2', {'tag': '4', 'sex': 'أنثى', 'status': 'موجود', 'birth': young, 'createdAt': 2, 'adhi': True}],
+               ['animals', 'l3', {'tag': '9', 'sex': 'أنثى', 'status': 'موجود', 'birth': young, 'createdAt': 3, 'weanedAt': young}]])
+    app.evaluate("()=>{setSec('home');openCat('lamb')}"); app.wait_for_timeout(400)
+    tags = lambda: app.evaluate("()=>[...document.querySelectorAll('#hView .gtag')].map(e=>e.textContent.trim())")
+    assert tags() == ['3', '4', '9']
+    app.locator('#hView .cfb').click(); app.wait_for_timeout(300)
+    assert app.evaluate("()=>!document.querySelector('#sheet').dataset.full")
+    for t in ['الجنس', 'ترتيب حسب العمر', 'الأضاحي', 'الفطام']:
+        assert app.locator('#sheet .fgrp > label', has_text=t).count() == 1, t
+    app.locator('#sheet .chip', has_text='الإناث').click()
+    assert app.inner_text('#cfGo') == 'عرض رأسين'
+    app.click('#cfGo'); app.wait_for_timeout(300)
+    assert tags() == ['4', '9'] and '(1)' in app.inner_text('#hView .cfb')
+    assert app.evaluate("()=>cfApply(H.an,{sex:'all',ord:'tag',adh:'mark',wean:'all'}).map(a=>a.tag)") == ['4']
+    assert app.evaluate("()=>cfApply(H.an,{sex:'all',ord:'tag',adh:'all',wean:'yes'}).map(a=>a.tag)") == ['9']
+    app.locator('#hView .cfb').click(); app.wait_for_timeout(300); app.click('#cfRs'); app.wait_for_timeout(300)
+    assert tags() == ['3', '4', '9']

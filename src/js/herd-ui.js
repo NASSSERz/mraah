@@ -94,15 +94,39 @@ export function catPage(k){
   if(c[4].view){v.append(c[4].view());return v}
   const all=c[4].list();
   const xb=el('button','gfb');xb.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>إكسل</span>';xb.type='button';xb.onclick=()=>xlsOut(c[2],['الرقم','الرقم الثانوي','السلالة','النوع','الجنس','العمر','الفئة','الحالة','الحظيرة'],all.map(a=>{const s=a.sex==='أنثى'?brState(openBr(a.id)):null;return [a.tag||'بدون رقم',a.tag2||'',a.breed||'',spOf(a),a.sex||'',ageStr(a.birth),ageClass(amon(a.birth),spOf(a)),s?s.t:a.status,gname(a.groupId)]}));
-  const sb=el('div','hsch gsr');const si=document.createElement('input');si.type='search';si.placeholder='ابحث برقم الوسم أو السلالة…';si.value=HS.cq||'';sb.append(si);{const row=el('div','gsrow');row.append(sb,xb);v.append(row)}
+  const sb=el('div','hsch gsr');const si=document.createElement('input');si.type='search';si.placeholder='ابحث برقم الوسم أو السلالة…';si.value=HS.cq||'';sb.append(si);
+  const fb=el('button','gfb cfb');fb.type='button';fb.setAttribute('aria-label','تصفية');const fpaint=()=>{const n=cfCount(k);fb.classList.toggle('on',!!n);fb.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span>تصفية'+(n?' ('+n+')':'')+'</span>'};fpaint();
+  fb.onclick=()=>openCatFilter(k,all,()=>{fpaint();paint()});
+  {const row=el('div','gsrow');row.append(sb,fb,xb);v.append(row)}
   const box=el('div');v.append(box);
-  const paint=()=>{const q=(HS.cq||'').trim();gridInto(box,q?all.filter(a=>[a.tag,a.tag2,a.name,a.breed,gname(a.groupId)].some(x=>x&&String(x).includes(q))):all,c[4].note)};
+  const paint=()=>{const q=(HS.cq||'').trim(),f=cfGet(k);gridInto(box,cfApply(q?all.filter(a=>[a.tag,a.tag2,a.name,a.breed,gname(a.groupId)].some(x=>x&&String(x).includes(q))):all,f),c[4].note,undefined,hfOrd(f))};
   si.oninput=()=>{HS.cq=si.value;paint()};paint();
   return v;
 }
 
 /* ---- home ---- */
 export function donut(parts){const t=parts.reduce((s,p)=>s+p[1],0);let a=0;const st=parts.map(([c,n])=>{const s=a;a+=n/t*100;return c+' '+s+'% '+a+'%'}).join(',');const d=el('div','donut');d.style.background=t?'conic-gradient('+st+')':'var(--dz,#e7e2d8)';return d}
+
+/* ---- تصفية صفحات المجموعات (البهم، الإناث، ...): الجنس، ترتيب العمر، الأضاحي، الفطام ---- */
+const CF0=()=>({sex:'all',ord:'tag',adh:'all',wean:'all'});
+export function cfGet(k){HS.cf=HS.cf||{};return {...CF0(),...(HS.cf[k]||{})}}
+export function cfCount(k){const f=cfGet(k),d=CF0();return Object.keys(d).filter(x=>f[x]!==d[x]).length}
+export function cfApply(list,f){return list.filter(a=>(f.sex==='all'||a.sex===f.sex)&&(f.wean==='all'||weanOf(a)===f.wean)&&(f.adh==='all'||(f.adh==='mark'?!!a.adhi:adhOk(a))))}
+export function openCatFilter(k,all,done){
+  const f=cfGet(k),sh=mkSheet('تصفية','');sh.dataset.grouped='1';sh.classList.add('hflt','bsh');
+  const card=(t,n,hint)=>{const c=el('div','fgrp');c.append(el('label',null,t),n);if(hint)c.append(el('div','hint',hint));sh.append(c)};
+  const chips=(x,items)=>{const b=el('div','chips');const p=()=>chipsInto(b,items,y=>f[x]===y,y=>{f[x]=y;p();cnt()});p();return b};
+  // صفحة الإناث أو الذكور: الجنس معروف فما نعرضه
+  if(new Set(all.map(a=>a.sex)).size>1)card('الجنس',chips('sex',[['all','الكل'],['ذكر','الذكور'],['أنثى','الإناث']]));
+  card('ترتيب حسب العمر',chips('ord',[['tag','حسب الرقم'],['young','من الأصغر إلى الأكبر'],['old','من الأكبر إلى الأصغر']]));
+  card('الأضاحي',chips('adh',[['all','الكل'],['mark','المعلّمة أضحية'],['yes','بسن الأضحية']]),'بسن الأضحية: الضأن 6 أشهر، الماعز سنة، الإبل 5 سنين.');
+  card('الفطام',chips('wean',[['all','الكل'],['yes','مفطوم'],['no','غير مفطوم']]));
+  const go=el('button','save','عرض');go.type='button';go.id='cfGo';const rs=el('button','save alt','إعادة ضبط');rs.type='button';rs.id='cfRs';
+  function cnt(){const n=cfApply(all,f).length;go.textContent=n?'عرض '+nHd(n):'ما فيه نتائج'}
+  const put=x=>{HS.cf=HS.cf||{};HS.cf[k]=x;closeSheet();done()};
+  go.onclick=()=>put({...f});rs.onclick=()=>put(CF0());
+  sh.append(go,rs);cnt();showSheet(sh);
+}
 
 /* ---- flock page ---- */
 // فلتر صفحة الحلال (نافذة تصفية): كل خيار له قيمة "الكل" افتراضية
@@ -140,7 +164,7 @@ export function hfApply(list,f,q){
 // ترتيب العمر: اللي ما له تاريخ ميلاد آخر شي
 export function hfOrd(f){if(f.ord==='tag')return null;const s=f.ord==='young'?-1:1;return (x,y)=>!x.birth-!y.birth||(x.birth&&y.birth?s*x.birth.localeCompare(y.birth):0)||String(x.tag||'').localeCompare(String(y.tag||''),undefined,{numeric:true})}
 export function openHerdFilter(){
-  const f=hfGet(),sh=mkSheet('تصفية',''),q=(HS.q||'').trim();sh.dataset.grouped='1';sh.classList.add('hflt');
+  const f=hfGet(),sh=mkSheet('تصفية',''),q=(HS.q||'').trim();sh.dataset.grouped='1';sh.classList.add('hflt','bsh');
   const card=(t,n,hint)=>{const c=el('div','fgrp');c.append(el('label',null,t),n);if(hint)c.append(el('div','hint',hint));sh.append(c);return c};
   const chips=(k,items)=>{const b=el('div','chips');const p=()=>chipsInto(b,items,x=>f[k]===x,x=>{f[k]=x;p();cnt()});p();return b};
   const sp=HS.sp==='all'?H.an:H.an.filter(a=>spOf(a)===HS.sp);
