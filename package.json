@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "check": "node tools/check.mjs",
+    "bump": "node tools/version.mjs",
     "test": "python3 -m pytest -q tests",
     "release": "node tools/release.mjs"
   },

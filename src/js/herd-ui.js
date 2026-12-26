@@ -196,7 +196,7 @@ export function morePage(){
   const go=fn=>()=>{window.__fullSheet=true;try{fn()}finally{setTimeout(()=>{window.__fullSheet=false},0)}};
   const row=(x,sub)=>{const b=el('button','srow');b.type='button';const tx=el('span','st');tx.append(el('b',null,x[1]));if(sub)tx.append(el('small',null,sub));const ic=el('i');if(SICO[x[1]])ic.innerHTML=SICO[x[1]];else ic.append(el('span',null,x[0]));const ch=el('em');ch.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6 8.5 12l6 6"/></svg>';b.append(ic,tx,ch);b.onclick=go(x[2]);return b};
   GR.forEach(([g,rs])=>{v.append(el('div','sgl',g));const c=el('div','sgrp');rs.forEach(([t,sub])=>{if(IT[t])c.append(row(IT[t],sub))});v.append(c)});
-  v.append(el('div','dbgv','نسخة '+APPV));
+  v.append(el('div','dbgv','الإصدار '+APPV));
   {const lo=IT['تسجيل الخروج'];const c=el('div','sgrp out');const b=row(lo);b.onclick=lo[2];c.append(b);v.append(c)}
   return v;
 }
