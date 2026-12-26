@@ -4,11 +4,11 @@
 .sfile .shead b{font-size:calc(22px*var(--fs,1))}
 .sfile .shead small{color:var(--mut,#7b776c)}
 .sfile .card2{margin-bottom:8px}
-.stl{display:flex;flex-direction:column;gap:2px}
-.stli{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid var(--ln,#ece7dc)}
-.stli .std{flex:0 0 92px;font-size:calc(12px*var(--fs,1));color:var(--mut,#7b776c);padding-top:2px}
-.stli .stt{display:flex;flex-direction:column;gap:2px;min-width:0}
-.stli .stt small{color:var(--mut,#7b776c)}
+.sfl{display:flex;flex-direction:column;gap:2px}
+.sfi{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid var(--ln,#ece7dc)}
+.sfi .sfd{flex:0 0 92px;font-size:calc(12px*var(--fs,1));color:var(--mut,#7b776c);padding-top:2px}
+.sfi .sft{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sfi .sft small{color:var(--mut,#7b776c)}
 
 /* تقويم التطعيمات بشكل تقويم الحائط: حلقات، أيقونة على أيام الموعد، وقائمة القادم */
 .vsum{text-align:center;padding:6px 0 14px}.vsum strong{display:block;font-size:calc(44px*var(--fs,1));font-weight:700;line-height:1.1;color:var(--ink)}.vsum small{color:var(--mute);font-size:calc(13px*var(--fs,1))}

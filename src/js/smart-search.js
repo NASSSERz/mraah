@@ -143,11 +143,11 @@ export function fileView(a, onOpen) {
   const ev = timeline(a);
   if (!ev.length) v.append(el('div', 'empty', 'ما فيه شي مسجل'));
   else {
-    const tl = el('div', 'stl');
+    const tl = el('div', 'sfl');
     ev.forEach(e => {
-      const r = el('div', 'stli');
-      const t = el('div', 'stt'); t.append(el('b', null, e.ico + ' ' + e.text)); if (e.sub) t.append(el('small', null, e.sub));
-      r.append(el('span', 'std', dd(e.date)), t); tl.append(r);
+      const r = el('div', 'sfi');
+      const t = el('div', 'sft'); t.append(el('b', null, e.ico + ' ' + e.text)); if (e.sub) t.append(el('small', null, e.sub));
+      r.append(el('span', 'sfd', dd(e.date)), t); tl.append(r);
     });
     v.append(tl);
   }
