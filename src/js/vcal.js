@@ -22,11 +22,11 @@ export function vaccCalendar(sheep){
   const go=i=>{CM=i;const r=calRange(i),t=today();CS=t>=r.a&&t<=r.b?t:'';paint()};
   const paint=()=>{c.replaceChildren();const {a,b}=calRange(CM),t=today(),ev=calDays(a,b);
     c.classList.add('wall');const left=Object.entries(ev).reduce((n,[,L])=>n+L.filter(e=>e.s!=='done').length,0),late=Object.values(ev).reduce((n,L)=>n+L.filter(e=>e.s==='late').length,0);
-    const sm=el('div','vsum');sm.append(el('strong',null,String(left)),el('small',null,left?'موعد تطعيم باقي هالشهر'+(late?'، منها '+late+' متأخر':''):'ما فيه مواعيد باقية هالشهر'));c.append(sm);
+    const sm=el('div','vsum');sm.append(el('strong',null,String(left)),el('small',null,left?'مواعيد التطعيم المتبقية هذا الشهر'+(late?'، منها '+late+' متأخرة':''):'لا توجد مواعيد متبقية هذا الشهر'));c.append(sm);
     const rg=el('div','vring');for(let i=0;i<12;i++)rg.append(el('i'));c.append(rg);
     const hd=el('div','vch'),pv=btn('vcn','الشهر السابق',()=>go(addDays(a,-1))),nx=btn('vcn','الشهر التالي',()=>go(addDays(b,1)));pv.innerHTML=ar('m9 6 6 6-6 6');nx.innerHTML=ar('m15 6-6 6 6 6');
     const tt=el('h2',null,title(a));tt.setAttribute('aria-live','polite');hd.append(pv,tt,nx);
-    if(t<a||t>b){const n=btn('vct','رجوع لهذا الشهر',()=>go(t));n.textContent='اليوم';hd.append(n)}c.append(hd);
+    if(t<a||t>b){const n=btn('vct','العودة إلى الشهر الحالي',()=>go(t));n.textContent='اليوم';hd.append(n)}c.append(hd);
     const g=el('div','vcg');DN.forEach(n=>g.append(el('small',null,n)));for(let i=wd(a);i>0;i--)g.append(el('span'));
     for(let d=a;d<=b;d=addDays(d,1)){const l=ev[d]||[],k=d,x=btn('vcd'+(d===t?' tod':''),dstr(d)+(l.length?'، '+l.map(e=>(e.h.name||'تطعيم')+' '+(e.s==='done'?'مسجل':e.s==='late'?'متأخر':'موعد')).join('، '):''),()=>{CS=k;paint();const y=c.querySelector('.vcd[data-d="'+k+'"]');y&&y.focus({preventScroll:true})});
       x.dataset.d=d;x.setAttribute('aria-pressed',String(d===CS));
@@ -34,11 +34,11 @@ export function vaccCalendar(sheep){
       else x.append(el('b',null,String(dnum(d))));g.append(x)}
     c.append(g);
     const lg=el('div','vcl');[['done','مسجل'],['due','موعد قادم'],['late','متأخر']].forEach(([s,n])=>{const x=el('span');x.append(el('u',s),document.createTextNode(n));lg.append(x)});c.append(lg);
-    if(sheep){const m=VPROG.filter(v=>vWins(v,a).some(w=>w.a<=b&&w.b>=a)).map(v=>v.n);if(m.length){const s=el('p','vcs');s.append(el('b',null,'وقتها هالشهر: '),document.createTextNode(m.join('، ')));c.append(s)}}
+    if(sheep){const m=VPROG.filter(v=>vWins(v,a).some(w=>w.a<=b&&w.b>=a)).map(v=>v.n);if(m.length){const s=el('p','vcs');s.append(el('b',null,'لقاحات هذا الشهر: '),document.createTextNode(m.join('، ')));c.append(s)}}
     if(!CS)return;const l=ev[CS]||[],o=el('div','vce');o.append(el('b','vcy',CS===t?'اليوم، '+dstr(CS):dstr(CS)));
     l.forEach(({s,h})=>{const r=btn('vrow','',()=>s==='done'?openHealth(null,h):doneHealth(h));r.removeAttribute('aria-label');const x=el('span','vtx'),n=dayDiff(t,h.next||t);
       x.append(el('b',null,h.name||'تطعيم'),el('small',null,targetLabel(h)+(s==='done'?'':'، اضغط لتسجيله')));r.append(x,el('span','vst '+s,s==='done'?'مسجل ✓':s==='late'?'متأخر '+nDay(-n):n?'بعد '+nDay(n):'اليوم'));o.append(r)});
-    if(!l.length)o.append(el('p','vcz','ما فيه تطعيم بهذا اليوم'));
-    if(CS<t){const ad=btn('medadd','',()=>{window._pf={k:'health',kind:'تطعيم',name:'',t:'all',ids:[],gid:'',cost:'',payer:'',date:CS,next:''};openHealth()});ad.removeAttribute('aria-label');ad.textContent='+ سجّل تطعيم بهذا التاريخ';o.append(ad)}
+    if(!l.length)o.append(el('p','vcz','لا يوجد تطعيم في هذا اليوم'));
+    if(CS<t){const ad=btn('medadd','',()=>{window._pf={k:'health',kind:'تطعيم',name:'',t:'all',ids:[],gid:'',cost:'',payer:'',date:CS,next:''};openHealth()});ad.removeAttribute('aria-label');ad.textContent='+ تسجيل تطعيم في هذا التاريخ';o.append(ad)}
     c.append(o)};
   paint();return c}

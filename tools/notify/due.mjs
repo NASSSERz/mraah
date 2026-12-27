@@ -6,7 +6,7 @@ export const dayDiff = (a, b) => Math.round((ms(b) - ms(a)) / 864e5);
 export const addDays = (s, n) => new Date(ms(s) + n * 864e5).toISOString().slice(0, 10);
 const isDay = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
 const arN = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n + ' ' + (n >= 3 && n <= 10 ? few : many);
-const nDay = d => arN(d, 'يوم', 'يومين', 'أيام', 'يوم');
+const nDay = d => arN(d, 'يوم', 'يومين', 'أيام', 'يومًا');
 const nHd = n => arN(n, 'رأس واحد', 'رأسين', 'رؤوس', 'رأس');
 // متى نذكّر (أيام على الموعد، والسالب بعده)
 const AT = { b: [3, 0, -3], h: [1, 0, -2], w: [0] };
@@ -37,13 +37,13 @@ export function due(data, today, last) {
   return items(data, today).filter(x => x.k === 'v' ? hit(x.s, [0]) || hit(x.d, [7]) : hit(x.d, AT[x.k])).sort((a, b) => a.d - b.d);
 }
 
-const when = x => x.k === 'v' ? (x.d ? 'باقي ' + nDay(x.d) + ' على نهاية وقته' : 'آخر يوم في وقته') : x.d < 0 ? 'فات موعده من ' + nDay(-x.d) : x.d === 0 ? 'اليوم' : x.d === 1 ? 'بكرة' : 'بعد ' + nDay(x.d);
+const when = x => x.k === 'v' ? (x.d ? 'ينتهي موعده بعد ' + nDay(x.d) : 'اليوم آخر موعد له') : x.d < 0 ? 'متأخر منذ ' + nDay(-x.d) : x.d === 0 ? 'اليوم' : x.d === 1 ? 'غدًا' : 'بعد ' + nDay(x.d);
 /** نص الإشعار، أو null إذا ما فيه شي يخص اللي اختاره صاحب الجهاز */
 export function message(list, kinds, today) {
   const L = list.filter(x => !Array.isArray(kinds) || kinds.includes(x.k)); if (!L.length) return null;
   const rows = [], done = new Set();
   for (const x of L) { const same = x.g ? L.filter(y => y.k === x.k && y.d === x.d) : [x], key = x.k + x.d;
     if (same.length < 3) { rows.push(x.t + ': ' + when(x)); continue; } if (done.has(key)) continue; done.add(key); rows.push(x.g + ' ' + nHd(same.length) + ': ' + when(x)); }
-  const body = rows.length > 4 ? [...rows.slice(0, 3), 'و' + arN(rows.length - 3, 'تنبيه ثاني', 'تنبيهين', 'تنبيهات', 'تنبيه') + ' غيرها'] : rows;
+  const body = rows.length > 4 ? [...rows.slice(0, 3), 'و' + arN(rows.length - 3, 'تنبيه آخر', 'تنبيهان آخران', 'تنبيهات أخرى', 'تنبيهًا آخر')] : rows;
   return { title: rows.length === 1 ? 'تذكير من حلالي' : 'مواعيد حلالك', body: body.join('\n'), n: L.length, tag: 'halali-' + today };
 }

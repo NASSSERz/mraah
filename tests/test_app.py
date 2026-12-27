@@ -31,7 +31,7 @@ def test_credit_purchase_split_by_shares(app):
 def test_convert_existing_sale_to_credit(app):
     seed(app,[['income','i1',{'date':'2026-12-03','desc':'ذبيحة','amount':1000,'payer':'box','createdAt':1}]])
     app.evaluate("()=>{S.tab='inc';render();openForm('inc',S.inc[0])}")
-    app.get_by_text('حوّلها إلى بيع آجل').click();app.fill('#pt','أبو فهد');app.fill('#pd','300');app.click('#sv');app.wait_for_timeout(300)
+    app.get_by_text('تحويل إلى بيع آجل').click();app.fill('#pt','أبو فهد');app.fill('#pd','300');app.click('#sv');app.wait_for_timeout(300)
     assert store(app,'income')[0]['amount']==300 and store(app,'credits')[0]['total']==1000
 
 def test_box_filter(app):
@@ -39,7 +39,7 @@ def test_box_filter(app):
               ['expenses','e1',{'date':'2026-12-05','desc':'علف','amount':300,'payer':'box','category':'أعلاف','createdAt':3}],
               ['withdrawals','w1',{'date':'2026-12-06','desc':'سحب','amount':200,'payer':'p1','createdAt':4}]])
     app.evaluate("()=>{S.tab='box';render()}")
-    for t,n in [('الكل','3 حركات'),('سحوبات','حركة وحدة')]:
+    for t,n in [('الكل','3 حركات'),('سحوبات','حركة واحدة')]:
         app.locator('#view .chip',has_text=t).first.click()
         assert n in app.inner_text('#view .grp')
 
@@ -169,12 +169,12 @@ def test_vaccine_program(app):
     app.clock.set_fixed_time('2026-10-10T09:00:00')
     seed(app, ANIMALS + [['health', 'h1', {'date': '2026-10-01', 'kind': 'تطعيم', 'name': 'حمى قلاعية', 'target': {'t': 'all'}, 'cost': 0, 'next': '', 'createdAt': 1, 'expIds': []}]])
     r = _vacc_rows(app)
-    assert r['الجدري'] == 'وقته الحين' and r['حمى قلاعية'] == 'تم ✓' and r['الطاعون'] == 'أبريل أو مايو', r
+    assert r['الجدري'] == 'حان موعده' and r['حمى قلاعية'] == 'تم ✓' and r['الطاعون'] == 'أبريل أو مايو', r
     assert r['التسمم الدموي'] == 'فات موعده', r
     assert 'وقت تطعيم الجدري' in app.evaluate("()=>herdAlerts().map(a=>a.t)")
     app.locator('.vrow', has_text='الجدري').first.click(); app.wait_for_timeout(200)
     assert app.input_value('#sheet #nm') == 'الجدري' and app.input_value('#sheet #nx') == '2027-10-01'
-    assert 'الفاصل قليل' in app.inner_text('#sheet #vw')      # 9 أيام بعد القلاعية، والمطلوب 21
+    assert 'الفاصل قصير' in app.inner_text('#sheet #vw')      # 9 أيام بعد القلاعية، والمطلوب 21
     app.fill('#sheet #dt', '2026-10-22'); app.dispatch_event('#sheet #dt', 'change')
     assert app.inner_text('#sheet #vw') == ''
     app.fill('#sheet #dt', '2026-10-10'); app.click('#sheet #sv'); app.wait_for_timeout(300)
@@ -184,7 +184,7 @@ def test_vaccine_program(app):
 def test_vaccine_on_one_head_is_not_whole_flock(app):
     app.clock.set_fixed_time('2026-10-10T09:00:00')
     seed(app, ANIMALS + [['health', 'h1', {'date': '2026-10-05', 'kind': 'تطعيم', 'name': 'جدري', 'target': {'t': 'ids', 'ids': ['a1']}, 'cost': 0, 'next': '', 'createdAt': 1, 'expIds': []}]])
-    assert _vacc_rows(app)['الجدري'] == 'وقته الحين (1 من 2)'
+    assert _vacc_rows(app)['الجدري'] == 'حان موعده (1 من 2)'
 
 
 def test_vaccine_calendar(app):
@@ -295,7 +295,7 @@ def test_health_name_is_linked_to_kind(app):
 
 def test_mistyped_name_is_corrected(app):
     seed(app, ANIMALS); _open_health(app)
-    app.click('#sheet .npk'); app.fill('.lsw:not(.bye) .lsq', 'الطاعن'); _row(app, 'تقصد الطاعون؟')
+    app.click('#sheet .npk'); app.fill('.lsw:not(.bye) .lsq', 'الطاعن'); _row(app, 'هل تقصد الطاعون؟')
     assert app.input_value('#sheet #nm') == 'الطاعون' and app.locator('.lsw:not(.bye)').count() == 0
     app.click('#sheet .npk'); app.fill('.lsw:not(.bye) .lsq', 'لقاح جديد'); _row(app, 'أضف')
     assert app.input_value('#sheet #nm') == 'لقاح جديد'
@@ -424,7 +424,7 @@ def test_filter_picks_heads(app):
 def test_empty_filter_is_not_saved(app):
     seed(app, FLOCK); _open_health(app); _pick(app, 'الجدري'); _multi(app, 'fwh', 'البهم')
     app.click('#sheet #sv'); app.wait_for_timeout(200)
-    assert 'ما فيه رؤوس' in app.inner_text('#sheet #er') and store(app, 'health') == []
+    assert 'لا توجد رؤوس' in app.inner_text('#sheet #er') and store(app, 'health') == []
 
 
 def test_dose_times_heads_is_deducted(app):
@@ -432,7 +432,7 @@ def test_dose_times_heads_is_deducted(app):
     seed(app, FLOCK + PHARM); _open_health(app)
     _set(app, 'kdF', 'علاج'); _pick(app, 'أوكسي تتراسيكلين')
     _set(app, 'fsx', 'الإناث')
-    app.fill('#sheet #ds1', '5'); assert app.input_value('#sheet #us') == '' and 'العلبة فيها' in app.inner_text('#sheet #ush')
+    app.fill('#sheet #ds1', '5'); assert app.input_value('#sheet #us') == '' and 'سعة العلبة' in app.inner_text('#sheet #ush')
     app.fill('#sheet #ds2', '10'); assert app.input_value('#sheet #us') == '1.5'
     _multi(app, 'fex', '#1'); assert app.input_value('#sheet #us') == '1'      # يتغير مع عدد الرؤوس
     app.click('#sheet #sv'); app.wait_for_timeout(300)
@@ -540,7 +540,7 @@ def test_edit_animal_lists(app):
 def test_head_page_short_form_and_return(app):
     """من صفحة الرأس: النموذج ما يسأل عن الرأس ولا النوع، وبعد الحفظ يرجع لنفس التبويب"""
     seed(app, FLOCK); app.evaluate("()=>openAnimalPage('f1','vacc')"); app.wait_for_timeout(200)
-    app.locator('#sheet .bigbtn', has_text='أضف تطعيم').click(); app.wait_for_timeout(200)
+    app.locator('#sheet .bigbtn', has_text='إضافة تطعيم').click(); app.wait_for_timeout(200)
     assert '#1' in app.inner_text('#sheet h3') and not app.is_visible('#sheet #whb') and not app.is_visible('#sheet #kdF')
     _pick(app, 'الجدري'); app.click('#sheet #sv'); app.wait_for_timeout(700)
     assert store(app, 'health')[0]['target'] == {'t': 'ids', 'ids': ['f1']}
@@ -694,7 +694,7 @@ def test_paste_many_vaccinations(app):
     seed(app, FLOCK); app.evaluate("()=>openSmart()"); app.wait_for_timeout(400)
     app.fill('#sheet #tx', MSG.replace('2026/', '2025/')); app.click('#sheet #go'); app.wait_for_timeout(500)
     assert app.locator('#sheet .brec').count() == 4
-    app.click('#sheet #sv'); assert 'مين دفع' in app.inner_text('#sheet #er'); assert store(app, 'health') == []
+    app.click('#sheet #sv'); assert 'الدافع' in app.inner_text('#sheet #er'); assert store(app, 'health') == []
     app.click('#sheet #pyF'); app.locator('.lsw:not(.bye) .lsr').first.click(); app.wait_for_timeout(300)
     app.click('#sheet #sv'); app.wait_for_timeout(600)
     h = sorted(store(app, 'health'), key=lambda x: x['createdAt'])
@@ -823,7 +823,7 @@ def test_status_colors_and_header_level(app):
         app.evaluate("j=>{closeSheet();window.eval(j)}", js); app.wait_for_timeout(420)
         tops[js] = app.evaluate("()=>Math.round(document.querySelector('#sheet .shh .x').getBoundingClientRect().top)")
     assert len(set(tops.values())) == 1, tops
-    app.locator('#sheet .medadd', has_text='لصق من الواتساب').click(); app.wait_for_timeout(500)
+    app.locator('#sheet .medadd', has_text='لصق من واتساب').click(); app.wait_for_timeout(500)
     assert app.locator('#sheet #tx').is_visible()
 
 def test_finance_is_one_list(app):
@@ -872,7 +872,7 @@ def test_smart_search_full_file(app):
     assert 'الولادات' in t and 'توأم' in t and '#201' in t and 'السجل الكامل' in t and 'ولادة' in t
     assert app.evaluate("()=>smartPanel('999')")is None
     # راس مباع يظهر برقمه
-    assert 'انباعت' in app.evaluate("()=>smartPanel('201').textContent")
+    assert 'بِيعت' in app.evaluate("()=>smartPanel('201').textContent")
 
 def test_bulk_ops(app):
     seed(app,[['animals',f'x{i}',{'tag':str(i),'sex':'أنثى','status':'موجود','createdAt':i}] for i in range(1,5)]
@@ -890,7 +890,7 @@ def test_free_nums_milk_sire(app):
               ['animals','r1',{'tag':'50','sex':'ذكر','status':'موجود','createdAt':3}],
               ['animals','k1',{'tag':'9','sex':'ذكر','status':'موجود','fatherId':'r1','motherId':'m1','createdAt':4}],
               ['health','h1',{'kind':'علاج','name':'د','date':'2000-01-01','wm':3,'wmEnd':'2999-01-01','wdIds':['m1'],'target':{'t':'ids','ids':['m1']}}]])
-    assert app.evaluate("()=>freeNums('أحمر')").startswith('أرقام فاضية للون أحمر: 3، 4')
+    assert app.evaluate("()=>freeNums('أحمر')").startswith('أرقام متاحة للون أحمر: 3، 4')
     assert 'تحريم الحليب' in app.evaluate("()=>smartPanel('1').textContent")
     app.evaluate("()=>sireReport()");app.wait_for_timeout(300)
     assert '#50' in app.evaluate("()=>document.body.innerText")
@@ -907,7 +907,7 @@ def test_pen_feed(app):
 def test_smart_page_separate(app):
     seed(app,[['animals','a1',{'tag':'14','sex':'أنثى','status':'موجود','createdAt':1}]])
     t=app.evaluate("()=>{const v=smartPage();const i=v.querySelector('input');i.value='14';i.oninput();return v.textContent}")
-    assert 'ملف الراس' in t
+    assert 'ملف الرأس' in t
     assert 'ss' in app.evaluate("()=>Object.keys(EXTRA)")
 def test_smart_button_on_herd_home(app):
     seed(app,[['animals','a1',{'tag':'14','sex':'أنثى','status':'موجود','createdAt':1}]])
@@ -916,7 +916,7 @@ def test_smart_button_on_herd_home(app):
     assert len(b)==1
     b[0].click();app.wait_for_timeout(600)
     app.fill('input[type=search]','14');app.wait_for_timeout(300)
-    assert 'ملف الراس' in app.evaluate("()=>document.body.innerText")
+    assert 'ملف الرأس' in app.evaluate("()=>document.body.innerText")
 
 def test_flock_filter_sheet(app):
     old = '2023-01-01'; young = __import__('datetime').date.today().replace(day=1).isoformat()
@@ -1017,7 +1017,7 @@ def test_detailed_bill(app):
     assert app.evaluate("()=>calc().te") == 4504 and app.evaluate("()=>summaryData().cat['رواتب'].p1") == 1100
     app.evaluate("()=>{S.tab='exp';render()}"); app.wait_for_timeout(300)
     assert app.locator('#view .rows .row').count() == 1
-    t = app.inner_text('#view .cntl'); assert 'عملية وحدة' in t and '4,504' in t
+    t = app.inner_text('#view .cntl'); assert 'عملية واحدة' in t and '4,504' in t
     assert '4 بنود' in app.inner_text('#view .rows .row')
     app.locator('#view .rows .main').first.click(); app.wait_for_timeout(400)
     assert app.locator('#sheet .bitems .dr').count() == 4 and '4,504' in app.inner_text('#sheet .dhead')
@@ -1056,17 +1056,17 @@ def test_single_owner_finance(app):
     app.evaluate("()=>{setSec('fin');S.tab='exp';render()}"); app.wait_for_timeout(400)
     assert not app.locator('#pcard').is_visible()
     assert app.inner_text('#tNetL') == 'الصافي: ربح' and app.inner_text('#tNet') == '600'
-    chips = app.locator('#view .chips .chip').all_inner_texts(); assert chips == ['الكل', 'من جيبي', 'من الصندوق'], chips
-    t = app.inner_text('#view .rows'); assert 'سعد' not in t and 'من جيبي' in t
+    chips = app.locator('#view .chips .chip').all_inner_texts(); assert chips == ['الكل', 'من مالي الخاص', 'من الصندوق'], chips
+    t = app.inner_text('#view .rows'); assert 'سعد' not in t and 'من مالي الخاص' in t
     app.evaluate("()=>{S.tab='sum';render()}"); app.wait_for_timeout(300)
     s = app.inner_text('#view .pc3'); assert app.locator('#view .pc3 .pc').count() == 2
-    assert 'حطيت من جيبي' in s and '300' in s and 'أخذت لجيبي' in s and '200' in s and 'فيه الحين' in s and '700' in s, s
+    assert 'دفعتُ منه' in s and '300' in s and 'سحبتُ إليه' in s and '200' in s and 'الرصيد الحالي' in s and '700' in s, s
     assert 'سعد' not in app.inner_text('#view') and 'التسوية' not in app.inner_text('#view')
     app.evaluate("()=>openForm('exp')"); app.wait_for_timeout(400)
-    assert app.inner_text('#whol') == 'دفعتها من وين؟'
+    assert app.inner_text('#whol') == 'مصدر الدفع'
     app.locator('#kindrow button[data-k="wd"]').click(); app.wait_for_timeout(100)
-    assert app.inner_text('#kindrow button[data-k="wd"]') == 'لجيبي' and not app.locator('#whoF').is_visible()
-    assert 'لجيبي' in app.inner_text('#ahint')
+    assert app.inner_text('#kindrow button[data-k="wd"]') == 'سحب شخصي' and not app.locator('#whoF').is_visible()
+    assert 'مالي الخاص' in app.inner_text('#ahint')
     app.fill('#amt', '50'); app.click('#save'); app.wait_for_timeout(400)
     w = [x for x in store(app, 'withdrawals') if x['amount'] == 50]; assert len(w) == 1 and w[0]['payer'] == 'p1'
 
@@ -1077,4 +1077,4 @@ def test_partner_farm_keeps_split_and_gets_net(app):
     assert app.inner_text('#tNetL') == 'الصافي: خسارة' and app.inner_text('#tNet') == '−500'
     assert app.locator('#view .pc3 .pc').count() == 3 and 'ناصر' in app.inner_text('#view .pc3')
     app.evaluate("()=>openForm('exp')"); app.wait_for_timeout(400)
-    assert app.inner_text('#whol').startswith('مين دفع؟')
+    assert app.inner_text('#whol').startswith('الدافع')

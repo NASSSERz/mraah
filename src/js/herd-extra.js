@@ -13,14 +13,14 @@ const __fx = [];
 export function xlImportView(){
   const v=el('div');const c=el('section','card2');v.append(c);
   c.append(el('h2',null,'استيراد الحلال من ملفات إكسل'));
-  c.append(el('p','hint','صدّر من مقاني (أو أي تطبيق) وارفع الملفات هنا مرة وحدة. نفهم: التقرير الشامل (الحلال وتاريخ الدافع)، تقرير الولادات (الأمهات والمواليد)، تقرير النفوق، وتقرير الذبائح. الرؤوس الموجودة بنفس الرقم واللون ما تتكرر.'));
+  c.append(el('p','hint','صدّر بياناتك من مقاني (أو أي تطبيق آخر) وارفع الملفات هنا دفعة واحدة. الملفات المدعومة: التقرير الشامل (الحلال وتاريخ الدافع)، وتقرير الولادات (الأمهات والمواليد)، وتقرير النفوق، وتقرير الذبائح. الرؤوس الموجودة بالرقم واللون نفسيهما لا تتكرر.'));
   const lb=el('label','bigbtn','📂 اختر الملفات');const fi=document.createElement('input');fi.type='file';fi.multiple=true;fi.accept='.xlsx,.xls,.csv';fi.hidden=true;lb.append(fi);c.append(lb);
   const out=el('div');v.append(out);
   fi.onchange=async()=>{const fs=[...fi.files];fi.value='';if(!fs.length)return;out.replaceChildren(el('div','hint','جارٍ قراءة الملفات…'));
     try{await needXlsx();if(typeof XLSX==='undefined')throw new Error('xlsx');const sheets=[];
       for(const f of fs){const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});wb.SheetNames.forEach(n=>sheets.push({name:f.name+' / '+n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true})}))}
       xlPreview(out,sheets)}
-    catch(e){out.replaceChildren(el('div','err','ما قدرنا نقرأ الملفات. تأكد إنها ملفات إكسل وفيها سطر العناوين بأول صف.'))}};
+    catch(e){out.replaceChildren(el('div','err','تعذّرت قراءة الملفات. تأكد أنها ملفات إكسل وأن صفها الأول يحتوي على العناوين.'))}};
   return v;
 }
 export function xlPreview(out,sheets){
@@ -71,20 +71,20 @@ export function xlPreview(out,sheets){
         set(a,'breed',br);set(a,'sex',sx==='ذكر'||sx==='أنثى'?sx:'');set(a,'birth',bd);set(a,'color',c);if(C.mt>=0&&str(r[C.mt])){const mo=find(r[C.mt],C.mc>=0?r[C.mc]:'');if(mo&&mo!==a){set(a,'motherId',mo.id);st.links++}}if(C.t2>=0)set(a,'tag2',str(r[C.t2]));
         const pd=C.p>=0?dt(r[C.p]):'';const st0=a.isNew?a.rec.status:a.old.status;
         if(pd&&sx!=='ذكر'&&st0==='موجود'&&!(a.old&&openBr(a.id))&&!a.preg){a.preg=1;brs.push(['breeding',nid('b'),{femaleId:a.id,maleId:'',ramTag:'',date:pd,expected:addDays(pd,GEST),status:'حامل',confirmedAt:pd,note:'من ملف إكسل',createdAt:now+(seq++)}]);st.push++}});
-    }else if(sh.rows.some(r=>r.some(x=>str(x))))st.skipped.push('ورقة ما عرفناها: '+sh.name)});
+    }else if(sh.rows.some(r=>r.some(x=>str(x))))st.skipped.push('ورقة غير معروفة: '+sh.name)});
   st.newA=newA.length;const updList=[...idx.values()].filter(x=>!x.isNew&&Object.keys(x.up).length);st.upd=updList.length;
   out.replaceChildren();const sm=el('section','card2');sm.append(el('h2',null,'قبل الاستيراد'));
   const kv=(l,v)=>{const r=el('div','kv');r.append(el('span',null,l),el('strong',null,v));sm.append(r)};
-  kv('الملفات',st.files.join('، ')||'—');kv('رؤوس جديدة',nHd(st.newA));kv('رؤوس نكمل بياناتها',nHd(st.upd));kv('حالات دافع',nHd(st.push));kv('ولادات بأمهاتها',nHd(st.births));kv('مواليد انربطت بأمهاتها',nHd(st.links));if(st.gone)kv('مواليد مو موجودين (مباعة أو مذبوحة)',nHd(st.gone));kv('نفوق',nHd(st.dead));if(st.sl)kv('ذبائح',nHd(st.sl));if(st.endd)kv('رؤوس جديدة بحالة مباع/نافق/مذبوح',nHd(st.endd));if(st.fixed)kv('تصحيح حالة',nHd(st.fixed));
-  if(st.skipped.length)sm.append(el('div','hint','ما انقرأ: '+st.skipped.slice(0,6).join('، ')+(st.skipped.length>6?'…':'')));
-  sm.append(el('div','hint','المبيعات والمصاريف ما نستوردها هنا عشان ما تتكرر مع حساباتك في المالية.'));
-  const er=el('div','err');const b=el('button','save','📥 استورد الحين');b.type='button';
-  const total=st.newA+st.upd+st.push+st.births;if(!total){b.disabled=true;b.textContent='ما فيه شي جديد للاستيراد'}
-  b.onclick=async()=>{if(!await ask('نستورد الحين؟ ما ينحذف شي من بياناتك.'))return;b.disabled=true;b.textContent='جارٍ الاستيراد…';er.textContent='';
+  kv('الملفات',st.files.join('، ')||'—');kv('رؤوس جديدة',nHd(st.newA));kv('رؤوس ستُستكمل بياناتها',nHd(st.upd));kv('حالات دافع',nHd(st.push));kv('ولادات بأمهاتها',nHd(st.births));kv('مواليد رُبطت بأمهاتها',nHd(st.links));if(st.gone)kv('مواليد غير موجودة (مباعة أو مذبوحة)',nHd(st.gone));kv('نفوق',nHd(st.dead));if(st.sl)kv('ذبائح',nHd(st.sl));if(st.endd)kv('رؤوس جديدة بحالة مباع/نافق/مذبوح',nHd(st.endd));if(st.fixed)kv('تصحيح حالة',nHd(st.fixed));
+  if(st.skipped.length)sm.append(el('div','hint','تعذّرت قراءة: '+st.skipped.slice(0,6).join('، ')+(st.skipped.length>6?'…':'')));
+  sm.append(el('div','hint','لا تُستورد المبيعات والمصروفات هنا حتى لا تتكرر مع حساباتك في المالية.'));
+  const er=el('div','err');const b=el('button','save','📥 استورد الآن');b.type='button';
+  const total=st.newA+st.upd+st.push+st.births;if(!total){b.disabled=true;b.textContent='لا توجد بيانات جديدة للاستيراد'}
+  b.onclick=async()=>{if(!await ask('هل تريد الاستيراد الآن؟ لن يُحذف شيء من بياناتك.'))return;b.disabled=true;b.textContent='جارٍ الاستيراد…';er.textContent='';
     try{const ops=[...newA.map(r=>['animals',r.id,r.rec]),...updList.map(r=>['animals',r.id,r.up,true]),...brs];
       for(let k=0;k<ops.length;k+=400)await commit(ops.slice(k,k+400));
-      toast('تم الاستيراد ✓');out.replaceChildren();const d=el('section','card2');d.append(el('h2',null,'تم الاستيراد'),el('p','hint','انضاف '+nHd(st.newA)+'، واكتملت بيانات '+nHd(st.upd)+'، وانسجلت '+nHd(st.births)+' ولادة و'+nHd(st.push)+' دافع.'));out.append(d)}
-    catch(x){er.textContent=why(x&&x.code);b.disabled=false;b.textContent='استورد الحين'}};
+      toast('تم الاستيراد ✓');out.replaceChildren();const d=el('section','card2');d.append(el('h2',null,'تم الاستيراد'),el('p','hint','أُضيف '+nHd(st.newA)+'، واكتملت بيانات '+nHd(st.upd)+'، وسُجّلت '+nHd(st.births)+' ولادة و'+nHd(st.push)+' دافع.'));out.append(d)}
+    catch(x){er.textContent=why(x&&x.code);b.disabled=false;b.textContent='استورد الآن'}};
   sm.append(er,b);out.append(sm);
 }
 
@@ -93,10 +93,10 @@ export function openNotes(){
   const f=mkSheet('ملاحظات المربي','');
   const nb=el('button','bigbtn','+ ملاحظة جديدة');nb.type='button';nb.onclick=()=>{nextSheet(()=>openItem('note'))};f.append(nb);
   const arr=H.it.filter(i=>i.type==='note').sort((x,y)=>(!!y.pinned-!!x.pinned)||(y.date||'').localeCompare(x.date||'')||(y.createdAt||0)-(x.createdAt||0));
-  if(!arr.length)f.append(el('div','empty','ما فيه ملاحظات. اكتب أي شي تبي تتذكره عن المراح.'));
+  if(!arr.length)f.append(el('div','empty','لا توجد ملاحظات. اكتب ما تريد تذكّره عن المراح.'));
   arr.forEach(n=>{const r=el('div','nrow'+(n.pinned?' pin':''));const a=n.animalId?aById(n.animalId):null;
     const m=el('button','nmain');m.type='button';m.append(el('div','nt',n.text),el('small',null,dstr(n.date)+(a?'، '+alabel(a):'')));m.onclick=()=>{nextSheet(()=>openItem('note',n))};
-    const p=el('button','npin',n.pinned?'📌':'📍');p.type='button';p.setAttribute('aria-label',n.pinned?'إلغاء التثبيت':'تثبيت فوق');p.setAttribute('aria-pressed',String(!!n.pinned));p.onclick=()=>{commit([['items',n.id,{pinned:!n.pinned},true]]).then(()=>{nextSheet(openNotes,'same')})};
+    const p=el('button','npin',n.pinned?'📌':'📍');p.type='button';p.setAttribute('aria-label',n.pinned?'إلغاء التثبيت':'تثبيت في الأعلى');p.setAttribute('aria-pressed',String(!!n.pinned));p.onclick=()=>{commit([['items',n.id,{pinned:!n.pinned},true]]).then(()=>{nextSheet(openNotes,'same')})};
     r.append(m,p);f.append(r)});
   showSheet(f,true);
 }
@@ -113,7 +113,7 @@ export function colorChips(box,st){return listField(box,{title:'لون الوس�
 export function ageClassField(box,st,dateIn,getSp){box.replaceChildren();const sp=getSp(),m=dateIn.value?amon(dateIn.value):null;
   box.append(el('label',null,'فئة العمر'));
   if(dateIn.value){st.ac='';box.append(el('div','hint',m===null?'تاريخ الولادة في المستقبل.':'من تاريخ الولادة: '+ageClass(m,sp)));return}
-  const r=el('div');r.id='age';box.append(r,el('div','hint','إذا ما تعرف تاريخ الولادة، اختر الفئة ونحسب تاريخ تقريبي.'));listField(r,{title:'فئة العمر',items:()=>AGC(sp).map(c=>({id:c,label:c})),get:()=>st.ac,set:k=>{st.ac=k},all:'غير معروفة'})}
+  const r=el('div');r.id='age';box.append(r,el('div','hint','إذا لم تعرف تاريخ الولادة، فاختر الفئة ليُحسب تاريخ تقريبي.'));listField(r,{title:'فئة العمر',items:()=>AGC(sp).map(c=>({id:c,label:c})),get:()=>st.ac,set:k=>{st.ac=k},all:'غير معروفة'})}
 
 
 /* ================= مستودع الأعلاف ================= */
@@ -127,14 +127,14 @@ export function storeView(){
   const v=el('div');HS.sq=HS.sq||'';
   const nb=el('button','bigbtn','+ إضافة صنف');nb.type='button';nb.onclick=()=>openFeedForm();v.append(nb);
   const all=feedItems();
-  if(!all.length){v.append(emptyArt('sack','المستودع فاضي','أضف أصناف الأعلاف (شعير، برسيم، أعلاف مركزة…) وسجّل الوارد والمصروف منها.'));return v}
+  if(!all.length){v.append(emptyArt('sack','المستودع فارغ','أضف أصناف الأعلاف (شعير، برسيم، أعلاف مركزة…) وسجّل الوارد والمصروف منها.'));return v}
   const sb=el('div','hsch');const si=document.createElement('input');si.type='search';si.placeholder='ابحث عن صنف…';si.value=HS.sq;sb.append(si);v.append(sb);
-  const low=all.filter(feedLow);if(low.length)v.append(el('div','hint lowh','⚠ '+low.length+' صنف قارب يخلص'));
+  const low=all.filter(feedLow);if(low.length)v.append(el('div','hint lowh','⚠ '+low.length+' صنف قارب على النفاد'));
   const box=el('div');v.append(box);
   const paint=()=>{box.replaceChildren();const q=HS.sq.trim();const arr=all.filter(i=>!q||(i.name||'').includes(q)).sort((x,y)=>(feedLow(y)-feedLow(x))||(x.name||'').localeCompare(y.name||''));
-    if(!arr.length){box.append(el('div','empty','ما فيه صنف بهذا الاسم.'));return}
+    if(!arr.length){box.append(el('div','empty','لا يوجد صنف بهذا الاسم.'));return}
     arr.forEach(i=>{const r=el('div','row'),ic=el('div','ic','🌾');r.append(ic);const mn=el('button','main');mn.type='button';const qn=feedQty(i);
-      mn.append(el('div','d',i.name));const m=el('div','m');m.append(document.createTextNode('المتوفر '));m.append(el('b',null,(qn%1?qn.toFixed(1):qn)+' '+(i.unit||'')));if(feedLow(i))m.append(el('span','tag bad','قارب يخلص'));else if(+i.min)m.append(el('span','tag mu','الحد '+i.min));mn.append(m);mn.onclick=()=>openFeedItem(i);r.append(mn);
+      mn.append(el('div','d',i.name));const m=el('div','m');m.append(document.createTextNode('المتوفر '));m.append(el('b',null,(qn%1?qn.toFixed(1):qn)+' '+(i.unit||'')));if(feedLow(i))m.append(el('span','tag bad','قارب على النفاد'));else if(+i.min)m.append(el('span','tag mu','الحد '+i.min));mn.append(m);mn.onclick=()=>openFeedItem(i);r.append(mn);
       const ad=el('button','fq','−');ad.type='button';ad.setAttribute('aria-label','صرف من '+i.name);ad.onclick=()=>openFeedMove(i,'out');r.append(ad);box.append(r)})};
   si.oninput=()=>{HS.sq=si.value;paint()};paint();
   return v;
@@ -143,13 +143,13 @@ export function openFeedForm(edit){
   const st={unit:edit?edit.unit||'كيس':'كيس'};
   const f=mkSheet(edit?'تعديل '+edit.name:'إضافة صنف',`<label for="nm">اسم الصنف</label><input id="nm" type="text" list="fnl" size="1" placeholder="مثال: شعير"><datalist id="fnl"></datalist>
 <label>الوحدة</label><div class="chips" id="un"></div>
-<div class="row2"><div><label for="q0">${edit?'الكمية الافتتاحية':'الكمية الموجودة الحين'}</label><input id="q0" type="text" inputmode="decimal" size="1" placeholder="0"></div><div><label for="mn">تنبيه إذا قلّ عن <small>(اختياري)</small></label><input id="mn" type="text" inputmode="decimal" size="1" placeholder="مثال: 5"></div></div>
+<div class="row2"><div><label for="q0">${edit?'الكمية الافتتاحية':'الكمية الموجودة الآن'}</label><input id="q0" type="text" inputmode="decimal" size="1" placeholder="0"></div><div><label for="mn">تنبيه إذا قلّ عن <small>(اختياري)</small></label><input id="mn" type="text" inputmode="decimal" size="1" placeholder="مثال: 5"></div></div>
 <div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>${edit?'<button class="save alt" id="dl" type="button" style="color:var(--bad)">حذف الصنف</button>':''}`);
   const q=x=>f.querySelector(x);q('#fnl').innerHTML=['شعير','برسيم','أعلاف مركزة','ذرة','نخالة','تبن','رودس','مكعبات'].map(n=>'<option value="'+n+'">').join('');
   if(edit){q('#nm').value=edit.name||'';q('#q0').value=edit.qty0||'';q('#mn').value=edit.min||''}
   listField(q('#un'),{title:'الوحدة',items:()=>FUNITS.map(u=>({id:u,label:u})),get:()=>st.unit,set:k=>{st.unit=k},search:'ابحث أو اكتب وحدة',make:t=>FUNITS.includes(t)?[]:[{id:t,label:'أضف "'+t+'"'}]});
   q('#sv').onclick=async()=>{const nm=val(f,'#nm');if(!nm){q('#er').textContent='اكتب اسم الصنف.';return}
-    if(!edit&&feedItems().some(i=>i.name===nm)){q('#er').textContent='الصنف موجود قبل.';return}
+    if(!edit&&feedItems().some(i=>i.name===nm)){q('#er').textContent='الصنف موجود مسبقًا.';return}
     const id=edit?edit.id:nid('i');q('#sv').disabled=true;
     try{await commit([['items',id,{type:'feed',name:nm,unit:st.unit,qty0:num(q('#q0').value)||0,min:num(q('#mn').value)||0,date:edit?edit.date||today():today(),createdAt:edit?edit.createdAt||Date.now():Date.now()},true]]);closeSheet();toast('تم الحفظ ✓')}catch(x){q('#er').textContent=why(x&&x.code)}q('#sv').disabled=false};
   if(edit)q('#dl').onclick=async()=>{if(!await ask('حذف '+edit.name+' وكل حركاته؟ مصروفات الشراء في المالية تبقى.'))return;try{await commit([['items',edit.id,null],...feedLogs(edit.id).map(l=>['feedlog',l.id,null])]);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}};
@@ -157,34 +157,34 @@ export function openFeedForm(edit){
 }
 export function openFeedItem(i){
   const f=mkSheet(i.name,'');const qn=feedQty(i);
-  const top=el('div','fstk'+(feedLow(i)?' low':''));top.append(el('small',null,'المتوفر'),el('b',null,(qn%1?qn.toFixed(1):qn)+' '+(i.unit||'')));if(+i.min)top.append(el('small',null,feedLow(i)?'قارب يخلص (الحد '+i.min+')':'التنبيه عند '+i.min));f.append(top);
+  const top=el('div','fstk'+(feedLow(i)?' low':''));top.append(el('small',null,'المتوفر'),el('b',null,(qn%1?qn.toFixed(1):qn)+' '+(i.unit||'')));if(+i.min)top.append(el('small',null,feedLow(i)?'قارب على النفاد (الحد '+i.min+')':'التنبيه عند '+i.min));f.append(top);
   const acts=el('div','bacts');const ab=(t,cls,fn)=>{const b=el('button','bab '+cls,t);b.type='button';b.onclick=()=>{nextSheet(fn)};acts.append(b)};
   ab('＋ إضافة مخزون','ok',()=>openFeedMove(i,'in'));ab('− صرف','mu',()=>openFeedMove(i,'out'));f.append(acts);
   const logs=feedLogs(i.id),ins=logs.filter(l=>l.kind==='in'),spent=ins.reduce((s,l)=>s+(+l.price||0),0),inq=ins.reduce((s,l)=>s+(+l.qty||0),0);
   if(spent>0&&inq>0){const kv=el('div','kv');kv.append(el('span',null,'متوسط سعر ال'+(i.unit||'وحدة')),el('strong',null,fmt(spent/inq)+' ريال'));f.append(kv)}
   f.append(el('div','grp','الحركات'));
-  if(!logs.length)f.append(el('div','empty','ما فيه حركات للحين.'));
+  if(!logs.length)f.append(el('div','empty','لا توجد حركات بعد.'));
   logs.forEach(l=>{const r=el('div','arow');r.append(el('span',null,(l.kind==='in'?'＋ وارد ':'− صرف ')+l.qty+' '+(i.unit||'')+(l.price?'، '+fmt(l.price)+' ريال':'')+(l.note?'، '+l.note:'')),el('small',null,dstr(l.date)));
-    const x=el('button','chip','✕');x.type='button';x.setAttribute('aria-label','حذف الحركة');x.onclick=async ()=>{if(!await ask('حذف الحركة؟'+(l.expIds&&l.expIds.length?' (مصروفها في المالية بيبقى، احذفه من المالية إذا يلزم)':'')))return;commit([['feedlog',l.id,null]]).then(()=>{nextSheet(()=>openFeedItem(i),'same')})};r.append(x);f.append(r)});
+    const x=el('button','chip','✕');x.type='button';x.setAttribute('aria-label','حذف الحركة');x.onclick=async ()=>{if(!await ask('حذف الحركة؟'+(l.expIds&&l.expIds.length?' (سيبقى مصروفها في المالية، فاحذفه من هناك عند الحاجة)':'')))return;commit([['feedlog',l.id,null]]).then(()=>{nextSheet(()=>openFeedItem(i),'same')})};r.append(x);f.append(r)});
   const ed=el('button','bed','✏ تعديل الصنف');ed.type='button';ed.onclick=()=>{nextSheet(()=>openFeedForm(i))};f.append(ed);
   showSheet(f,true);
 }
 export function openFeedMove(i,kind){
   const st={payer:store('who')&&WHO().includes(store('who'))?store('who'):'',fin:true};const qn=feedQty(i);
-  const f=mkSheet((kind==='in'?'إضافة مخزون: ':'صرف من ')+i.name,`<div class="hint" style="text-align:right">المتوفر الحين: ${qn} ${i.unit||''}</div>
+  const f=mkSheet((kind==='in'?'إضافة مخزون: ':'صرف من ')+i.name,`<div class="hint" style="text-align:right">المتوفر الآن: ${qn} ${i.unit||''}</div>
 <div class="row2"><div><label for="qt">الكمية (${i.unit||''})</label><input id="qt" class="big-in" type="text" inputmode="decimal" size="1" placeholder="0"></div><div><label for="dt">التاريخ</label><input id="dt" type="date"></div></div>
-${kind==='in'?'<label for="pr">السعر الإجمالي <small>(اختياري)</small></label><input id="pr" type="text" inputmode="decimal" size="1" placeholder="0"><div id="fw"><label class="cnt" style="display:flex;align-items:center;gap:8px"><input id="fe" type="checkbox" checked style="width:20px;height:20px;accent-color:var(--acc)"> سجّله كمصروف أعلاف في المالية</label><div id="pyb"><label>مين دفع؟</label><div class="chips" id="py"></div></div></div>':''}
+${kind==='in'?'<label for="pr">السعر الإجمالي <small>(اختياري)</small></label><input id="pr" type="text" inputmode="decimal" size="1" placeholder="0"><div id="fw"><label class="cnt" style="display:flex;align-items:center;gap:8px"><input id="fe" type="checkbox" checked style="width:20px;height:20px;accent-color:var(--acc)"> سجّله كمصروف أعلاف في المالية</label><div id="pyb"><label>الدافع</label><div class="chips" id="py"></div></div></div>':''}
 <label for="nt">ملاحظة</label><input id="nt" type="text" size="1" placeholder="${kind==='in'?'مثال: من محل فلان':'مثال: حظيرة A1'}"><div class="err" id="er"></div><button class="save" id="sv" type="button">${kind==='in'?'حفظ الوارد':'حفظ الصرف'}</button>`);
   const q=x=>f.querySelector(x);q('#dt').value=today();
   if(kind==='in'){const paint=()=>{const p=num(q('#pr').value)>0;q('#fw').style.display=p?'block':'none';q('#pyb').style.display=p&&q('#fe').checked?'block':'none'};q('#pr').oninput=paint;q('#fe').onchange=paint;payerPick(q('#py'),st,true);paint()}
   q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';const n=num(q('#qt').value);if(!(n>0)){er.textContent='اكتب الكمية.';return}
-    if(kind==='out'&&n>qn&&!await ask('الكمية أكثر من المتوفر ('+qn+'). تكمل؟'))return;
+    if(kind==='out'&&n>qn&&!await ask('الكمية أكثر من المتوفر ('+qn+'). هل تريد المتابعة؟'))return;
     const date=q('#dt').value||today(),now=Date.now(),id=nid('f'),ops=[],rec={itemId:i.id,kind,qty:n,date,note:val(f,'#nt'),createdAt:now,expIds:[]};
     if(kind==='in'){const pr=num(q('#pr').value)||0;rec.price=pr;
-      if(pr>0&&q('#fe').checked){if(!st.payer){er.textContent=(solo()?'اختر من وين دفعت.':'اختر مين دفع.');return}
+      if(pr>0&&q('#fe').checked){if(!st.payer){er.textContent=(solo()?'اختر مصدر الدفع.':'اختر الدافع.');return}
         const ps=payerList(st.payer);ps.forEach((p,k)=>{const eid=nid('x')+k;rec.expIds.push(eid);ops.push(['expenses',eid,{date,desc:'شراء '+n+' '+(i.unit||'')+' '+i.name+(rec.note?'، '+rec.note:''),amount:splitAmt(pr,ps)[k],payer:p,...(ps.length>1?{grp:'g'+now.toString(36)+'f'}:{}),category:'أعلاف',createdAt:now+k,src:'herd',feedId:id}])})}}
     ops.push(['feedlog',id,rec]);q('#sv').disabled=true;
-    try{await commit(ops);if(st.payer&&st.payer!=='AN'&&st.payer!=='ALL')store('who',st.payer);closeSheet();toast(kind==='in'?'انضاف للمخزون ✓':'انسجل الصرف ✓')}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
+    try{await commit(ops);if(st.payer&&st.payer!=='AN'&&st.payer!=='ALL')store('who',st.payer);closeSheet();toast(kind==='in'?'أُضيف إلى المخزون ✓':'تم تسجيل الصرف ✓')}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
   showSheet(f,true);
 }
 
@@ -198,9 +198,9 @@ __fx.push(()=>{applyFs();});
 export function fsSlider(){const w=el('div','fsl');const cur=fsVal();
   const top=el('div','fst');const vb=el('b',null,'×'+cur.toFixed(2));top.append(el('span',null,'أصغر'),vb,el('span',null,'أكبر'));
   const r=document.createElement('input');r.type='range';r.min='0.7';r.max='1.25';r.step='0.05';r.value=String(cur);r.setAttribute('aria-label','حجم الخط');
-  const pv=el('div','fsp');pv.append(el('b',null,'مثال: مراحي'),el('span',null,'رصيد الصندوق 2,046 ريال، وفيه 79 رأس.'));
+  const pv=el('div','fsp');pv.append(el('b',null,'مثال: مراحي'),el('span',null,'رصيد الصندوق 2,046 ريال، وعدد الرؤوس 79.'));
   r.oninput=()=>{const x=(+r.value);store('fs',String(x));vb.textContent='×'+x.toFixed(2);applyFs()};
-  const rs=el('button','bed','رجوع للحجم العادي');rs.type='button';rs.onclick=()=>{r.value='1';r.oninput()};
+  const rs=el('button','bed','استعادة الحجم الافتراضي');rs.type='button';rs.onclick=()=>{r.value='1';r.oninput()};
   w.append(top,r,pv,rs);return w}
 
 __fx.push(()=>{$('#hBell').onclick=openBell;});

@@ -93,7 +93,7 @@ def test_settings_page(app):
     """قبل التفعيل يوضح، وبعده: تشغيل، اختيار الأنواع، تجربة، والخروج يحذف الجهاز"""
     key = app.evaluate(STUB); seed(app, flock())
     app.evaluate("()=>openPush()"); app.wait_for_timeout(500)
-    assert 'ما تفعّلت' in app.inner_text('#sheet') and app.locator('#sheet .lsr').count() == 0
+    assert 'غير مفعّلة' in app.inner_text('#sheet') and app.locator('#sheet .lsr').count() == 0
     seed(app, [['push', '_state', {'key': key, 'last': D(-1)}]])
     app.evaluate("()=>{closeSheet();openPush()}"); app.wait_for_timeout(500)
     assert 'أمس' in app.inner_text('#sheet') and app.locator('#sheet .lsr').count() == 1
@@ -104,11 +104,11 @@ def test_settings_page(app):
     assert len(d) == 1 and d[0]['uid'] == 'u1' and d[0]['kinds'] == ['b', 'h', 'v', 'w'] and d[0]['endpoint'].endswith('abc')
     app.locator('#sheet .lsr', has_text='الفطام').click(); app.wait_for_timeout(200)
     assert [x for x in store(app, 'push') if x['id'] != '_state'][0]['kinds'] == ['b', 'h', 'v']
-    app.locator('#sheet .bigbtn').click(); app.wait_for_timeout(200); assert 'شغّالة' in app.evaluate("()=>window.__shown")
+    app.locator('#sheet .bigbtn').click(); app.wait_for_timeout(200); assert 'تعمل' in app.evaluate("()=>window.__shown")
     app.evaluate("()=>pushBye()"); app.wait_for_timeout(200)
     assert [x['id'] for x in store(app, 'push')] == ['_state'] and app.evaluate("()=>window.__un") == 1
     seed(app, [['push', '_state', {'key': key, 'last': D(-6)}]])
-    app.evaluate("()=>{closeSheet();openPush()}"); app.wait_for_timeout(500); assert 'المرسل واقف' in app.inner_text('#sheet .late')
+    app.evaluate("()=>{closeSheet();openPush()}"); app.wait_for_timeout(500); assert 'خدمة الإرسال متوقفة' in app.inner_text('#sheet .late')
 
 
 def test_worker_shows_and_opens(app):
@@ -117,6 +117,6 @@ def test_worker_shows_and_opens(app):
     # المتصفح بدون شاشة يمنع عرض الإشعارات، فنشغّل حدث push داخل العامل ونلقط وش كان بيعرض
     got = app.context.service_workers[0].evaluate("""async L=>{const o=[];self.registration.showNotification=async(t,x)=>{o.push([t,x.body])};
       for(const d of L)self.dispatchEvent(new PushEvent('push',d?{data:d}:{}));return o}""", [json.dumps({'title': 'مواعيد حلالك', 'body': 'ولادة رقم 1: اليوم'}), ''])
-    assert got == [['مواعيد حلالك', 'ولادة رقم 1: اليوم'], ['حلالي', 'افتح التطبيق وشف التنبيهات']]
+    assert got == [['مواعيد حلالك', 'ولادة رقم 1: اليوم'], ['حلالي', 'افتح التطبيق لعرض التنبيهات']]
     seed(app, flock()); app.evaluate("()=>navigator.serviceWorker.dispatchEvent(new MessageEvent('message',{data:{t:'bell'}}))"); app.wait_for_timeout(800)
     assert app.inner_text('#sheet .shh h3') == 'التنبيهات'

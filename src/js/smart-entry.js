@@ -57,16 +57,16 @@ export function applySmart(r){
   nextSheet(()=>{
   if(r.intent==='birth'){
     const ms=r.mother?findAn(r.mother,r.mcolor).filter(a=>a.sex==='أنثى'):[];
-    if(!ms.length){notice('ما لقيت أنثى برقم '+(r.mother||'؟')+'. تأكد من الرقم وجرب مرة ثانية.');return}
+    if(!ms.length){notice('لا توجد أنثى برقم '+(r.mother||'؟')+'. تحقق من الرقم ثم أعد المحاولة.');return}
     const go=m=>{const pb=pregOf(m.id);const b=pb||{id:nid('b'),femaleId:m.id,maleId:'',date:r.date,expected:r.date,status:'حامل',createdAt:Date.now()};window._pk={kids:r.kids,date:r.date};openBirth(b)};
     ms.length>1?chooseOne('أي أنثى برقم '+r.mother+'؟',ms,go):go(ms[0]);
   }
   else if(r.intent==='weight'){
-    if(!r.pairs.length){notice('ما فهمت الأوزان. مثال: الرأس 41 وزنه 38 كيلو');return}
+    if(!r.pairs.length){notice('تعذّر فهم الأوزان. مثال: الرأس 41 وزنه 38 كيلو');return}
     const ids=[],pw={},amb=[];r.pairs.forEach(p=>{const l=findAn(p.tag,p.color);if(l.length===1){ids.push(l[0].id);pw[l[0].id]=p.kg}else if(l.length>1){l.forEach(a=>ids.push(a.id));amb.push(p.tag)}});
-    if(!ids.length){notice('ما لقيت الرؤوس برقم '+r.pairs.map(p=>p.tag).join(' و'));return}
+    if(!ids.length){notice('لا توجد رؤوس بالرقم '+r.pairs.map(p=>p.tag).join(' و'));return}
     window._pwt=pw;window._pwd=r.date;openWeights([...new Set(ids)]);window._pwt=null;
-    if(amb.length)setTimeout(()=>notice('فيه أكثر من رأس بنفس الرقم ('+amb.join(' ،')+'). اكتب الوزن للرأس الصحيح بنفسك.'),400);
+    if(amb.length)setTimeout(()=>notice('يوجد أكثر من رأس بالرقم نفسه ('+amb.join(' ،')+'). أدخل وزن الرأس الصحيح يدويًا.'),400);
   }
   else if(r.intent==='health'){
     let t='ids',ids=[],gid='';
@@ -80,10 +80,10 @@ export function applySmart(r){
 }
 export function openSmartExpense(r){
   const st={payer:r.payer||'',cat:r.cat||'أخرى'};
-  const f=mkSheet('تأكيد المصروف',`<label for="am">المبلغ</label><input id="am" class="big-in" style="font-size:28px!important" type="text" inputmode="decimal" size="1"><label for="ds">التفاصيل</label><input id="ds" type="text" size="1"><label for="dt">التاريخ</label><input id="dt" type="date"><label>التصنيف</label><div class="chips" id="ct"></div><label>مين دفع؟</label><div class="chips" id="py"></div><div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ المصروف</button>`);
+  const f=mkSheet('تأكيد المصروف',`<label for="am">المبلغ</label><input id="am" class="big-in" style="font-size:28px!important" type="text" inputmode="decimal" size="1"><label for="ds">التفاصيل</label><input id="ds" type="text" size="1"><label for="dt">التاريخ</label><input id="dt" type="date"><label>التصنيف</label><div class="chips" id="ct"></div><label>الدافع</label><div class="chips" id="py"></div><div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ المصروف</button>`);
   const q=x=>f.querySelector(x);q('#am').value=r.amount||'';q('#ds').value=r.desc||'';q('#dt').value=r.date||today();
   listField(q('#ct'),{title:'التصنيف',items:()=>CATS.map(c=>({id:c,label:c})),get:()=>st.cat,set:k=>{st.cat=k}});payerPick(q('#py'),st,true);
-  q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';const am=num(q('#am').value);if(!(am>0)){er.textContent='اكتب المبلغ.';return}if(!st.payer){er.textContent=(solo()?'اختر من وين دفعت.':'اختر مين دفع.');return}
+  q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';const am=num(q('#am').value);if(!(am>0)){er.textContent='اكتب المبلغ.';return}if(!st.payer){er.textContent=(solo()?'اختر مصدر الدفع.':'اختر الدافع.');return}
     const date=q('#dt').value||today(),now=Date.now(),ps=payerList(st.payer);
     q('#sv').disabled=true;try{await commit((()=>{const sp=splitAmt(am,ps);return ps.map((p,i)=>['expenses',nid('x')+i,{date,desc:val(f,'#ds')||st.cat,amount:sp[i],payer:p,...(ps.length>1?{grp:'g'+now.toString(36)}:{}),category:st.cat,createdAt:now+i}])})());closeSheet()}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
   showSheet(f,true);
@@ -107,13 +107,13 @@ export async function readPhoto(file){
     for(const m of cand){
       const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);
       try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':gKey()},body})}
-      catch(e){clearTimeout(tm);r={ok:false,status:ac.signal.aborted?'بطيء، انتهت المهلة':'ما فيه اتصال'};continue}
+      catch(e){clearTimeout(tm);r={ok:false,status:ac.signal.aborted?'انتهت مهلة الاتصال':'لا يوجد اتصال'};continue}
       clearTimeout(tm);
       if(r.ok){const jj=await r.clone().json().catch(()=>({}));const cc=(jj.candidates||[])[0]||{};const tt=((cc.content||{}).parts||[]).map(x=>x.text||'').join('').trim();if(tt){store('gmodel',m);break}last=(jj.promptFeedback&&jj.promptFeedback.blockReason)||cc.finishReason||'EMPTY';r={ok:false,status:'empty'};continue}
       if(r.status===503||r.status===500){await new Promise(z=>setTimeout(z,1500));continue}
       if(r.status!==404)break;
     }
-    if(!r.ok)throw {msg:r.status===429?'انتهى الحد المجاني، جرب بعد شوي':r.status===400||r.status===403?'المفتاح غير صحيح':r.status===503||r.status===500?'خدمة جوجل مشغولة الحين، جرب بعد دقيقة':r.status==='empty'?'جوجل ما رجّع نص ('+last+'). جرب صورة أوضح أو اكتب النص':'خطأ '+r.status};
+    if(!r.ok)throw {msg:r.status===429?'انتهى الحد المجاني، أعد المحاولة بعد قليل':r.status===400||r.status===403?'المفتاح غير صحيح':r.status===503||r.status===500?'خدمة جوجل مشغولة الآن، أعد المحاولة بعد دقيقة':r.status==='empty'?'لم تُرجع جوجل نصًا ('+last+'). جرّب صورة أوضح أو اكتب النص':'خطأ '+r.status};
     const j=await r.json().catch(()=>({}));const t=(((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(x=>x.text||'').join('').trim();
     return {text:t==='غير واضح'?'':t,unclear:t==='غير واضح'};
   }
@@ -131,22 +131,22 @@ export function waLines(t){ // يقسم رسائل الواتساب ويشيل �
 }
 export function openSmart(){
   const f=mkSheet('إضافة من نص (واتساب)',`
-<div class="hint" style="text-align:right;color:var(--ink)">الصق رسالة أو أكثر من قروب الواتساب، وأنا أعبي لك النموذج وتراجعه قبل الحفظ.</div>
+<div class="hint" style="text-align:right;color:var(--ink)">الصق رسالة أو أكثر من مجموعة الواتساب، وسيُعبّأ النموذج تلقائيًا لتراجعه قبل الحفظ.</div>
 <textarea class="hsr" id="tx" rows="6" style="min-height:130px" placeholder="الصق هنا، مثال: دفعت 800 علف من الصندوق"></textarea>
 <div class="err" id="er"></div>
 <div id="ls"></div>
-<button class="save" id="go" type="button">فهّم وعبّي النموذج</button>
-<details style="margin-top:14px"><summary style="cursor:pointer;color:var(--mute)">أمثلة</summary><div class="hint" style="text-align:right;line-height:1.9">• ولدت 14 ذكر وأنثى ورقمهم 90 و91<br>• دفعت ${(MEM[0]||{}).name||'أحمد'} 800 علف<br>• طعمنا كل حظيرة A1 جدري<br>• طعمنا 41 و42 جدري 60 ريال دفعها ${(MEM[1]||MEM[0]||{}).name||'أحمد'}<br>• الرأس 41 وزنه 38 كيلو والرأس 42 وزنه 40 كيلو<br>• أكثر من تطعيم، كل معلومة بسطر: جدري / كامل القطيع / 2026/12/6 / القيمة 60</div></details>`);
+<button class="save" id="go" type="button">تعبئة النموذج</button>
+<details style="margin-top:14px"><summary style="cursor:pointer;color:var(--mute)">أمثلة</summary><div class="hint" style="text-align:right;line-height:1.9">• ولدت 14 ذكر وأنثى ورقمهم 90 و91<br>• دفعت ${(MEM[0]||{}).name||'أحمد'} 800 علف<br>• طعمنا كل حظيرة A1 جدري<br>• طعمنا 41 و42 جدري 60 ريال دفعها ${(MEM[1]||MEM[0]||{}).name||'أحمد'}<br>• الرأس 41 وزنه 38 كيلو والرأس 42 وزنه 40 كيلو<br>• عدة تطعيمات، كل معلومة في سطر: جدري / كامل القطيع / 2026/12/6 / القيمة 60</div></details>`);
   const q=x=>f.querySelector(x),msg=t=>{q('#er').textContent=t};
   const parse=l=>{const r=parseSmart(l.body);if(r.intent&&!r.payer&&l.who){const ns=NZ(l.who).replace(/ /g,'');const m=MEM.find(x=>x.name&&ns.includes(NZ(x.name).replace(/ /g,'')));if(m&&(r.intent==='expense'||r.intent==='health'))r.payer=m.id}return r};
   q('#go').onclick=()=>{msg('');q('#ls').replaceChildren();
-    const ls=waLines(q('#tx').value);if(!ls.length){msg('الصق النص أول.');return}
+    const ls=waLines(q('#tx').value);if(!ls.length){msg('الصق النص أولًا.');return}
     // رسالة مكتوبة سطر سطر فيها تطعيم أو أكثر
     const bt=parseBatch(ls.map(l=>l.body));if(bt.length){nextSheet(()=>openBatch(bt));return}
     const ok=ls.map(l=>({l,r:parse(l)})).filter(x=>x.r.intent);
-    if(!ok.length){msg('ما فهمت العملية. اذكر: ولدت / دفعت / طعمنا / وزنه.');return}
+    if(!ok.length){msg('تعذّر فهم العملية. اذكر إحدى الكلمات: ولدت / دفعت / طعمنا / وزنه.');return}
     if(ok.length===1){applySmart(ok[0].r);return}
-    msg('لقيت '+ok.length+' عمليات. اختر وحدة، وبعد ما تحفظها ارجع للباقي.');
+    msg('عدد العمليات المكتشفة: '+ok.length+'. اختر واحدة، وبعد حفظها ارجع إلى الباقي.');
     ok.forEach(({l,r})=>{const b=el('button','arow');b.type='button';b.append(el('span',null,l.body),el('small',null,({birth:'مولود',expense:'مصروف',health:'تطعيم/علاج',weight:'وزن'})[r.intent]||''));b.onclick=()=>applySmart(r);q('#ls').append(b)})};
   showSheet(f,true);
 }

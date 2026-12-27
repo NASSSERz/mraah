@@ -1,4 +1,4 @@
-import { BOX, CATS, S, WHO, el, fmt, num, pn, splitAmt, store, toast, why, ask, solo } from './partners.js';
+import { BOX, CATS, S, WHO, el, fmt, num, pn, splitAmt, store, toast, why, ask, solo, payQ } from './partners.js';
 import { kv, sec } from './finance-view.js';
 import { listField } from './lists.js';
 import { H, commit, mkSheet, nid, payerList, payerPick, today, val } from './herd-core.js';
@@ -15,11 +15,11 @@ export function creditView(){
   if(!S.loaded.cr){v.append(el('div','empty','جارٍ التحميل…'));return v}
   const open=cr.filter(c=>crLeft(c)>0),done=cr.filter(c=>crLeft(c)<=0);
   const sum=t=>open.filter(c=>c.type===t).reduce((x,c)=>x+crLeft(c),0);
-  const s=sec('الآجل','المتبقي');s.append(kv('لنا عند الناس (بعنا آجل)',fmt(sum('recv'))+' ريال'),kv('علينا للناس (اشترينا آجل)',fmt(sum('pay'))+' ريال'));v.append(s);
-  if(!cr.length){v.append(el('div','empty','ما فيه عمليات آجلة. اضغط + وسجّل بيع أو شراء آجل.'));return v}
+  const s=sec('الآجل','المتبقي');s.append(kv('مستحقات لنا (بيع آجل)',fmt(sum('recv'))+' ريال'),kv('مستحقات علينا (شراء آجل)',fmt(sum('pay'))+' ريال'));v.append(s);
+  if(!cr.length){v.append(el('div','empty','لا توجد عمليات آجلة. اضغط + لتسجيل بيع أو شراء آجل.'));return v}
   const card=c=>{const left=crLeft(c),b=el('button','card2');b.type='button';b.style.cssText='display:block;width:100%;text-align:right;font:inherit;color:inherit;margin-bottom:10px';
     const late=left>0&&c.due&&c.due<today();
-    const h=el('div','sh2');h.append(el('h2',null,(c.type==='recv'?'لنا عند ':'علينا لـ ')+(c.party||'—')),el('span',null,left>0?fmt(left)+' ريال':'مسدد ✓'));b.append(h);
+    const h=el('div','sh2');h.append(el('h2',null,(c.type==='recv'?'مستحق لنا على ':'مستحق علينا لصالح ')+(c.party||'—')),el('span',null,left>0?fmt(left)+' ريال':'مسدد ✓'));b.append(h);
     b.append(kv('الإجمالي',fmt(c.total)+' ريال'));
     if(left>0&&crPaid(c)>0)b.append(kv('المسدد',fmt(crPaid(c))+' ريال'));
     if(c.due){const r=kv('الاستحقاق',dstr(c.due)+(late?' (متأخر)':''));if(late)r.style.color='var(--bad)';b.append(r)}
@@ -31,7 +31,7 @@ export function creditView(){
 }
 export function openCredit(kind,ed){
   const st={t:ed?ed.type:(kind||'recv'),cat:(ed&&ed.cat)||'شراء مواشي'};
-  const f=mkSheet(ed?'تعديل العملية الآجلة':'عملية آجلة',`<div class="seg" id="kt"><button type="button" data-k="recv">بعنا آجل (لنا)</button><button type="button" data-k="pay">اشترينا آجل (علينا)</button></div>
+  const f=mkSheet(ed?'تعديل العملية الآجلة':'عملية آجلة',`<div class="seg" id="kt"><button type="button" data-k="recv">بيع آجل (لنا)</button><button type="button" data-k="pay">شراء آجل (علينا)</button></div>
 <label for="pt" id="ptl">المشتري</label><input id="pt" type="text" size="1" placeholder="الاسم">
 <label for="am">المبلغ الإجمالي</label><input id="am" class="big-in" type="text" inputmode="decimal" placeholder="0" size="1">
 <label for="ds">التفاصيل</label><input id="ds" type="text" size="1" placeholder="مثال: 5 رؤوس بربر">
@@ -44,7 +44,7 @@ export function openCredit(kind,ed){
   q('#kt').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.t=b.dataset.k;paint()});paint();
   q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';const am=num(q('#am').value),party=val(f,'#pt');
     if(!party){er.textContent='اكتب الاسم.';return}if(!(am>0)){er.textContent='اكتب المبلغ.';return}
-    q('#sv').disabled=true;try{const body={type:st.t,party,total:Math.round(am),date:q('#dt').value||today(),due:q('#du').value||'',desc:val(f,'#ds'),cat:st.t==='pay'?st.cat:''};await commit([ed?['credits',ed.id,body,true]:['credits',nid('c'),{...body,createdAt:Date.now()}]]);closeSheet();toast('انحفظ ✓')}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
+    q('#sv').disabled=true;try{const body={type:st.t,party,total:Math.round(am),date:q('#dt').value||today(),due:q('#du').value||'',desc:val(f,'#ds'),cat:st.t==='pay'?st.cat:''};await commit([ed?['credits',ed.id,body,true]:['credits',nid('c'),{...body,createdAt:Date.now()}]]);closeSheet();toast('تم الحفظ ✓')}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
   showSheet(f,true);
 }
 export function openCreditDetail(id){
@@ -54,25 +54,25 @@ export function openCreditDetail(id){
   if(c.due)s.append(kv('الاستحقاق',dstr(c.due)));if(c.desc)s.append(el('div','hint',c.desc));f.append(s);
   const ps=S.inc.concat(S.exp).filter(x=>x.creditId===c.id).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   if(ps.length){const p=sec('الدفعات');ps.forEach(x=>p.append(kv(dstr(x.date)+(c.type==='pay'?' · '+pn(x.payer):''),fmt(x.amount)+' ريال')));f.append(p)}
-  if(left>0){const b=el('button','save',c.type==='recv'?'استلمت دفعة':'سددت دفعة');b.type='button';b.onclick=()=>openCreditPay(c.id);f.append(b)}
+  if(left>0){const b=el('button','save',c.type==='recv'?'استلام دفعة':'سداد دفعة');b.type='button';b.onclick=()=>openCreditPay(c.id);f.append(b)}
   const ed=el('button','bigbtn','تعديل');ed.type='button';ed.style.marginTop='10px';ed.onclick=()=>openCredit(c.type,c);f.append(ed);
-  const d=el('button','bigbtn','حذف هذي العملية');d.type='button';d.style.marginTop='10px';d.onclick=async()=>{if(!await ask('تحذف هذي العملية الآجلة؟'+(ps.length?'\nالدفعات اللي انسجلت تبقى في المصروفات/المبيعات.':'')))return;try{await commit([['credits',c.id,null]]);closeSheet()}catch(x){toast(why(x&&x.code),1)}};f.append(d);
+  const d=el('button','bigbtn','حذف هذه العملية');d.type='button';d.style.marginTop='10px';d.onclick=async()=>{if(!await ask('حذف هذه العملية الآجلة؟'+(ps.length?'\nتبقى الدفعات المسجلة في المصروفات/المبيعات.':'')))return;try{await commit([['credits',c.id,null]]);closeSheet()}catch(x){toast(why(x&&x.code),1)}};f.append(d);
   showSheet(f,true);
 }
 export function openCreditPay(id){
   const c=(S.cr||[]).find(x=>x.id===id);if(!c)return;const left=crLeft(c),st={payer:WHO().includes(store('who'))?store('who'):''};
   const f=mkSheet(c.type==='recv'?'استلام دفعة من '+(c.party||''):'سداد دفعة لـ '+(c.party||''),`<div class="hint">المتبقي ${fmt(left)} ريال</div>
 <label for="am">المبلغ</label><input id="am" class="big-in" type="text" inputmode="decimal" size="1" placeholder="0"><label for="dt">التاريخ</label><input id="dt" type="date">
-${c.type==='pay'?'<label>مين دفع؟</label><div class="chips" id="py"></div>':'<div class="hint">تدخل الصندوق.</div>'}
+${c.type==='pay'?'<label>'+payQ()+'</label><div class="chips" id="py"></div>':'<div class="hint">تُضاف إلى الصندوق.</div>'}
 <div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>`);
   const q=x=>f.querySelector(x);q('#dt').value=today();q('#am').value=left;if(c.type==='pay')payerPick(q('#py'),st,true);
   q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';const am=Math.round(num(q('#am').value)),date=q('#dt').value||today(),now=Date.now();
     if(!(am>0)){er.textContent='اكتب المبلغ.';return}if(am>left){er.textContent='المبلغ أكبر من المتبقي.';return}
     let ops=[];
     if(c.type==='recv')ops.push(['income',nid('x'),{date,desc:'تسديد من '+(c.party||'')+(c.desc?' — '+c.desc:''),amount:am,payer:BOX,createdAt:now,src:'credit',creditId:c.id}]);
-    else{if(!st.payer){er.textContent=(solo()?'اختر من وين دفعت.':'اختر مين دفع.');return}const ps=payerList(st.payer),sp=splitAmt(am,ps),g='g'+now.toString(36);
+    else{if(!st.payer){er.textContent=(solo()?'اختر مصدر الدفع.':'اختر الدافع.');return}const ps=payerList(st.payer),sp=splitAmt(am,ps),g='g'+now.toString(36);
       ps.forEach((p,i)=>ops.push(['expenses',nid('x')+i,{date,desc:'تسديد لـ '+(c.party||'')+(c.desc?' — '+c.desc:''),amount:sp[i],payer:p,...(ps.length>1?{grp:g}:{}),category:c.cat||'أخرى',createdAt:now+i,src:'credit',creditId:c.id}]))}
-    q('#sv').disabled=true;try{await commit(ops);closeSheet();toast('انحفظت الدفعة ✓')}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
+    q('#sv').disabled=true;try{await commit(ops);closeSheet();toast('تم حفظ الدفعة ✓')}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
   showSheet(f,true);
 }
 
@@ -80,11 +80,11 @@ ${c.type==='pay'?'<label>مين دفع؟</label><div class="chips" id="py"></div
 export function openToCredit(e,type){
   const recs=e.grp?S[type].filter(x=>x.grp===e.grp):[e];if(!recs.some(x=>x.id===e.id))recs.push(e);
   const total=recs.reduce((t,x)=>t+(+x.amount||0),0),isIn=type==='inc';
-  const f=mkSheet(isIn?'تحويل البيع إلى آجل':'تحويل الشراء إلى آجل',`<div class="hint">الإجمالي ${fmt(total)} ريال. اكتب كم انسدد منه فعلاً (اتركه 0 إذا ما انسدد شي).</div>
+  const f=mkSheet(isIn?'تحويل البيع إلى آجل':'تحويل الشراء إلى آجل',`<div class="hint">الإجمالي ${fmt(total)} ريال. اكتب المبلغ المسدد منه فعلًا (اتركه 0 إن لم يُسدَّد شيء).</div>
 <label for="pt">${isIn?'المشتري':'البائع / الطرف'}</label><input id="pt" type="text" size="1">
 <label for="pd">المسدد فعلاً <small>(اختياري)</small></label><input id="pd" type="text" inputmode="decimal" placeholder="0" size="1">
 <label for="du">تاريخ الاستحقاق <small>(اختياري)</small></label><input id="du" type="date">
-<div class="hint">${isIn?'المبلغ غير المسدد يطلع من المبيعات والصندوق ويتسجل في تبويب الآجل.':'المبلغ غير المسدد يطلع من المصروفات ويتسجل في تبويب الآجل.'}</div>
+<div class="hint">${isIn?'يُخصم المبلغ غير المسدد من المبيعات والصندوق ويُسجَّل في تبويب الآجل.':'يُخصم المبلغ غير المسدد من المصروفات ويُسجَّل في تبويب الآجل.'}</div>
 <div class="err" id="er"></div><button class="save" id="sv" type="button">تحويل</button>`);
   const q=x=>f.querySelector(x);q('#pt').value=e.desc||'';
   q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';const party=val(f,'#pt'),paid=Math.round(num(q('#pd').value)||0);
@@ -94,6 +94,6 @@ export function openToCredit(e,type){
     if(paid>0){const sp=splitAmt(paid,recs.map(r=>r.payer));recs.forEach((r,i)=>ops.push([type==='inc'?'income':'expenses',r.id,{amount:sp[i],desc:(isIn?'دفعة من ':'دفعة لـ ')+party,src:'credit',creditId:cid},true]))}
     else recs.forEach(r=>ops.push([type==='inc'?'income':'expenses',r.id,null]));
     if(isIn)H.an.filter(a=>recs.some(r=>r.id===a.saleId)).forEach(a=>ops.push(['animals',a.id,{saleId:cid},true]));
-    q('#sv').disabled=true;try{await commit(ops);closeSheet();toast('تحوّلت إلى آجل ✓')}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
+    q('#sv').disabled=true;try{await commit(ops);closeSheet();toast('تم التحويل إلى آجل ✓')}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
   showSheet(f,true);
 }

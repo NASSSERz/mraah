@@ -14,7 +14,7 @@ export async function run({ api, send, key, today, log = console.log }) {
       const [an, he, br] = await Promise.all(['animals', 'health', 'breeding'].map(c => api.list(base + '/' + c)));
       const list = due({ farm, an, he, br }, today, st.last);
       for (const s of subs) {
-        const m = message(list, s.kinds, today) || (s.hi ? null : { title: 'حلالي', body: 'تم تفعيل الإشعارات. بنذكرك بالمواعيد هنا.', n: 0, tag: 'halali-hi' });
+        const m = message(list, s.kinds, today) || (s.hi ? null : { title: 'حلالي', body: 'تم تفعيل الإشعارات. سنذكّرك بالمواعيد هنا.', n: 0, tag: 'halali-hi' });
         if (!m) continue;
         const code = await send({ endpoint: s.endpoint, keys: s.keys }, m);
         if (code === 404 || code === 410) { await api.del(base + '/push/' + s.id); n.gone++; }

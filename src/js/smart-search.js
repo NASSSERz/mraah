@@ -64,7 +64,7 @@ export function timeline(a) {
     if (b.confirmedAt) add(b.confirmedAt, '💚', fem ? 'تأكد الحمل (دافع)' : 'تأكد حمل ' + other);
     if (b.status === 'ولدت') add(b.birthDate || b.endAt, '🍼', 'ولادة، ' + nHd(b.kidsTotal || 0), fem ? '' : other);
     else if (b.status === 'أجهضت') add(b.endAt, '⚠️', 'إجهاض');
-    else if (b.status === 'لم تحمل') add(b.endAt, '➖', 'تبين إنها غير دافع');
+    else if (b.status === 'لم تحمل') add(b.endAt, '➖', 'تبيّن أنها غير دافع');
   });
   H.he.forEach(h => {
     const t = h.target; if (!t) return;
@@ -75,9 +75,9 @@ export function timeline(a) {
   });
   (lastWeights()[id] || []).forEach(w => add(w.date, '⚖️', 'وزن ' + w.kg + ' كجم'));
   H.it.filter(i => i.type === 'note' && i.animalId === id).forEach(n => add(n.date, '📝', n.text || n.name || 'ملاحظة'));
-  if (a.status === 'مباع') add(a.soldAt, '💰', 'انباعت', a.salePrice ? 'بسعر ' + fmt(a.salePrice) + ' ريال' : '');
+  if (a.status === 'مباع') add(a.soldAt, '💰', 'بِيعت', a.salePrice ? 'بسعر ' + fmt(a.salePrice) + ' ريال' : '');
   else if (a.status === 'نافق') add(a.endAt, '🥀', 'نفقت', a.endNote || '');
-  else if (a.status === 'مذبوح') add(a.endAt, '🔪', 'انذبحت', a.endNote || '');
+  else if (a.status === 'مذبوح') add(a.endAt, '🔪', 'ذُبحت', a.endNote || '');
   return ev.sort((x, y) => y.date.localeCompare(x.date));
 }
 
@@ -103,7 +103,7 @@ export function fileView(a, onOpen) {
     mo && ['الأم', alabel(mo)], fa && ['الأب', alabel(fa)],
     a.source && ['المصدر', a.source],
     a.buyPrice && ['سعر الشراء', fmt(a.buyPrice) + ' ريال'],
-    milkHold(a) && ['تحريم الحليب', 'لين ' + dd(milkHold(a))],
+    milkHold(a) && ['تحريم الحليب', 'حتى ' + dd(milkHold(a))],
     a.status === 'مباع' && ['البيع', dd(a.soldAt) + (a.salePrice ? '، ' + fmt(a.salePrice) + ' ريال' : '')],
     (a.status === 'نافق' || a.status === 'مذبوح') && [a.status === 'نافق' ? 'النفوق' : 'الذبح', dd(a.endAt) + (a.endNote ? '، ' + a.endNote : '')],
   );
@@ -115,14 +115,14 @@ export function fileView(a, onOpen) {
   const ob = fem ? H.br.find(b => b.femaleId === a.id && (b.status === 'مقرعة' || b.status === 'حامل')) : null;
   const bs = ob ? brState(ob) : null;
   card(
-    bs && ['حالتها الحين', bs.t],
-    ['الولادات', st.births_n ? st.births_n + (st.twins ? '، منها ' + st.twins + ' توأم' : '') : 'ما فيه'],
-    ['إجمالي المواليد', st.kidsTotal ? nHd(st.kidsTotal) : 'ما فيه'],
+    bs && ['حالتها الآن', bs.t],
+    ['الولادات', st.births_n ? st.births_n + (st.twins ? '، منها ' + st.twins + ' توأم' : '') : 'لا يوجد'],
+    ['إجمالي المواليد', st.kidsTotal ? nHd(st.kidsTotal) : 'لا يوجد'],
     st.kids.length && ['المسجل منهم', [st.kst.alive && st.kst.alive + ' موجود', st.kst.sold && st.kst.sold + ' مباع', st.kst.dead && st.kst.dead + ' نافق', st.kst.slaughtered && st.kst.slaughtered + ' مذبوح'].filter(Boolean).join('، ')],
     st.last && ['آخر ولادة', dd(st.last) + '، قبل ' + nDay(Math.max(0, dayDiff(st.last, today())))],
     st.avgGap !== null && ['متوسط الفاصل بين الولادات', nDay(st.avgGap)],
     st.aborts && ['الإجهاض', st.aborts + (st.aborts === 1 ? ' مرة' : ' مرات')],
-    st.open && ['مرات ما حملت', st.open],
+    st.open && ['مرات عدم الحمل', st.open],
     st.rate !== null && [fem ? 'نجاح التقريع' : 'نجاح تقريعاته', st.rate + '%'],
     !fem && ['عدد التقريعات', st.brs.length],
   );
@@ -141,7 +141,7 @@ export function fileView(a, onOpen) {
 
   sec('السجل الكامل بالتاريخ');
   const ev = timeline(a);
-  if (!ev.length) v.append(el('div', 'empty', 'ما فيه شي مسجل'));
+  if (!ev.length) v.append(el('div', 'empty', 'لا توجد سجلات'));
   else {
     const tl = el('div', 'sfl');
     ev.forEach(e => {
@@ -152,7 +152,7 @@ export function fileView(a, onOpen) {
     v.append(tl);
   }
 
-  const open = el('button', 'bigbtn', 'فتح صفحة الراس (للتعديل والتسجيل)'); open.type = 'button';
+  const open = el('button', 'bigbtn', 'فتح صفحة الرأس (للتعديل والتسجيل)'); open.type = 'button';
   open.onclick = () => nextSheet(() => openAnimalPage(a.id));
   v.append(open);
   return v;
@@ -169,7 +169,7 @@ export function smartPanel(q) {
   const hits = exactHeads(q);
   if (!hits.length) return null;
   const w = el('div', 'spanel');
-  w.append(el('div', 'grp', '🔎 ' + (hits.length === 1 ? 'ملف الراس' : hits.length + ' رؤوس بنفس الرقم')));
+  w.append(el('div', 'grp', '🔎 ' + (hits.length === 1 ? 'ملف الرأس' : hits.length + ' رؤوس بنفس الرقم')));
   const box = el('div');
   const show = a => { box.replaceChildren(fileView(a)); };
   if (hits.length === 1) show(hits[0]);
@@ -189,7 +189,7 @@ export function sireReport() {
   const f = mkSheet('إنتاج الفحول', '<div id="bx"></div>');
   const bx = f.querySelector('#bx');
   const sires = H.an.filter(a => a.sex === 'ذكر' && (H.an.some(k => k.fatherId === a.id) || H.br.some(b => b.maleId === a.id)));
-  if (!sires.length) bx.append(el('div', 'empty', 'ما فيه فحول عليها مواليد أو تقريعات.'));
+  if (!sires.length) bx.append(el('div', 'empty', 'لا توجد فحول لها مواليد أو تقريعات.'));
   sires.map(a => ({ a, s: headStats(a) })).sort((x, y) => y.s.kids.length - x.s.kids.length).forEach(({ a, s }) => {
     const r = el('button', 'arow'); r.type = 'button';
     r.append(el('span', null, alabel(a) + (a.status !== 'موجود' ? ' (' + a.status + ')' : '')),
@@ -203,12 +203,12 @@ export function sireReport() {
 // صفحة البحث الذكي المستقلة (داخل الحلال): رقم الراس يطلع ملفها الكامل، وما تختلط مع قائمة القطيع
 export function smartPage() {
   const v = el('div'), bar = el('div', 'hsch gsr'); bar.style.display = 'flex';
-  const i = document.createElement('input'); i.type = 'search'; i.placeholder = 'اكتب رقم الراس أو اسمه'; i.inputMode = 'search'; i.autocomplete = 'off';
+  const i = document.createElement('input'); i.type = 'search'; i.placeholder = 'اكتب رقم الرأس أو اسمه'; i.inputMode = 'search'; i.autocomplete = 'off';
   i.setAttribute('aria-label', 'البحث الذكي'); bar.append(i);
   const out = el('div'); v.append(bar, out);
   const go = () => {
     const q = i.value.trim(), p = q && smartPanel(q);
-    out.replaceChildren(...(p ? [p] : [el('div', 'empty', q ? 'ما لقيت راس بهالرقم.' : 'اكتب رقم الراس يطلع لك ملفها كامل: الولادات والإنتاج والسجل بالتاريخ.')]));
+    out.replaceChildren(...(p ? [p] : [el('div', 'empty', q ? 'لا يوجد رأس بهذا الرقم.' : 'اكتب رقم الرأس لعرض ملفه كاملًا: الولادات والإنتاج والسجل بالتاريخ.')]));
   };
   i.oninput = go; go(); setTimeout(() => i.focus(), 150);
   return v;

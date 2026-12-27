@@ -20,16 +20,16 @@ export function tint(color){return new Promise(ok=>{const i=new Image();i.onload
 
 export function pdfPicker(say){
   const n=el('div');
-  n.innerHTML='<div class="shh"><h3>تصدير PDF</h3><button class="x" aria-label="إغلاق" id="pdfx">✕</button></div><div style="color:var(--mute);font-size:calc(13px*var(--fs,1));margin-bottom:10px">اختر اللي تبي يطلع في الملف، تقدر تختار أكثر من واحد.</div><div id="pl"></div><button id="pgo" class="bkb" style="width:100%;margin-top:12px;background:var(--acc);color:var(--on);border:0;height:50px;font-size:calc(16px*var(--fs,1))">تصدير</button>';
-  const opts=[['sum','📊','الملخص كامل',solo()?'الأرصدة والتصنيفات والأشهر':'الأرصدة وحساب الشركاء والتصنيفات والأشهر'],['inc','💰','المبيعات','سجل كل المبيعات'],...MEM.map(m=>['exp:'+m.id,'🔹',solo()?'مصروفات من جيبي':'مصروفات '+m.name,solo()?'اللي دفعتها من جيبك':'اللي دفعها من جيبه']),['exp:'+BOX,'🟡','مصروفات الصندوق','اللي انصرفت من الصندوق'],['expAll','🧾','كل المصروفات مع بعض','الشركاء والصندوق'],['wd','💸',solo()?'اللي أخذته لجيبك':'السحوبات',solo()?'من الصندوق لجيبك':'سحب من الصندوق']];
+  n.innerHTML='<div class="shh"><h3>تصدير PDF</h3><button class="x" aria-label="إغلاق" id="pdfx">✕</button></div><div style="color:var(--mute);font-size:calc(13px*var(--fs,1));margin-bottom:10px">اختر ما تريد تضمينه في الملف، ويمكنك اختيار أكثر من عنصر.</div><div id="pl"></div><button id="pgo" class="bkb" style="width:100%;margin-top:12px;background:var(--acc);color:var(--on);border:0;height:50px;font-size:calc(16px*var(--fs,1))">تصدير</button>';
+  const opts=[['sum','📊','الملخص الكامل',solo()?'الأرصدة والتصنيفات والأشهر':'الأرصدة وحساب الشركاء والتصنيفات والأشهر'],['inc','💰','المبيعات','سجل كل المبيعات'],...MEM.map(m=>['exp:'+m.id,'🔹',solo()?'مصروفات من مالي الخاص':'مصروفات '+m.name,solo()?'ما دفعته من مالك الخاص':'ما دفعه من ماله الخاص']),['exp:'+BOX,'🟡','مصروفات الصندوق','ما صُرف من الصندوق'],['expAll','🧾','جميع المصروفات','الشركاء والصندوق'],['wd','💸',solo()?'سحوبات شخصية':'السحوبات',solo()?'من الصندوق إلى مالك الخاص':'سحب من الصندوق']];
   const pl=n.querySelector('#pl'),chk={};
   opts.forEach(([k,ic,t,d])=>{const l=document.createElement('label');l.style.cssText='display:flex;align-items:center;gap:12px;padding:11px 12px;margin-bottom:8px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer';
     l.innerHTML='<input type="checkbox" style="width:22px;height:22px;accent-color:var(--acc);flex:none"><span style="font-size:calc(22px*var(--fs,1))">'+ic+'</span><span style="flex:1;min-width:0"><b style="display:block;font-size:calc(15px*var(--fs,1))">'+esc(t)+'</b><span style="font-size:calc(12px*var(--fs,1));color:var(--mute)">'+d+'</span></span>';
     chk[k]=l.querySelector('input');pl.append(l)});
   chk.sum.checked=true;
   n.querySelector('#pdfx').onclick=closeSheet;
-  n.querySelector('#pgo').onclick=async()=>{const sel=new Set(Object.keys(chk).filter(k=>chk[k].checked));if(!sel.size){const b=n.querySelector('#pgo');b.textContent='اختر شي واحد على الأقل.';setTimeout(()=>b.textContent='تصدير',1600);return}
-    closeSheet();try{await doPDF(say,sel)}catch(e){if(!(e&&e.name==='AbortError'))say('تعذر إنشاء الملف، تأكد من الاتصال وحاول مرة ثانية.',1)}};
+  n.querySelector('#pgo').onclick=async()=>{const sel=new Set(Object.keys(chk).filter(k=>chk[k].checked));if(!sel.size){const b=n.querySelector('#pgo');b.textContent='اختر عنصرًا واحدًا على الأقل.';setTimeout(()=>b.textContent='تصدير',1600);return}
+    closeSheet();try{await doPDF(say,sel)}catch(e){if(!(e&&e.name==='AbortError'))say('تعذّر إنشاء الملف. تحقق من الاتصال ثم أعد المحاولة.',1)}};
   showSheet(n);
 }
 export async function doPDF(say,sel){
@@ -45,7 +45,7 @@ export async function doPDF(say,sel){
   const num=n=>'<span style="direction:ltr;unicode-bidi:isolate;display:inline-block">'+n+'</span>';
   const rs=(w,col)=>'<img src="'+(col||sar)+'" style="height:'+w+'px;width:auto;vertical-align:middle;margin-inline-end:6px">';
   // header
-  const names={sum:'الملخص',inc:'المبيعات',expAll:'كل المصروفات',wd:'السحوبات'};WHO().forEach(p=>names['exp:'+p]=p===BOX?'مصروفات الصندوق':solo()?'مصروفات من جيبي':'مصروفات '+pn(p));if(solo())names.wd='اللي أخذته لجيبي';
+  const names={sum:'الملخص',inc:'المبيعات',expAll:'كل المصروفات',wd:'السحوبات'};WHO().forEach(p=>names['exp:'+p]=p===BOX?'مصروفات الصندوق':solo()?'مصروفات من مالي الخاص':'مصروفات '+pn(p));if(solo())names.wd='سحوبات شخصية';
   const sub=['sum','inc','expAll',...WHO().map(p=>'exp:'+p),'wd'].filter(k=>sel.has(k)).map(k=>names[k]).join('، ');
   const cashCard='<div style="margin-top:24px;padding:20px 24px;border-radius:26px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4)"><div style="font-size:15px;opacity:.9">رصيد الصندوق</div>'+
     '<div style="display:flex;align-items:center;gap:12px;direction:ltr;justify-content:flex-end;margin:6px 0 14px"><img src="'+sarW+'" style="height:36px"><span style="font-size:56px;font-weight:700;line-height:1.1">'+fmt(c.box)+'</span></div>'+
@@ -55,13 +55,13 @@ export async function doPDF(say,sel){
   // tiles
   const SUM=sel.has('sum');
   const tile=(l,v,s)=>'<div style="flex:1;padding:14px 16px;border-radius:20px;background:#f3f6f4;border:1px solid #dbe3dd"><div style="font-size:13px;color:#5b6d63">'+l+'</div><div style="font-size:24px;font-weight:700;margin-top:4px">'+num(v)+'</div><div style="font-size:12px;color:#5b6d63;margin-top:2px">'+s+'</div></div>';
-  if(SUM)mk('<div style="display:flex;gap:12px;padding:0 40px">'+tile('المصروفات',fmt(c.te),nOp(S.exp.length))+tile('المبيعات',fmt(c.ti),nOp(S.inc.length))+tile(solo()?'أخذت لجيبي':'سحب من الصندوق',fmt(c.wt),S.wd.length+' عملية')+tile('الصافي',(c.ti-c.te<0?'−':'')+fmt(Math.abs(c.ti-c.te)),'المبيعات − المصروفات')+'</div>');
+  if(SUM)mk('<div style="display:flex;gap:12px;padding:0 40px">'+tile('المصروفات',fmt(c.te),nOp(S.exp.length))+tile('المبيعات',fmt(c.ti),nOp(S.inc.length))+tile(solo()?'سحوبات شخصية':'سحب من الصندوق',fmt(c.wt),nOp(S.wd.length))+tile('الصافي',(c.ti-c.te<0?'−':'')+fmt(Math.abs(c.ti-c.te)),'المبيعات − المصروفات')+'</div>');
   // partners
   const ids=PIDS(),ptot=ids.reduce((s,k)=>s+c.P[k],0)||1;
   if(SUM&&ids.length>1)mk('<div style="margin:0 40px;padding:20px 22px;border-radius:22px;border:1px solid #dbe3dd"><div style="font-size:19px;font-weight:700;margin-bottom:12px">حساب الشركاء</div>'+
     '<div style="display:flex;height:16px;border-radius:99px;overflow:hidden">'+ids.map(k=>'<div style="flex:'+c.P[k]+' 1 0;background:'+pcol(k)+'"></div>').join('')+'</div>'+
     '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;margin-top:12px;font-size:16px">'+ids.map(k=>'<div><span style="color:'+pcol(k)+'">●</span> '+esc(pn(k))+' دفع <b>'+num(fmt(c.P[k]))+'</b> ('+Math.round(c.P[k]/ptot*100)+'%، حصته '+Math.round(shareOf(k)*1000)/10+'%)</div>').join('')+'</div>'+
-    '<div style="margin-top:14px;padding-top:12px;border-top:1px dashed #cdd8d1;font-size:18px;font-weight:700;color:'+h1+'">'+(c.tr.length?c.tr.map(t=>esc(pn(t.from))+' يسدد لـ'+esc(pn(t.to))+' '+rs(20,sar)+num(fmt(t.amount))).join('<br>'):'الحساب متوازن، ما على أحد شي')+'</div></div>');
+    '<div style="margin-top:14px;padding-top:12px;border-top:1px dashed #cdd8d1;font-size:18px;font-weight:700;color:'+h1+'">'+(c.tr.length?c.tr.map(t=>esc(pn(t.from))+' يسدد إلى '+esc(pn(t.to))+' '+rs(20,sar)+num(fmt(t.amount))).join('<br>'):'الحساب متوازن، ولا مستحقات على أحد')+'</div></div>');
   // tables
   const th=(a)=>'<tr>'+a.map(x=>'<th style="padding:9px 10px;background:'+h1+';color:#fff;font-size:13px;text-align:right;font-weight:600">'+x+'</th>').join('')+'</tr>';
   const td=(a,b)=>'<tr style="background:'+(b?'#f3f6f4':'#fff')+'">'+a.map((x,i)=>'<td style="padding:8px 10px;font-size:13px;border-bottom:1px solid #e6ece8;'+(i===0?'':'')+'">'+x+'</td>').join('')+'</tr>';
@@ -74,15 +74,15 @@ export async function doPDF(say,sel){
   if(SUM)mk(tbl('المصروفات حسب الشهر',['الشهر',...WHN,'المجموع'],mk2));
   const asc=a=>a.slice().sort((x,y)=>(x.date||'9').localeCompare(y.date||'9')||(x.createdAt||0)-(y.createdAt||0));
   const totRow=(n,v,cols)=>'<tr style="background:#dfeae3"><td colspan="'+(cols-1)+'" style="padding:10px;font-size:14px;font-weight:700">الإجمالي ('+nOp(n)+')</td><td style="padding:10px;font-size:15px;font-weight:700">'+num(fmt(v))+'</td></tr>';
-  const chunk=(t,head,rows,tot)=>{const n=rows.length;if(!n){mk('<div style="padding:0 40px">'+title(t)+'<div style="padding:14px;border:1px solid #dbe3dd;border-radius:14px;color:#5b6d63;font-size:14px">ما فيه عمليات.</div></div>');return}
+  const chunk=(t,head,rows,tot)=>{const n=rows.length;if(!n){mk('<div style="padding:0 40px">'+title(t)+'<div style="padding:14px;border:1px solid #dbe3dd;border-radius:14px;color:#5b6d63;font-size:14px">لا توجد عمليات.</div></div>');return}
     for(let i=0;i<n;i+=20){const last=i+20>=n;mk(tbl(i===0?t:t+' (تابع)',head,rows.slice(i,i+20),last?totRow(n,tot,head.length):''))}};
   const sm=a=>a.reduce((x,e)=>x+(+e.amount||0),0);
   const expRows=(a,withPayer)=>asc(a).map(e=>withPayer?[esc(dstr(e.date)),esc(e.desc||'—'),esc(e.category||'—'),esc(pn(e.payer)),'<b>'+num(fmt(+e.amount||0))+'</b>']:[esc(dstr(e.date)),esc(e.desc||'—'),esc(e.category||'—'),'<b>'+num(fmt(+e.amount||0))+'</b>']);
-  const H5=['التاريخ','الوصف','التصنيف','دفع','المبلغ'],H4=['التاريخ','الوصف','التصنيف','المبلغ'];
+  const H5=['التاريخ','الوصف','التصنيف','الدافع','المبلغ'],H4=['التاريخ','الوصف','التصنيف','المبلغ'];
   if(sel.has('expAll'))chunk('كل المصروفات',H5,expRows(S.exp,1),sm(S.exp));
-  WHO().forEach(who=>{if(!sel.has('exp:'+who))return;const a=S.exp.filter(e=>e.payer===who);chunk(who===BOX?'مصروفات دُفعت من الصندوق':solo()?'مصروفات من جيبي':'مصروفات '+esc(pn(who)),H4,expRows(a,0),sm(a))});
+  WHO().forEach(who=>{if(!sel.has('exp:'+who))return;const a=S.exp.filter(e=>e.payer===who);chunk(who===BOX?'مصروفات دُفعت من الصندوق':solo()?'مصروفات من مالي الخاص':'مصروفات '+esc(pn(who)),H4,expRows(a,0),sm(a))});
   if(sel.has('inc'))chunk('المبيعات',['التاريخ','الوصف','المبلغ'],asc(S.inc).map(e=>[esc(dstr(e.date)),esc(e.desc||'بيع'),'<b>'+num(fmt(+e.amount||0))+'</b>']),sm(S.inc));
-  if(sel.has('wd'))chunk(solo()?'اللي أخذته من الصندوق لجيبي':'السحوبات من الصندوق',['التاريخ','الوصف','سحب','المبلغ'],asc(S.wd).map(e=>[esc(dstr(e.date)),esc(e.desc||'سحب من الصندوق'),esc(pn(e.payer)),'<b>'+num(fmt(+e.amount||0))+'</b>']),sm(S.wd));
+  if(sel.has('wd'))chunk(solo()?'السحب من الصندوق إلى مالي الخاص':'السحوبات من الصندوق',['التاريخ','الوصف','الساحب','المبلغ'],asc(S.wd).map(e=>[esc(dstr(e.date)),esc(e.desc||'سحب من الصندوق'),esc(pn(e.payer)),'<b>'+num(fmt(+e.amount||0))+'</b>']),sm(S.wd));
   const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;z-index:-1';blocks.forEach(b=>host.appendChild(b));document.body.appendChild(host);
   try{
     const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:'pt',format:'a4',orientation:'p'});
@@ -101,7 +101,7 @@ export async function doPDF(say,sel){
 }
 export const doExcel=async()=>{
   const st=$('#status');
-    await needXlsx();if(typeof XLSX==='undefined'){st.textContent='ما تحمّلت أداة الإكسل. حدّث الصفحة وحاول مرة ثانية.';return}
+    await needXlsx();if(typeof XLSX==='undefined'){st.textContent='تعذّر تحميل أداة إكسل. حدّث الصفحة ثم أعد المحاولة.';return}
   const asc=a=>a.slice().sort((x,y)=>(x.date||'').localeCompare(y.date||'')||(x.createdAt||0)-(y.createdAt||0));
   const D=i=>i?new Date(i+'T00:00:00'):'';
   const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
@@ -111,13 +111,13 @@ export const doExcel=async()=>{
     XLSX.utils.book_append_sheet(wb,ws,name)};
   const c=calc(),{cat,mon}=summaryData(),WH=WHO(),IDS=PIDS(),hdr=t=>[t,...WH.map(pn),'المجموع'],rv=v=>WH.map(p=>v[p]||0);
   const sum=[hdr('الملخص'),
-    ['المصروفات المدفوعة',...WH.map(p=>c.P[p]||0),c.te],['المبيعات (تدخل الصندوق)',...WH.map(p=>p===BOX?c.ti:''),c.ti],['سحب من الصندوق',...WH.map(p=>p===BOX?'':(c.W[p]||0)),c.wt],['الصافي (المبيعات − المصروفات)',...WH.map(()=>''),c.ti-c.te],['رصيد الصندوق',...WH.map(p=>p===BOX?c.box:''),''],
+    ['المصروفات المدفوعة',...WH.map(p=>c.P[p]||0),c.te],['المبيعات (تُضاف إلى الصندوق)',...WH.map(p=>p===BOX?c.ti:''),c.ti],['سحب من الصندوق',...WH.map(p=>p===BOX?'':(c.W[p]||0)),c.wt],['الصافي (المبيعات − المصروفات)',...WH.map(()=>''),c.ti-c.te],['رصيد الصندوق',...WH.map(p=>p===BOX?c.box:''),''],
     ...(IDS.length>1?[['الحصة',...WH.map(p=>p===BOX?'':Math.round(shareOf(p)*1000)/10+'%'),''],['الرصيد (له + / عليه −)',...WH.map(p=>p===BOX?'':Math.round(c.net[p]||0)),''],[],['التسوية',stText(c).join('، ')]]:[]),[],
     hdr('حسب التصنيف'),...Object.keys(cat).map(k=>[k,...rv(cat[k]),vsum(cat[k])]),[],
     hdr('حسب الشهر'),...Object.keys(mon).sort().map(k=>{const[y,m]=k?k.split('-'):[];return[k?MON[+m-1]+' '+y:'بدون تاريخ',...rv(mon[k]),vsum(mon[k])]})];
   addSheet('الملخص',sum,[30,...WH.map(()=>16),16]);
-  addSheet('المصروفات',[['التاريخ','التفاصيل','المبلغ','دفعه','التصنيف'],...asc(S.exp).map(e=>[D(e.date),e.desc||'',+e.amount||0,pn(e.payer),e.category||''])],[13,34,12,13,18],0);
-  addSheet('سحب من الصندوق',[['التاريخ','التفاصيل','المبلغ','سحبه'],...asc(S.wd).map(e=>[D(e.date),e.desc||'',+e.amount||0,pn(e.payer)])],[13,34,12,13],0);
+  addSheet('المصروفات',[['التاريخ','التفاصيل','المبلغ','الدافع','التصنيف'],...asc(S.exp).map(e=>[D(e.date),e.desc||'',+e.amount||0,pn(e.payer),e.category||''])],[13,34,12,13,18],0);
+  addSheet('سحب من الصندوق',[['التاريخ','التفاصيل','المبلغ','الساحب'],...asc(S.wd).map(e=>[D(e.date),e.desc||'',+e.amount||0,pn(e.payer)])],[13,34,12,13],0);
   addSheet('المبيعات',[['التاريخ','التفاصيل','المبلغ'],...asc(S.inc).map(e=>[D(e.date),e.desc||'',+e.amount||0])],[13,34,12],0);
   if(H.an.length){addSheet('الحلال',[['الرقم','الاسم','الجنس','السلالة','تاريخ الميلاد','الحظيرة','الحالة','سعر الشراء','سعر البيع'],...H.an.map(a=>[a.tag||'',a.name||'',a.sex||'',a.breed||'',D(a.birth),gname(a.groupId),a.status||'',a.buyPrice||'',a.salePrice||''])],[10,14,8,14,13,14,10,11,11],4)}
   try{
@@ -126,5 +126,5 @@ export const doExcel=async()=>{
     const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     await saveFile(blob,fn);
     st.textContent='';
-  }catch(e){st.textContent=e&&(e.name==='AbortError'||e.code==='declined')?'':'ما انحفظ الملف. حاول مرة ثانية.'}
+  }catch(e){st.textContent=e&&(e.name==='AbortError'||e.code==='declined')?'':'تعذّر حفظ الملف. أعد المحاولة.'}
 };

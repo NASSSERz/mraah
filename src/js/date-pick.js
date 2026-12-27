@@ -10,7 +10,7 @@ const __fx=[];
 const val=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
 const CAL='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 const FUT=/قادم|متابعة|استحقاق|صلاحية|انتهاء|متوقعة/;
-export function dateLabel(v){if(!v)return '';const t=today();return (v===t?'اليوم، ':v===addDays(t,-1)?'أمس، ':v===addDays(t,1)?'بكرة، ':'')+dstr(v)}
+export function dateLabel(v){if(!v)return '';const t=today();return (v===t?'اليوم، ':v===addDays(t,-1)?'أمس، ':v===addDays(t,1)?'غدًا، ':'')+dstr(v)}
 const num=(i,k)=>+hjf(i,{[k]:'numeric'}).replace(/\D/g,'');
 const parts=i=>HJ()?[num(i,'year'),num(i,'month'),num(i,'day')]:i.split('-').map(Number);
 // أول وآخر يوم في شهر معيّن. الهجري: نقدّر نص الشهر من شهر اليوم ونقرا حدوده

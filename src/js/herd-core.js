@@ -45,7 +45,7 @@ export function spPick(box,cur,multi,onChange){box.replaceChildren();box.classLi
 export function arN(n,one,two,few,many){n=+n;if(n===1)return one;if(n===2)return two;return n+' '+(n>=3&&n<=10?few:many)}
 export function nMon(m){return arN(m,'شهر','شهرين','أشهر','شهر')}
 export function nYr(y){return arN(y,'سنة','سنتين','سنوات','سنة')}
-export function nDay(d){return arN(d,'يوم','يومين','أيام','يوم')}
+export function nDay(d){return arN(d,'يوم','يومين','أيام','يومًا')}
 export function ageStr(b){if(!b)return 'العمر غير معروف';const d=dayDiff(b,today());if(d<0)return 'غير معروف';if(d===0)return 'مولود اليوم';if(d<30)return nDay(d);const m=Math.floor(d/30.4);if(m<24)return nMon(m);const y=Math.floor(m/12),r=m%12;return nYr(y)+(r?' و'+nMon(r):'')}
 export const aById=id=>H.an.find(a=>a.id===id);
 export const gById=id=>H.gr.find(g=>g.id===id);
@@ -99,7 +99,7 @@ export function paintFlock(box){
   let arr=H.an.filter(a=>(HS.sp==='all'||spOf(a)===HS.sp)&&(HS.st==='all'||a.status===HS.st)&&(HS.sex==='all'||a.sex===HS.sex)&&(HS.grp==='all'||(HS.grp==='none'?!a.groupId:a.groupId===HS.grp))&&(!q||[a.tag,a.name,a.breed,a.note].some(x=>x&&String(x).includes(q))));
   arr.sort((x,y)=>String(x.tag||'').localeCompare(String(y.tag||''),undefined,{numeric:true})||(x.createdAt||0)-(y.createdAt||0));
   if(HS.st==='موجود'||HS.st==='all'){H.gr.filter(g=>g.count>0&&(HS.grp==='all'||HS.grp===g.id)&&HS.sex==='all'&&!q).forEach(g=>{const r=el('div','row');r.append(el('div','ic','🐑'));const mn=el('button','main');mn.type='button';mn.append(el('div','d',nHd(g.count)+' بدون أرقام'),el('div','m','حظيرة '+g.name));mn.onclick=()=>openGroupForm(g);r.append(mn);box.append(r)})}
-  if(!arr.length&&!box.children.length){box.append(H.an.length?el('div','empty','ما فيه نتائج.'):emptyArt(SPK[farmSp()[0]],'ما سجلت حلال للحين','اضغط + وسجّل أول شراء، أو سجّل الحلال الموجود عندك.'));return}
+  if(!arr.length&&!box.children.length){box.append(H.an.length?el('div','empty','لا توجد نتائج.'):emptyArt(SPK[farmSp()[0]],'لم تسجّل أي حلال بعد','اضغط + وسجّل أول عملية شراء، أو سجّل الحلال الموجود لديك.'));return}
   if(arr.length)box.append(el('div','grp',nHd(arr.length)));
   const lw=lastWeights();
   arr.forEach(a=>{
@@ -119,7 +119,7 @@ export function paintFlock(box){
 export function mkSheet(title,html){const f=el('div');f.innerHTML='<div class="shh"><h3></h3><button class="x" type="button" aria-label="إغلاق">'+IC.x+'</button></div>'+html;iconize(f);f.querySelector('h3').textContent=title;f.querySelector('.x').onclick=closeSheet;return f}
 export function chipsInto(box,items,isOn,pick){box.replaceChildren();items.forEach(([k,t])=>{const b=el('button','chip',t);b.type='button';b.setAttribute('aria-pressed',String(isOn(k)));b.onclick=()=>pick(k);box.append(b)})}
 export const byTag=a=>a.slice().sort((x,y)=>!x.tag-!y.tag||String(x.tag||'').localeCompare(String(y.tag||''),undefined,{numeric:true})); // الأصغر أول، وبدون رقم آخر شي
-export function payerPick(box,st,withBoth){const lb=box.previousElementSibling;if(lb&&lb.tagName==='LABEL'&&/مين دفع/.test(lb.textContent))lb.textContent=payQ();return listField(box,{title:payQ(),items:()=>[...WHO().map(k=>({id:k,label:pl(k)})),...(withBoth&&MEM.length>1?[{id:'ALL',label:MEM.length===2?'الاثنين حسب الحصص':'كل الشركاء حسب الحصص'}]:[])],get:()=>st.payer==='AN'?'ALL':st.payer,set:k=>{st.payer=k}})}
+export function payerPick(box,st,withBoth){const lb=box.previousElementSibling;if(lb&&lb.tagName==='LABEL'&&/مين دفع|الدافع/.test(lb.textContent))lb.textContent=payQ();return listField(box,{title:payQ(),items:()=>[...WHO().map(k=>({id:k,label:pl(k)})),...(withBoth&&MEM.length>1?[{id:'ALL',label:MEM.length===2?'الاثنين حسب الحصص':'كل الشركاء حسب الحصص'}]:[])],get:()=>st.payer==='AN'?'ALL':st.payer,set:k=>{st.payer=k}})}
 export function payerList(p){return p==='AN'||p==='ALL'?PIDS():[p]}
 export const val=(f,s)=>f.querySelector(s).value.trim();
 export function breedList(){return [...new Set(H.an.map(a=>a.breed).filter(Boolean))]}
@@ -127,14 +127,14 @@ export function groupChips(box,st){return listField(box,{title:'الحظيرة',
 
 /* ---------- add menu ---------- */
 export async function herdAddMenu(){
-  const M=[['buy','شراء حلال','يسجل الرؤوس ويضيف المصروف تلقائي في المالية','cart',()=>openAddAnimals('buy')],
-   ['have','تسجيل حلال موجود','رؤوس عندك من قبل بدون مصروف','sheep',()=>openAddAnimals('have')],
-   ['sale','بيع حلال','يسجل البيع ويضيف الدخل في المالية','coin',()=>openSale([])],
+  const M=[['buy','شراء حلال','يسجّل الرؤوس ويضيف المصروف إلى المالية تلقائياً','cart',()=>openAddAnimals('buy')],
+   ['have','تسجيل حلال موجود','رؤوس لديك مسبقاً دون مصروف','sheep',()=>openAddAnimals('have')],
+   ['sale','بيع حلال','يسجّل البيع ويضيف الدخل إلى المالية','coin',()=>openSale([])],
    ['hea','تطعيم / علاج','مع تكلفة اختيارية وموعد قادم','syringe',()=>openHealth()],
-   ['bat','تطعيمات دفعة وحدة','أكثر من تطعيم أو علاج في مرة','clip',()=>openBatch()],
-   ['wa','لصق من الواتساب','يفهم الرسالة ويعبّي النموذج عنك','paste',()=>openSmart()],
-   ['br','تسجيل تزاوج','حمل وموعد ولادة متوقع','rings',()=>openBreeding()],
-   ['wt','تسجيل أوزان','أوزان عدة رؤوس مرة وحدة','scale',()=>openWeights()]];
+   ['bat','تطعيمات دفعة واحدة','أكثر من تطعيم أو علاج في مرة واحدة','clip',()=>openBatch()],
+   ['wa','لصق من الواتساب','يقرأ الرسالة ويملأ النموذج تلقائياً','paste',()=>openSmart()],
+   ['br','تسجيل تزاوج','الحمل وموعد الولادة المتوقعة','rings',()=>openBreeding()],
+   ['wt','تسجيل أوزان','أوزان عدة رؤوس دفعة واحدة','scale',()=>openWeights()]];
   const v=await openList({title:'إضافة',menu:true,items:M.map(([id,label,sub,i])=>({id,label,sub,icon:svgOf(i)}))}),m=M.find(x=>x[0]===v);if(m)m[4]();
 }
 __fx.push(()=>{$('#add').onclick=()=>{if(document.body.dataset.sec==='herd')herdAddMenu();else if(S.tab==='cr')openCredit();else openForm(S.tab==='inc'||S.tab==='box'?'inc':'exp')};});
@@ -144,7 +144,7 @@ __fx.push(()=>{let y0=0;const c=document.body.classList;addEventListener('scroll
 
 /* ---------- add animals (buy / existing) ---------- */
 // أول 8 أرقام فاضية (ما يستخدمها راس موجود بنفس اللون)
-export function freeNums(color){const cn=c=>String(c||'').replace(/[أإآ]/g,'ا').trim(),k=cn(color),used=new Set(H.an.filter(a=>a.status==='موجود'&&cn(a.color)===k).map(a=>String(a.tag)));const o=[];for(let i=1;o.length<8&&i<5000;i++)if(!used.has(String(i)))o.push(i);return 'أرقام فاضية'+(color?' للون '+color:' بدون لون')+': '+o.join('، ')}
+export function freeNums(color){const cn=c=>String(c||'').replace(/[أإآ]/g,'ا').trim(),k=cn(color),used=new Set(H.an.filter(a=>a.status==='موجود'&&cn(a.color)===k).map(a=>String(a.tag)));const o=[];for(let i=1;o.length<8&&i<5000;i++)if(!used.has(String(i)))o.push(i);return 'أرقام متاحة'+(color?' للون '+color:' بدون لون')+': '+o.join('، ')}
 export function openAddAnimals(mode){
   const st={mode,sex:'أنثى',pm:'tot',payer:store('who')&&WHO().includes(store('who'))?store('who'):'',grp:'',countOnly:false};
   const f=mkSheet(mode==='buy'?'شراء حلال':'تسجيل حلال موجود',`
@@ -158,10 +158,10 @@ export function openAddAnimals(mode){
 <label for="bd">تاريخ الولادة <small>(اختياري)</small></label><input id="bd" type="date"><div id="acb"></div>
 <label for="dt" id="dtl">التاريخ</label><input id="dt" type="date">
 <label>الحظيرة</label><div class="chips" id="gp"></div>
-<label class="cnt" style="display:flex;align-items:center;gap:8px"><input id="co" type="checkbox" style="width:20px;height:20px;accent-color:var(--acc)"> سجلها كعدد فقط بدون أرقام (تضاف لعدد الحظيرة)</label>
+<label class="cnt" style="display:flex;align-items:center;gap:8px"><input id="co" type="checkbox" style="width:20px;height:20px;accent-color:var(--acc)"> سجّلها عدداً فقط دون أرقام (تُضاف إلى عدد الحظيرة)</label>
 <div id="fin"><div class="seg" id="pm"><button type="button" data-p="tot">السعر الإجمالي</button><button type="button" data-p="head">سعر الرأس</button></div>
 <label for="am" id="aml">المبلغ</label><input id="am" class="big-in" type="text" inputmode="decimal" placeholder="0" size="1"><div class="hint" id="ah"></div>
-<label>مين دفع؟</label><div class="chips" id="py"></div></div>
+<label>الدافع</label><div class="chips" id="py"></div></div>
 <div id="srw"><label for="sr">مصدر الرؤوس <small>(اختياري)</small></label><input id="sr" type="text" size="1" list="srl" placeholder="من السوق / من مراح فلان"><datalist id="srl"><option value="من السوق"><option value="من مراح"></datalist></div><label for="nt">ملاحظة</label><input id="nt" type="text" size="1" placeholder="مثال: من مزرعة فلان">
 <div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>`);
   const q=s=>f.querySelector(s);q('#dt').value=today();
@@ -187,11 +187,11 @@ export function openAddAnimals(mode){
     const tags=q('#tg').value.split(/[\s,،;]+/).filter(Boolean);
     const n=tags.length||Math.floor(num(q('#n').value))||0;
     if(n<1||n>200){er.textContent='اكتب عدد الرؤوس (من 1 إلى 200).';return}
-    if(new Set(tags).size!==tags.length){er.textContent='فيه رقم مكرر في الأرقام.';return}
-    const dup=tags.find(t=>H.an.some(a=>a.tag===t&&a.status==='موجود'));if(dup){er.textContent='الرقم '+dup+' مسجل عندك قبل.';return}
-    if(q('#co').checked&&!st.grp){er.textContent='اختر الحظيرة اللي يضاف لها العدد.';return}
+    if(new Set(tags).size!==tags.length){er.textContent='يوجد رقم مكرر في الأرقام.';return}
+    const dup=tags.find(t=>H.an.some(a=>a.tag===t&&a.status==='موجود'));if(dup){er.textContent='الرقم '+dup+' مسجل لديك مسبقاً.';return}
+    if(q('#co').checked&&!st.grp){er.textContent='اختر الحظيرة التي يُضاف إليها العدد.';return}
     let total=0;
-    if(st.mode==='buy'){const a=num(q('#am').value);if(!(a>0)){er.textContent='اكتب المبلغ.';return}if(!st.payer){er.textContent=(solo()?'اختر من وين دفعت.':'اختر مين دفع.');return}total=st.pm==='head'?a*n:a}
+    if(st.mode==='buy'){const a=num(q('#am').value);if(!(a>0)){er.textContent='اكتب المبلغ.';return}if(!st.payer){er.textContent=(solo()?'اختر مصدر الدفع.':'اختر الدافع.');return}total=st.pm==='head'?a*n:a}
     const date=q('#dt').value||today(),now=Date.now(),breed=val(f,'#br'),bdv=q('#bd').value,mid=st.ac?agMid(st.sp[0],st.ac):null,birth=bdv||(mid!==null?addDays(today(),-Math.round(mid*30.4)):''),ageEst=!bdv&&mid!==null;
     const ops=[],ids=[];let expIds=[];
     if(st.mode==='buy'){

@@ -9,7 +9,7 @@ const __fx = [];
 /* ================= إشعارات الجوال =================
    الجهاز يحفظ عنوانه في farms/<المراح>/push، ومهمة يومية في GitHub (tools/notify) تقرا المواعيد وترسل.
    المفتاح العام والحالة تكتبها المهمة في push/_state، فما فيه أي مفتاح في الكود. */
-export const PKINDS=[['b','الولادات','قبلها بـ3 أيام، ويومها، وإذا تأخرت'],['h','التطعيم والعلاج','قبل الموعد بيوم، ويومه، وإذا فات'],['v','مواسم التحصين','أول ما يبدأ وقت اللقاح، وقبل ما ينتهي بأسبوع'],['w','الفطام','يوم الفطام']];
+export const PKINDS=[['b','الولادات','قبلها بثلاثة أيام، وفي يومها، وعند التأخر'],['h','التطعيم والعلاج','قبل الموعد بيوم، وفي يومه، وعند فواته'],['v','مواسم التحصين','عند بدء موعد اللقاح، وقبل انتهائه بأسبوع'],['w','الفطام','يوم الفطام']];
 const devId=()=>{let k=store('pushId');if(!k)store('pushId',k=nid('d'));return k};
 const flag=()=>'push:'+FID+':'+((auth.currentUser||{}).uid||'');
 const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
@@ -35,31 +35,31 @@ export async function pushBye(keep){if(!FID||store(flag())!=='1')return;
 export function openPush(){
   const f=mkSheet('إشعارات الجوال',''),box=el('div');f.append(box);f.dataset.grouped='1';
   const note=(t,...n)=>{const c=el('div','fgrp');c.append(el('b','pht',t),...n);box.append(c);return c};
-  if(isIOS()&&!installed())note('افتحه من الشاشة الرئيسية',el('p','phs','الآيفون ما يسمح بالإشعارات إلا للتطبيق المضاف للشاشة الرئيسية. من Safari اضغط مشاركة، ثم "إضافة إلى الشاشة الرئيسية"، وافتح حلالي من الأيقونة.'));
-  else if(!pushCan())note('جهازك ما يدعم الإشعارات',el('p','phs','حدّث نظام الجوال أو المتصفح وجرّب مرة ثانية.'));
+  if(isIOS()&&!installed())note('افتح التطبيق من الشاشة الرئيسية',el('p','phs','لا يسمح الآيفون بالإشعارات إلا للتطبيق المضاف إلى الشاشة الرئيسية. من Safari اضغط مشاركة، ثم "إضافة إلى الشاشة الرئيسية"، وافتح حلالي من الأيقونة.'));
+  else if(!pushCan())note('جهازك لا يدعم الإشعارات',el('p','phs','حدّث نظام الجوال أو المتصفح، ثم أعد المحاولة.'));
   else{const w=el('div','empty','جارٍ التحميل…');box.append(w);readSt().then(st=>{if(w.isConnected){w.remove();panel(st)}}).catch(x=>{w.textContent=why(x&&x.code)})}
   const sw=(t,sub,on,fn)=>{const b=el('button','lsr'),x=el('span','lst');b.type='button';b.setAttribute('role','switch');x.append(el('b',null,t));if(sub)x.append(el('small',null,sub));b.append(x,el('i','lsw2'));
     const set=v=>{b.setAttribute('aria-pressed',String(v));b.setAttribute('aria-checked',String(v))};set(on);
     b.onclick=async()=>{if(b.disabled)return;const v=b.getAttribute('aria-pressed')!=='true';b.disabled=true;try{if(await fn(v)!==false)set(v)}catch(x){toast(why(x&&x.code),1)}b.disabled=false};return b};
   function panel(st){
-    if(!st||!st.key){note('الخدمة ما تفعّلت للحين',el('p','phs','تحتاج تفعيل مرة وحدة من صاحب التطبيق، وبعدها يطلع لك زر التشغيل هنا.'));return}
+    if(!st||!st.key){note('الخدمة غير مفعّلة بعد',el('p','phs','يفعّلها مالك التطبيق مرة واحدة، ثم يظهر لك زر التشغيل هنا.'));return}
     const more=el('div'),c=el('div','fgrp'),on=()=>store(flag())==='1'&&Notification.permission==='granted';
     const draw=()=>{more.replaceChildren();if(!on())return;
-      const k=el('div','fgrp');k.append(el('label',null,'وش يوصلك'));
+      const k=el('div','fgrp');k.append(el('label',null,'أنواع الإشعارات'));
       PKINDS.forEach(([id,t,s])=>{if(id==='v'&&!vOn())return;k.append(sw(t,s,kinds().includes(id),async v=>{const old=store('pushK'),cur=(old||'b,h,v,w').split(',').filter(Boolean),n=v?[...cur,id]:cur.filter(x=>x!==id);store('pushK',n.join(',')||',');try{await fc('push').doc(devId()).set({kinds:kinds()},{merge:true})}catch(x){store('pushK',old||'b,h,v,w');throw x}}))});
-      const t=el('button','bigbtn','جرّب إشعار على هذا الجوال');t.type='button';t.onclick=async()=>{try{await(await reg()).showNotification('حلالي',{body:'الإشعارات شغّالة على هذا الجوال ✓',icon:'icon-192.png',lang:'ar',dir:'rtl',tag:'halali-try'})}catch(x){toast('ما طلع الإشعار. شف إعدادات الإشعارات في الجوال.',1)}};
+      const t=el('button','bigbtn','تجربة إشعار على هذا الجوال');t.type='button';t.onclick=async()=>{try{await(await reg()).showNotification('حلالي',{body:'الإشعارات تعمل على هذا الجوال ✓',icon:'icon-192.png',lang:'ar',dir:'rtl',tag:'halali-try'})}catch(x){toast('تعذّر عرض الإشعار. راجع إعدادات الإشعارات في الجوال.',1)}};
       more.append(k,t)};
-    c.append(sw('إشعارات هذا الجوال','توصلك مرة في اليوم إذا فيه موعد',on(),async v=>{
+    c.append(sw('إشعارات هذا الجوال','تصلك مرة يوميًا عند وجود موعد',on(),async v=>{
       if(!v){await pushOff();draw();return}
       // لازم طلب الإذن يكون أول شي بعد الضغطة، وإلا الآيفون يرفضه
       const p=await Notification.requestPermission();
-      if(p!=='granted'){toast('الإذن مقفل. افتحه من إعدادات الجوال، الإشعارات، حلالي.',1);return false}
-      try{await subscribe(st.key)}catch(x){if(x&&x.code)throw x;toast('ما ضبط التشغيل. تأكد من الشبكة وجرّب مرة ثانية.',1);return false}
+      if(p!=='granted'){toast('الإذن مغلق. فعّله من إعدادات الجوال، ثم الإشعارات، ثم حلالي.',1);return false}
+      try{await subscribe(st.key)}catch(x){if(x&&x.code)throw x;toast('تعذّر التشغيل. تحقق من الاتصال ثم أعد المحاولة.',1);return false}
       draw()}));
     box.append(c,more);draw();
     const d=st.last?dayDiff(st.last,today()):null;
-    if(d!==null&&d>2)box.append(el('p','phs late','المرسل واقف من '+nDay(d)+'، فما راح توصلك إشعارات لين يرجع. كلّم صاحب التطبيق.'));
-    else if(d!==null)box.append(el('p','phs','آخر مرة تفقّد المواعيد: '+(d<=0?'اليوم':d===1?'أمس':'قبل يومين')+'.'))}
+    if(d!==null&&d>2)box.append(el('p','phs late','خدمة الإرسال متوقفة منذ '+nDay(d)+'، فلن تصلك إشعارات حتى تعود. تواصل مع مالك التطبيق.'));
+    else if(d!==null)box.append(el('p','phs','آخر فحص للمواعيد: '+(d<=0?'اليوم':d===1?'أمس':'قبل يومين')+'.'))}
   showSheet(f)}
 // الضغط على الإشعار يفتح صفحة التنبيهات بعد ما تجهز البيانات
 function goBell(n=0){if(FARM&&Object.values(H.loaded).every(Boolean)){setSec('home');openBell()}else if(n<120)setTimeout(()=>goBell(n+1),250)}

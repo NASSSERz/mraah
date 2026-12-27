@@ -24,9 +24,9 @@ export function openPic(src,name){return openList({title:name||'صورة الد�
 /* خانة صورة العلبة في نموذج الدواء. read ترجع الصورة، وتنتظر لو كانت تتجهز */
 export function photoField(box,cur,nameOf,onErr){let v=okPic(cur),busy=null;const fi=el('input');fi.type='file';fi.accept='image/*';fi.hidden=true;
   const btn=(c,t,fn)=>{const b=el('button',c);b.type='button';if(t)b.append(t);b.onclick=fn;return b},paint=()=>{box.replaceChildren(fi);box.classList.toggle('has',!!v);
-    if(!v){const b=btn('mpa','',()=>fi.click());b.innerHTML=svgOf('camera',26);b.append(el('b',null,busy?'لحظة…':'صوّر العلبة'),el('small',null,'تطلع لك الصورة وأنت تختار العلاج'));b.disabled=!!busy;box.append(b);return}
+    if(!v){const b=btn('mpa','',()=>fi.click());b.innerHTML=svgOf('camera',26);b.append(el('b',null,busy?'جارٍ التجهيز…':'صوّر العلبة'),el('small',null,'تظهر الصورة عند اختيار العلاج'));b.disabled=!!busy;box.append(b);return}
     const r=el('div','mpr');r.append(btn('chip','تغيير الصورة',()=>fi.click()),btn('chip bad','حذف الصورة',()=>{v='';paint()}));box.append(picBtn(v,nameOf()||'الدواء','mpb'),r)};
-  fi.onchange=()=>{const f=fi.files[0];fi.value='';if(!f)return;onErr('');const old=v;v='';busy=shrink(f,640,.62).then(d=>{v=d},()=>{v=old;onErr('ما قدرت أقرا الصورة. جرّب صورة ثانية.')}).then(()=>{busy=null;paint()});paint()};
+  fi.onchange=()=>{const f=fi.files[0];fi.value='';if(!f)return;onErr('');const old=v;v='';busy=shrink(f,640,.62).then(d=>{v=d},()=>{v=old;onErr('تعذّرت قراءة الصورة. جرّب صورة أخرى.')}).then(()=>{busy=null;paint()});paint()};
   paint();return {async read(){if(busy)await busy;return v}}}
 export const qf=n=>String(Math.round((+n||0)*100)/100);
 export const usedTxt=h=>h.used>0?'استخدم '+qf(h.used)+' '+(h.usedUnit||''):'';
@@ -47,10 +47,10 @@ export function namePick(inp,kindOf,onPick,title){
   const b=el('button','npk'),tip=el('div','hint vwn');inp.before(b);inp.after(tip);inp.style.display='none';b.id=inp.id+'F';const l=inp.parentNode.querySelector('label[for="'+inp.id+'"]');if(l)l.htmlFor=b.id;
   const item=(n,kind)=>{const i=kind==='مرض'||kind==='فحص'?null:pharmOf(n);return {id:n,label:n,img:kind==='مرض'||kind==='فحص'?'':photoOf(n),sub:i?'في صيدليتك: '+qf(i.qty)+' '+(i.unit||''):'',bad:i&&i.expiry&&i.expiry<today()?'منتهي':''}};
   const pick=v=>{inp.value=v;paint();onPick&&onPick()};
-  const put=pickField(b,async()=>{const kind=kindOf(),v=await openList({title:title||(kind==='تطعيم'?'اللقاح':kind==='مرض'?'المرض':'الاسم'),items:nameList(kind).map(n=>item(n,kind)),sel:[inp.value],search:'ابحث أو اكتب اسم جديد',
-      make:q=>{const c=canon(kind,q),s=c!==q?c:closeTo(kind,q);if(nrm(c)===nrm(q)&&nameList(kind).some(n=>nrm(n)===nrm(q)))return [];return [...(s?[{id:s,label:'تقصد '+s+'؟'}]:[]),...(c===q?[{id:q,label:'أضف "'+q+'"'}]:[])]}});if(v!==undefined)pick(v)});
+  const put=pickField(b,async()=>{const kind=kindOf(),v=await openList({title:title||(kind==='تطعيم'?'اللقاح':kind==='مرض'?'المرض':'الاسم'),items:nameList(kind).map(n=>item(n,kind)),sel:[inp.value],search:'ابحث أو اكتب اسمًا جديدًا',
+      make:q=>{const c=canon(kind,q),s=c!==q?c:closeTo(kind,q);if(nrm(c)===nrm(q)&&nameList(kind).some(n=>nrm(n)===nrm(q)))return [];return [...(s?[{id:s,label:'هل تقصد '+s+'؟'}]:[]),...(c===q?[{id:q,label:'أضف "'+q+'"'}]:[])]}});if(v!==undefined)pick(v)});
   const paint=()=>{const kind=kindOf(),i=kind==='مرض'||kind==='فحص'?null:pharmOf(inp.value),d=i&&i.expiry?dayDiff(today(),i.expiry):null;put(inp.value);
-    tip.textContent=!i?'':d!==null&&d<0?'انتبه: منتهي في صيدليتك من '+dstr(i.expiry):'في صيدليتك: '+qf(i.qty)+' '+(i.unit||'')+(d!==null?'، ينتهي '+dstr(i.expiry):'');
+    tip.textContent=!i?'':d!==null&&d<0?'تنبيه: منتهي الصلاحية في صيدليتك منذ '+dstr(i.expiry):'في صيدليتك: '+qf(i.qty)+' '+(i.unit||'')+(d!==null?'، ينتهي '+dstr(i.expiry):'');
     const ph=i&&photoOf(inp.value);tip.classList.toggle('hasp',!!ph);if(ph)tip.prepend(picBtn(ph,inp.value,'tpic'))};
   // set: بعد تعبئة القيمة من الكود. kindChanged: الاسم اللي ما يخص النوع الجديد ينمسح
   const api={tip,set(){if(inp.value)inp.value=canon(kindOf(),inp.value);paint()},kindChanged(){if(inp.value&&!nameList(kindOf()).some(n=>nrm(n)===nrm(canon(kindOf(),inp.value))))inp.value='';paint();onPick&&onPick()}};

@@ -66,7 +66,7 @@ addEventListener('error', e => showFatal(e.message + ' @' + (e.filename || '').s
 addEventListener('unhandledrejection', e => {
   // إلغاء المستخدم (مثل قفل نافذة المشاركة) مو خطأ
   if (e.reason && e.reason.name === 'AbortError') { e.preventDefault(); return; }
-  showFatal('وعد مرفوض: ' + (e.reason && (e.reason.message || e.reason)));
+  showFatal('عملية غير مكتملة: ' + (e.reason && (e.reason.message || e.reason)));
 });
 function showFatal(msg) {
   let d = document.getElementById('fatal');

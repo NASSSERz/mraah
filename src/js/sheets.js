@@ -95,7 +95,7 @@ export function openDetail(e,type){
   const hd=el('div','dhead');
   hd.append(el('div','dic',type==='inc'?'💰':type==='wd'?'💸':(CICON[e.category]||'🧾')),el('div','dam',(type==='inc'?'+':'−')+fmt(+e.amount||0)),el('div','dty',type==='inc'?'بيع':type==='wd'?(solo()?WDN:'سحب من الصندوق'):'شراء'));f.append(hd);
   const L=el('div','dl'),add=(k,v)=>{if(!v)return;const r=el('div','dr');r.append(el('span','dk',k),el('span','dv',v));L.append(r)};
-  add('التفاصيل',e.desc||'—');add('التاريخ',dfull(e.date));if(type==='exp'&&solo())add('الدفع',pl(e.payer));else if(type!=='inc'&&!(type==='wd'&&solo()))add(type==='wd'?'سحبه':'دفعه',pn(e.payer));else add('تدخل إلى',BOXN);if(type==='exp')add('التصنيف',e.category);
+  add('التفاصيل',e.desc||'—');add('التاريخ',dfull(e.date));if(type==='exp'&&solo())add('مصدر الدفع',pl(e.payer));else if(type!=='inc'&&!(type==='wd'&&solo()))add(type==='wd'?'الساحب':'الدافع',pn(e.payer));else add('تدخل إلى',BOXN);if(type==='exp')add('التصنيف',e.category);
   const mates=e.grp?S[type].filter(x=>x.grp===e.grp&&x.id!==e.id):[];
   if(mates.length)add('دفعة مشتركة',mates.map(x=>pn(x.payer)+' '+fmt(+x.amount||0)).join('، '));
   f.append(L);
@@ -108,9 +108,9 @@ export async function openActions(e,type){
   if(!db){notice('غير متاح في هذا العرض.');return}
   const ops=[[COL[type],e.id,null],...mates.map(x=>[COL[type],x.id,null])];
   const sold=e.src==='herd'&&type==='inc'&&Array.isArray(e.animals)?e.animals.map(aById).filter(x=>x&&x.saleId===e.id):[];
-  if(!await ask(sold.length?'حذف البيع؟ هو مسجل من قسم الحلال، وبحذفه ترجع '+sold.length+' رأس لحالة "موجود".'
-    :e.src==='herd'?'حذف العملية من المالية بس؟ هي مرتبطة بقسم الحلال، وحذفها من هنا ما يعدّل سجلات الحلال. الأفضل تعدّلها من هناك.'
-    :'حذف العملية؟'+(mates.length?' ينحذف معها نصيب '+mates.map(x=>pn(x.payer)).join(' و')+'.':'')))return;
+  if(!await ask(sold.length?'حذف البيع؟ هذا البيع مسجل من قسم الحلال، وبحذفه تعود '+sold.length+' رأس إلى حالة "موجود".'
+    :e.src==='herd'?'حذف العملية من المالية فقط؟ هذه العملية مرتبطة بقسم الحلال، وحذفها من هنا لا يعدّل سجلات الحلال. الأفضل تعديلها من هناك.'
+    :'حذف العملية؟'+(mates.length?' سيُحذف معها نصيب '+mates.map(x=>pn(x.payer)).join(' و')+'.':'')))return;
   if(sold.length){const FD=firebase.firestore.FieldValue.delete();sold.forEach(x=>ops.push(['animals',x.id,{status:'موجود',saleId:FD,salePrice:FD,soldAt:FD},true]))}
   try{await commit(ops);toast('تم الحذف')}catch(x){notice(why(x&&x.code))}
 }

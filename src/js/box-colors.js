@@ -13,13 +13,13 @@ export function applyPColors(){const C=(FARM&&FARM.colors)||{};let css='';
   let st=document.getElementById('pcols');if(!st){st=document.createElement('style');st.id='pcols';document.head.append(st)}st.textContent=css}
 export function openPColors(){
   const C=Object.assign({},(FARM&&FARM.colors)||{});
-  const f=el('div');f.append(head('الألوان'));f.append(el('p','hint','ألوان من هوية التطبيق، تبان زينة في الفاتح والغامق. اختر لون لكل شريك وللصندوق ولبطاقة الرصيد.'));
+  const f=el('div');f.append(head('الألوان'));f.append(el('p','hint','ألوان من هوية التطبيق تظهر بوضوح في الوضعين الفاتح والداكن. اختر لونًا لكل شريك وللصندوق ولبطاقة الرصيد.'));
   const row=(key,label,def)=>{const w=el('div','pcrow');const hd=el('div','pch');const sw=el('i','pcsw');const set=()=>{sw.style.background=C[key]||def||'transparent';sw.classList.toggle('none',!C[key]&&!def)};hd.append(sw,el('b',null,label));w.append(hd);
     const g=el('div','pcg');CPAL.forEach(c=>{const b=el('button','pcb');b.type='button';b.style.background=c;b.setAttribute('aria-label',c);b.onclick=()=>{C[key]=c;paint()};g.append(b)});
     const rs=el('button','pcrs','افتراضي');rs.type='button';rs.onclick=()=>{delete C[key];paint()};g.append(rs);w.append(g);
     const paint=()=>{set();[...g.querySelectorAll('.pcb')].forEach(b=>b.classList.toggle('on',!!C[key]&&b.style.background&&rgbHex(b.style.background)===String(C[key]).toLowerCase()))};paint();return w};
   MEM.forEach(m=>f.append(row(m.id,m.name||'شريك')));f.append(row('box',BOXN||'الصندوق'));f.append(row('boxCard','بطاقة رصيد الصندوق'));
   const er=el('div','err');const sv=el('button','save','حفظ الألوان');sv.type='button';
-  sv.onclick=async()=>{sv.disabled=true;try{await fref().update({colors:C});FARM.colors=C;applyPColors();closeSheet();toast('انحفظت الألوان ✓');try{render()}catch(e){}}catch(x){er.textContent=why(x&&x.code)}sv.disabled=false};
+  sv.onclick=async()=>{sv.disabled=true;try{await fref().update({colors:C});FARM.colors=C;applyPColors();closeSheet();toast('تم حفظ الألوان ✓');try{render()}catch(e){}}catch(x){er.textContent=why(x&&x.code)}sv.disabled=false};
   f.append(er,sv);showSheet(f,true)}
 export function rgbHex(c){const m=String(c).match(/\d+/g);return m?'#'+m.slice(0,3).map(x=>(+x).toString(16).padStart(2,'0')).join(''):String(c).toLowerCase()}

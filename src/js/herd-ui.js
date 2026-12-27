@@ -28,21 +28,21 @@ export const HCATS=[
  ['lamb','🐣','البهم',()=>alive().filter(a=>inSp(a)&&amon(a.birth)!==null&&amon(a.birth)<6).length,{list:()=>alive().filter(a=>inSp(a)&&amon(a.birth)!==null&&amon(a.birth)<6),note:'البهم: أعمارها أقل من 6 أشهر.'}],
  ['vacc','💉','التطعيم',()=>vaccDue().length,{view:()=>{HS.hk=HS.hk||'تطعيم';return healthView()}}],
  ['sick','📋','السجل المرضي',()=>H.he.filter(h=>h.kind==='مرض'&&(h.dstatus||'تحت العلاج')==='تحت العلاج').length,{view:()=>sickView()}],
- ['fem','♀','الإناث',()=>adults('أنثى').length,{list:()=>adults('أنثى'),note:'الإناث الكبار بس، والبهم لها مربعها.'}],
- ['mal','♂','الذكور',()=>adults('ذكر').length,{list:()=>adults('ذكر'),note:'الذكور الكبار بس، والبهم لها مربعها.'}],
- ['near','🍼','قريب الولادة',()=>nearList().length,{list:()=>nearList(),note:'الدافع اللي ولادتها المتوقعة خلال 14 يوم.'}],
- ['push','🌱','الدافع',()=>pushList().length,{list:()=>pushList(),note:'الإناث اللي تأكد حملها.'}],
- ['mated','🐏','المقرّعة',()=>mateList().length,{list:()=>mateList(),note:'إناث تقرّعت وما تأكد حملها للحين. افتح الرأس وأكّد الحمل أو سجّلها غير دافع.'}],
+ ['fem','♀','الإناث',()=>adults('أنثى').length,{list:()=>adults('أنثى'),note:'الإناث البالغة فقط، وللبهم قسم خاص.'}],
+ ['mal','♂','الذكور',()=>adults('ذكر').length,{list:()=>adults('ذكر'),note:'الذكور البالغة فقط، وللبهم قسم خاص.'}],
+ ['near','🍼','قريب الولادة',()=>nearList().length,{list:()=>nearList(),note:'الإناث الدافع المتوقعة ولادتها خلال 14 يومًا.'}],
+ ['push','🌱','الدافع',()=>pushList().length,{list:()=>pushList(),note:'الإناث المؤكَّد حملها.'}],
+ ['mated','🐏','المقرّعة',()=>mateList().length,{list:()=>mateList(),note:'إناث مقرّعة لم يتأكد حملها بعد. افتح صفحة الرأس وأكّد الحمل أو سجّلها غير دافع.'}],
  ['mate','📒','سجل التقريع',()=>0,{view:()=>breedView()}],
- ['nopush','⭕','غير دافع',()=>alive().filter(a=>inSp(a)&&notLambF(a)&&!openBr(a.id)).length,{list:()=>alive().filter(a=>inSp(a)&&notLambF(a)&&!openBr(a.id)),note:'الإناث اللي أعمارها 6 أشهر وفوق (غير البهم) وما هي مقرّعة ولا دافع.'}],
- ['wean','🍼','الفطام',()=>weanList().filter(inSp).length,{list:()=>weanList().filter(inSp),note:'البهم اللي موعد فطامها خلال أسبوع أو فات. افتح الرأس وسجّل الفطام.'}],
- ['nurs','🍼','المرضعات',()=>nursList().filter(inSp).length,{list:()=>nursList().filter(inSp),note:'إناث ولدت خلال آخر 90 يوم.'}],
- ['twin','🐑🐑','المتاومة',()=>motherSet(b=>(b.kidsTotal||0)>=2).filter(inSp).length,{list:()=>motherSet(b=>(b.kidsTotal||0)>=2).filter(inSp),note:'إناث ولدت توأم أو أكثر.'}],
- ['unp','🚫','غير المنتجة',()=>unprodList().filter(inSp).length,{list:()=>unprodList().filter(inSp),note:'إناث بالغة ما هي دافع وما ولدت خلال آخر سنة.'}],
+ ['nopush','⭕','غير دافع',()=>alive().filter(a=>inSp(a)&&notLambF(a)&&!openBr(a.id)).length,{list:()=>alive().filter(a=>inSp(a)&&notLambF(a)&&!openBr(a.id)),note:'الإناث بعمر 6 أشهر فأكثر (عدا البهم) غير المقرّعة وغير الدافع.'}],
+ ['wean','🍼','الفطام',()=>weanList().filter(inSp).length,{list:()=>weanList().filter(inSp),note:'البهم التي يحين فطامها خلال أسبوع أو فات موعده. افتح صفحة الرأس وسجّل الفطام.'}],
+ ['nurs','🍼','المرضعات',()=>nursList().filter(inSp).length,{list:()=>nursList().filter(inSp),note:'إناث ولدت خلال آخر 90 يومًا.'}],
+ ['twin','🐑🐑','المتاومة',()=>motherSet(b=>(b.kidsTotal||0)>=2).filter(inSp).length,{list:()=>motherSet(b=>(b.kidsTotal||0)>=2).filter(inSp),note:'إناث ولدت توأمًا أو أكثر.'}],
+ ['unp','🚫','غير المنتجة',()=>unprodList().filter(inSp).length,{list:()=>unprodList().filter(inSp),note:'إناث بالغة غير دافع ولم تلد خلال آخر سنة.'}],
  ['dead','🥀','النفوق',()=>H.an.filter(a=>inSp(a)&&a.status==='نافق').length,{list:()=>H.an.filter(a=>inSp(a)&&a.status==='نافق')}],
  ['prev','🧰','الصحة الوقائية',()=>H.he.filter(h=>h.kind!=='مرض').length,{view:()=>{HS.hk=HS.hk||'all';return healthView()}}],
  ['chk','🩺','الفحوصات',()=>H.he.filter(h=>h.kind==='فحص').length,{view:()=>{HS.hk=HS.hk||'فحص';return healthView()}}],
- ['fat','⚖','تسمين',()=>fatList().length,{list:()=>fatList(),note:'الرؤوس اللي حظيرتها اسمها فيه كلمة "تسمين".'}],
+ ['fat','⚖','تسمين',()=>fatList().length,{list:()=>fatList(),note:'الرؤوس التي يتضمن اسم حظيرتها كلمة "تسمين".'}],
  ['wts','⚖','الأوزان',()=>H.wt.length,{view:()=>weightView()}],
  ['pens','🏚','الحظائر',()=>H.gr.length,{act:()=>openGroups()}],
  ['reps','📊','التقارير',()=>0,{act:()=>openCat2('rep')}],
@@ -85,7 +85,7 @@ export function gridInto(box,list,note,noTg,ord){
   if(note){const d=el('div','cdef');d.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';d.append(el('span',null,note));box.append(d)}
   const bar=el('div','gbar');{const n=list.length,sp=el('span','gcnt');const ic=el('i','gci');ic.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>';const tx=el('span','gct');tx.append(el('small',null,'العدد'),el('b','cnt',String(n)));sp.append(ic,tx,el('em',null,n===2?'رأسين':n>=3&&n<=10?'رؤوس':'رأس'));bar.append(sp)}
   box.append(bar);bar.append(vmSwitch(()=>gridInto(box,list,note,noTg,ord)));
-  if(!list.length){box.append(emptyArt('fence','ما فيه رؤوس هنا'));return}
+  if(!list.length){box.append(emptyArt('fence','لا توجد رؤوس هنا'));return}
   const g=el('div',gridCls());list.slice().sort(ord||((x,y)=>String(x.tag||'').localeCompare(String(y.tag||''),undefined,{numeric:true})||(y.createdAt||0)-(x.createdAt||0))).forEach(a=>g.append(tagCard(a,tgMode())));box.append(g);
 }
 export function pageHead(t){const h=el('div','pgh');const b=el('button','bk','→');b.type='button';b.onclick=()=>leaveCat();h.append(b,el('h2',null,t));return h}
@@ -119,10 +119,10 @@ export function openCatFilter(k,all,done){
   // صفحة الإناث أو الذكور: الجنس معروف فما نعرضه
   if(new Set(all.map(a=>a.sex)).size>1)card('الجنس',chips('sex',[['all','الكل'],['ذكر','الذكور'],['أنثى','الإناث']]));
   card('ترتيب حسب العمر',chips('ord',[['tag','حسب الرقم'],['young','من الأصغر إلى الأكبر'],['old','من الأكبر إلى الأصغر']]));
-  card('الأضاحي',chips('adh',[['all','الكل'],['mark','المعلّمة أضحية'],['yes','بسن الأضحية']]),'بسن الأضحية: الضأن 6 أشهر، الماعز سنة، الإبل 5 سنين.');
+  card('الأضاحي',chips('adh',[['all','الكل'],['mark','المعلّمة أضحية'],['yes','بسن الأضحية']]),'بسن الأضحية: الضأن 6 أشهر، الماعز سنة، الإبل 5 سنوات.');
   card('الفطام',chips('wean',[['all','الكل'],['yes','مفطوم'],['no','غير مفطوم']]));
   const go=el('button','save','عرض');go.type='button';go.id='cfGo';const rs=el('button','save alt','إعادة ضبط');rs.type='button';rs.id='cfRs';
-  function cnt(){const n=cfApply(all,f).length;go.textContent=n?'عرض '+nHd(n):'ما فيه نتائج'}
+  function cnt(){const n=cfApply(all,f).length;go.textContent=n?'عرض '+nHd(n):'لا توجد نتائج'}
   const put=x=>{HS.cf=HS.cf||{};HS.cf[k]=x;closeSheet();done()};
   go.onclick=()=>put({...f});rs.onclick=()=>put(CF0());
   sh.append(go,rs);cnt();showSheet(sh);
@@ -142,7 +142,7 @@ export const adhOk=a=>{const m=amon(a.birth);return m!==null&&m>=(ADHM[spOf(a)]|
 // مفطوم: سجل فطام، أو فات موعد فطامه بأكثر من شهر (نفس حساب تنبيه الفطام). بدون تاريخ ميلاد ما نعرف
 export function weanOf(a){if(a.weanedAt)return 'yes';if(!a.birth)return '';return dayDiff(today(),weanDate(a))<-30?'yes':'no'}
 const tgIds=h=>{const t=h.target||{};if(t.t==='all')return H.an.map(a=>a.id);if(t.t==='group')return H.an.filter(a=>a.groupId===t.id).map(a=>a.id);return t.ids||[]};
-export const HSETS=[['lamb','البهم'],['near','قريب الولادة'],['mated','المقرّعة'],['push','الدافع'],['nopush','غير دافع'],['nurs','المرضعات'],['sick','المريضة'],['vacc','عليها تطعيم قريب']];
+export const HSETS=[['lamb','البهم'],['near','قريب الولادة'],['mated','المقرّعة'],['push','الدافع'],['nopush','غير دافع'],['nurs','المرضعات'],['sick','المريضة'],['vacc','تطعيمها قريب']];
 export function setIds(k){
   if(k==='lamb')return new Set(H.an.filter(a=>amon(a.birth)!==null&&amon(a.birth)<6).map(a=>a.id));
   if(k==='near')return new Set(H.br.filter(isNear).map(b=>b.femaleId));
@@ -173,17 +173,17 @@ export function openHerdFilter(){
   card('الجنس',chips('sex',[['all','الكل'],['ذكر','الذكور'],['أنثى','الإناث']]));
   card('ترتيب حسب العمر',chips('ord',[['tag','حسب الرقم'],['young','من الأصغر إلى الأكبر'],['old','من الأكبر إلى الأصغر']]));
   {const seen=[...new Set(sp.filter(a=>a.birth).map(a=>ageClass(amon(a.birth),spOf(a))).filter(x=>x&&x!=='—'))],ORD=['بهم','جذع','ثني','رباع','سديس','تام','حوار','مفرود','لقي','حق','فاطر'];seen.sort((a,b)=>ORD.indexOf(a)-ORD.indexOf(b));
-   if(seen.length)card('السن',chips('age',[['all','الكل'],...seen.map(x=>[x,x])]),'من تاريخ الميلاد، والراس اللي ما له تاريخ ميلاد ما يطلع هنا.')}
+   if(seen.length)card('السن',chips('age',[['all','الكل'],...seen.map(x=>[x,x])]),'يُحسب من تاريخ الميلاد، ولا يظهر هنا الرأس الذي ليس له تاريخ ميلاد.')}
   if(H.gr.length)card('الحظيرة',chips('grp',[['all','الكل'],...H.gr.map(g=>[g.id,g.name]),['none','بدون حظيرة']]));
   {const cs=[...new Set(sp.map(a=>a.color).filter(Boolean))];if(cs.length){const b=chips('col',[['all','الكل'],...cs.map(c=>[c,c])]);const dot=()=>b.querySelectorAll('.chip').forEach((c,i)=>{if(!i||c.querySelector('.hfd'))return;const d=el('i','hfd');d.style.background=TCOL[cs[i-1]]||'var(--mute)';c.prepend(d)});dot();new MutationObserver(dot).observe(b,{childList:true});card('لون الوسم',b)}}
   {const bs=[...new Set(sp.map(a=>a.breed||'غير محدد'))].sort();if(bs.length>1)card('السلالة',chips('breed',[['all','الكل'],...bs.map(x=>[x,x])]))}
   card('المجموعة',chips('set',[['all','الكل'],...HSETS]));
-  card('الفطام',chips('wean',[['all','الكل'],['yes','مفطوم'],['no','غير مفطوم']]),'غير مفطوم: له تاريخ ميلاد وما انسجل فطامه وما فات موعده بأكثر من شهر.');
-  card('الأضاحي',chips('adh',[['all','الكل'],['mark','المعلّمة أضحية'],['yes','بسن الأضحية']]),'المعلّمة: علّمتها أنت من صفحة الراس أو العمليات الجماعية. بسن الأضحية: من العمر، الضأن 6 أشهر والماعز سنة والإبل 5 سنين، والسلامة من العيوب تتأكد منها بنفسك.');
+  card('الفطام',chips('wean',[['all','الكل'],['yes','مفطوم'],['no','غير مفطوم']]),'غير مفطوم: له تاريخ ميلاد، ولم يُسجَّل فطامه، ولم يتجاوز موعده بأكثر من شهر.');
+  card('الأضاحي',chips('adh',[['all','الكل'],['mark','المعلّمة أضحية'],['yes','بسن الأضحية']]),'المعلّمة: التي علّمتها بنفسك من صفحة الرأس أو من العمليات الجماعية. بسن الأضحية: حسب العمر، الضأن 6 أشهر والماعز سنة والإبل 5 سنوات، وتحقق بنفسك من سلامتها من العيوب.');
   const go=el('button','save','عرض');go.type='button';go.id='hfGo';
   const rs=el('button','save alt','إعادة ضبط');rs.type='button';rs.id='hfRs';
   const xl=el('button','save alt','تصدير إكسل');xl.type='button';xl.onclick=()=>{closeSheet();setSec('fin');S.tab='sum';render();setTimeout(()=>{const b=document.querySelector('#backupCard');b&&b.scrollIntoView()},200)};
-  function cnt(){const n=hfApply(H.an,f,q).length;go.textContent=n?'عرض '+nHd(n):'ما فيه نتائج'}
+  function cnt(){const n=hfApply(H.an,f,q).length;go.textContent=n?'عرض '+nHd(n):'لا توجد نتائج'}
   go.onclick=()=>{hfSet(f);closeSheet();renderHerd()};
   rs.onclick=()=>{hfSet(HF0());closeSheet();renderHerd()};
   sh.append(go,rs,xl);cnt();showSheet(sh);
@@ -213,10 +213,10 @@ export function morePage(){
   const items=[['🔔','إشعارات الجوال',()=>openPush()],['🎛','المظهر والخط',()=>openAppearance()],['👥','المراح والشركاء',()=>openFarmSettings()],['🎨','الألوان',()=>openPColors()],['🧾','مطابقة البيع والذبح',()=>openReconcile()],['📊','التقارير',()=>openCat2('rep')],['💰','الإدارة المالية',()=>openCat2('fsum')],['🌽','حساب العليقة',()=>openCat2('feed')],['📥','استيراد الحلال من إكسل',()=>openCat2('xlimp')],['💾','النسخ الاحتياطي',()=>{const f=el('div');f.append(head('النسخ الاحتياطي'));f.append(backupCard('backup'));showSheet(f)}],['🏪','مستودع الأعلاف',()=>openCat2('store')],['🧰','أصول المراح',()=>{HS.mk='asset';openCat2('more')}],['💊','صيدليتي',()=>{HS.mk='pharm';openCat2('more')}],['📝','ملاحظات المربي',()=>openNotes()],['⚖','الأوزان',()=>openCat('wts')],['🏚','الحظائر',()=>openGroups()],['⏰','التنبيهات',()=>openBell()],['🚪','تسجيل الخروج',async ()=>{if(await ask('تسجيل الخروج؟'))auth.signOut()}]];
   const IT={};items.forEach(x=>IT[x[1]]=x);
   const GR=[['المراح',[['المراح والشركاء','الاسم، أنواع الحلال، الشركاء وحصصهم'],['الألوان','لون كل شريك والصندوق وبطاقة الرصيد']]],
-    ['الحلال',[['الحظائر','توزيع الحلال على الحظائر'],['الأوزان','سجل الأوزان والنمو'],['التنبيهات','الولادات والفطام والتطعيم القريبة'],['ملاحظات المربي','ملاحظاتك على المراح'],['استيراد الحلال من إكسل','نقل بياناتك من تطبيق ثاني']]],
+    ['الحلال',[['الحظائر','توزيع الحلال على الحظائر'],['الأوزان','سجل الأوزان والنمو'],['التنبيهات','الولادات والفطام والتطعيم القريبة'],['ملاحظات المربي','ملاحظاتك على المراح'],['استيراد الحلال من إكسل','نقل بياناتك من تطبيق آخر']]],
     ['الأعلاف والمستلزمات',[['حساب العليقة','خلطة العلف وتكلفتها'],['مستودع الأعلاف','الوارد والمصروف من العلف'],['صيدليتي','الأدوية واللقاحات'],['أصول المراح','المعدات والممتلكات']]],
     ['المالية والتقارير',[['الإدارة المالية','الملخص وتصدير إكسل وPDF'],['مطابقة البيع والذبح','البيع بمبلغ والذبح بدون مبلغ'],['التقارير','الولادات والنفوق والدافع'],['النسخ الاحتياطي','احفظ نسخة أو استرجعها']]],
-    ['التطبيق',[['إشعارات الجوال','الولادات والتطعيمات توصلك والتطبيق مقفل'],['المظهر والخط','الوضع الغامق، حجم الخط، نوع التاريخ']]]];
+    ['التطبيق',[['إشعارات الجوال','تنبيهات الولادات والتطعيمات والتطبيق مغلق'],['المظهر والخط','الوضع الغامق، حجم الخط، نوع التاريخ']]]];
   const go=fn=>()=>{window.__fullSheet=true;try{fn()}finally{setTimeout(()=>{window.__fullSheet=false},0)}};
   const row=(x,sub)=>{const b=el('button','srow');b.type='button';const tx=el('span','st');tx.append(el('b',null,x[1]));if(sub)tx.append(el('small',null,sub));const ic=el('i');if(SICO[x[1]])ic.innerHTML=SICO[x[1]];else ic.append(el('span',null,x[0]));const ch=el('em');ch.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6 8.5 12l6 6"/></svg>';b.append(ic,tx,ch);b.onclick=go(x[2]);return b};
   GR.forEach(([g,rs])=>{v.append(el('div','sgl',g));const c=el('div','sgrp');rs.forEach(([t,sub])=>{if(IT[t])c.append(row(IT[t],sub))});v.append(c)});
@@ -228,12 +228,12 @@ export const EXTRA={ss:['البحث الذكي',()=>smartPage()],xlimp:['است�
 export function openCat2(k){goCat('x:'+k)}
 // التنبيهات: أقسام حسب الأهمية، والمتشابه (3 وفوق) يتجمع في صف واحد ينفتح
 export function openBell(){
-  const f=mkSheet('التنبيهات',''),al=herdAlerts(),NM={b:'ولادة متوقعة',w:'فطام',m:'تأكيد حمل'};if(!al.length)f.append(el('div','empty','ما فيه تنبيهات'));
+  const f=mkSheet('التنبيهات',''),al=herdAlerts(),NM={b:'ولادة متوقعة',w:'فطام',m:'تأكيد حمل'};if(!al.length)f.append(el('div','empty','لا توجد تنبيهات'));
   const mk=a=>{const r=alertRow(a),o=r.onclick;r.onclick=()=>nextSheet(o);return r};
   AS.forEach(t=>{const L=al.filter(a=>alertSec(a)===t);if(!L.length)return;
     const h=el('div','alh'+(t===AS[0]?' bad':''));h.append(el('b',null,t),el('span',null,String(L.length)));const c=el('div','alc'),done={};
     L.forEach(a=>{const G=NM[a.k]?L.filter(x=>x.k===a.k):[a];if(G.length<3){c.append(mk(a));return}if(done[a.k])return;done[a.k]=1;
-      const r=alertRow({...a,t:NM[a.k]+'، '+nHd(G.length),s:a.k==='m'?'أقدمها مقرّعة من '+nDay(-a.d):a.d<0?'أقدمها متأخر '+nDay(-a.d):a.d===0?'كلها اليوم':'أقربها بعد '+nDay(a.d)}),box=el('div','alg');box.hidden=true;
+      const r=alertRow({...a,t:NM[a.k]+'، '+nHd(G.length),s:a.k==='m'?'أقدمها مقرّعة منذ '+nDay(-a.d):a.d<0?'أقدمها متأخر '+nDay(-a.d):a.d===0?'كلها اليوم':'أقربها بعد '+nDay(a.d)}),box=el('div','alg');box.hidden=true;
       r.classList.add('grpd');r.setAttribute('aria-expanded','false');r.onclick=()=>{box.hidden=!box.hidden;r.setAttribute('aria-expanded',String(!box.hidden))};G.forEach(x=>box.append(mk(x)));c.append(r,box)});
     f.append(h,c)});
   showSheet(f)}
@@ -241,7 +241,7 @@ export function openBell(){
 export function openAppearance(){
   const f=mkSheet('المظهر والخط',''),card=(t,...n)=>{const c=el('div','fgrp');c.append(el('label',null,t),...n);f.append(c)};f.dataset.grouped='1';
   card('المظهر',segRow([['light','فاتح'],['dark','غامق']],curMode(),m=>{store('mode',m);applyMode(m)}));
-  card('حجم الخط (في هذا الجهاز بس)',fsSlider());
+  card('حجم الخط (لهذا الجهاز فقط)',fsSlider());
   card('التاريخ',segRow([['0','ميلادي'],['1','هجري']],store('hijri')==='1'?'1':'0',k=>{store('hijri',k);renderHerd();render()}));
   showSheet(f)}
 

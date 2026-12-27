@@ -1,7 +1,7 @@
 /* ---- الشركاء: كل مراح له أعضاء بحصص، والدافع يتخزن برقم العضو أو 'box' للكاش ---- */
 export const nHd=n=>n===1?'رأس واحد':n===2?'رأسين':(n>=3&&n<=10)?n+' رؤوس':n+' رأس';
-export const nOp=n=>n===1?'عملية وحدة':n===2?'عمليتين':(n>=3&&n<=10)?n+' عمليات':n+' عملية';
-export const nMov=n=>n===1?'حركة وحدة':n===2?'حركتين':(n>=3&&n<=10)?n+' حركات':n+' حركة';
+export const nOp=n=>n===1?'عملية واحدة':n===2?'عمليتان':(n>=3&&n<=10)?n+' عمليات':n+' عملية';
+export const nMov=n=>n===1?'حركة واحدة':n===2?'حركتان':(n>=3&&n<=10)?n+' حركات':n+' حركة';
 export const BOX='box',BOXN='الصندوق',BOXALIAS=['الصندوق','صندوق الكاش','الكاش','box'];
 export let FID=null,FARM=null,MEM=[];
 export const PIDS=()=>MEM.map(m=>m.id);
@@ -9,11 +9,11 @@ export const WHO=()=>[...PIDS(),BOX];
 export const mById=id=>MEM.find(m=>m.id===id);
 // مراح فيه شخص واحد: الكلام بلسانه (جيبي / الصندوق) وبدون حصص ولا تسوية
 export const solo=()=>MEM.length===1;
-export const pn=p=>p===BOX?BOXN:(solo()&&mById(p)?'جيبي':((mById(p)||{}).name||(p?String(p):'—')));
+export const pn=p=>p===BOX?BOXN:(solo()&&mById(p)?'مالي الخاص':((mById(p)||{}).name||(p?String(p):'—')));
 // اسم الدافع في قوائم الاختيار والوسوم: للمالك الواحد "من جيبي" و"من الصندوق"
-export const pl=p=>solo()?(p===BOX?'من الصندوق':'من جيبي'):pn(p);
-export const payQ=()=>solo()?'دفعتها من وين؟':'مين دفع؟';
-export const WDN='أخذت من الصندوق لجيبي';
+export const pl=p=>solo()?(p===BOX?'من الصندوق':'من مالي الخاص'):pn(p);
+export const payQ=()=>solo()?'مصدر الدفع':'الدافع';
+export const WDN='سحب من الصندوق إلى مالي الخاص';
 export const ck=p=>p===BOX?'B':'P'+(Math.max(0,PIDS().indexOf(p))%6);
 export const PCOL=['#2B5C7E','#8A5F12','#7A4F86','#1E7A6E','#B0522E','#5F6B63'];
 export const pcol=p=>{const C=(FARM&&FARM.colors)||{};const u=p===BOX?C.box:C[p];return /^#[0-9a-fA-F]{6}$/.test(u||'')?u:(p===BOX?'#2F6B3A':PCOL[Math.max(0,PIDS().indexOf(p))%6])};
@@ -33,7 +33,7 @@ export function transfers(net){
   while(i<dr.length&&j<cr.length){const m=Math.min(dr[i][1],cr[j][1]);out.push({from:dr[i][0],to:cr[j][0],amount:m});dr[i][1]-=m;cr[j][1]-=m;if(dr[i][1]<0.5)i++;if(cr[j][1]<0.5)j++}
   return out;
 }
-export function stText(c){if(MEM.length<2)return [];if(!c.tr.length)return ['الحساب متوازن، ما على أحد شي'];return c.tr.map(t=>pn(t.from)+' يسدد لـ'+pn(t.to)+' '+fmt(t.amount))}
+export function stText(c){if(MEM.length<2)return [];if(!c.tr.length)return ['الحساب متوازن، ولا مستحقات على أحد'];return c.tr.map(t=>pn(t.from)+' يسدد إلى '+pn(t.to)+' '+fmt(t.amount))}
 export const CATS=['أعلاف','رواتب','علاجات وبيطري','شراء مواشي','معدات وأجهزة','أخرى'];
 export const CICON={'أعلاف':'🌾','رواتب':'👷','أعلاف ورواتب':'🌾','علاجات وبيطري':'💊','شراء مواشي':'🐑','معدات وأجهزة':'🛠️','أخرى':'🧾'};
 export const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -65,11 +65,11 @@ export function dialogBox(msg,yes,no,danger){if(dlgEnd)dlgEnd(false);return new 
   dlgEnd=end;y.onclick=()=>end(true);if(no){const n=el('button','dlgn',no);n.type='button';n.onclick=()=>end(false);r.append(n)}
   w.onclick=e=>{if(e.target===w)end(false)};b.append(t,r);w.append(b);document.body.append(w);addEventListener('popstate',pop);document.addEventListener('keydown',key,true);(danger?r.lastChild:y).focus({preventScroll:true})})}
 export const ask=msg=>{const del=/^ت?حذف/.test(msg);return dialogBox(msg,del?'حذف':'نعم','إلغاء',del)};
-export const notice=msg=>dialogBox(msg,'تمام');
+export const notice=msg=>dialogBox(msg,'حسنًا');
 export function bg(p,ok){Promise.resolve(p).catch(x=>toast(why(x&&x.code),1));if(ok)toast(ok)}
 export const part=(t,n,i)=>{t=Math.round(t);if(n<2)return t;const h=Math.round(t/2);return i===0?h:t-h};
 
-export function why(code){return code==='permission-denied'?'ما عندك صلاحية على هذي البيانات. تأكد إنك داخل بالحساب الصحيح.':code==='resource-exhausted'?'وصلت حد الاستخدام المجاني اليوم. حاول بكرة.':code==='unauthenticated'?'انتهت جلسة الدخول. سجّل دخول مرة ثانية.':'ما انحفظ. تأكد من الاتصال وحاول مرة ثانية.'}
+export function why(code){return code==='permission-denied'?'لا تملك صلاحية الوصول إلى هذه البيانات. تأكد من تسجيل الدخول بالحساب الصحيح.':code==='resource-exhausted'?'بلغت حد الاستخدام المجاني لهذا اليوم. حاول غدًا.':code==='unauthenticated'?'انتهت جلسة الدخول. سجّل الدخول مرة أخرى.':'تعذّر الحفظ. تحقق من الاتصال ثم أعد المحاولة.'}
 
 export function calc(){
   const P=zero(),R={[BOX]:0},W={};PIDS().forEach(k=>W[k]=0);let te=0,ti=0,wt=0;
@@ -87,7 +87,7 @@ export function renderDash(){
   const c=calc();
   $('#cashV').textContent=fmt(c.box);$('#cashIn').textContent='+'+fmt(c.R[BOX]);$('#cashOut').textContent='−'+fmt(c.P[BOX]+c.wt);
   {const nt=c.ti-c.te,w=$('#tNetW');if(w){$('#tNet').textContent=(nt<0?'−':'')+fmt(Math.abs(nt));$('#tNetL').textContent=nt<0?'الصافي: خسارة':nt>0?'الصافي: ربح':'الصافي';w.classList.toggle('neg',nt<0);w.classList.toggle('pos',nt>0)}}
-  {const po=document.querySelector('.cash .pill.dn');if(po)po.title=solo()?'مصروفات من الصندوق + اللي أخذته لجيبك':'مصروفات من الصندوق + سحوبات الشركاء'}
+  {const po=document.querySelector('.cash .pill.dn');if(po)po.title=solo()?'مصروفات من الصندوق + ما سحبته إلى مالك الخاص':'مصروفات من الصندوق + سحوبات الشركاء'}
   $('#tExp').textContent=fmt(c.te);$('#tExpS').textContent=nOp(S.exp.length);
   $('#tInc').textContent=fmt(c.ti);$('#tIncS').textContent=nOp(S.inc.length);
   const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
@@ -99,7 +99,7 @@ export function renderDash(){
     const s=el('span');s.append(el('b','dt d'+ck(k),String(pn(k)||'؟').trim().charAt(0)),pn(k)+' دفع ',el('strong',null,fmt(c.P[k])),'\u00a0',(()=>{const m=el('em');m.append('(',el('bdi',null,Math.round(c.P[k]/tot*100)+'٪'),')، وحصته ',el('bdi',null,Math.round(shareOf(k)*1000)/10+'٪'));return m})());lg.append(s)});
   const st=$('#stl');st.textContent='';
   if(!c.tr.length)st.textContent='الحساب متوازن';
-  else c.tr.forEach((t,i)=>{if(i)st.append(el('br'));st.append(pn(t.from)+' يسدد لـ'+pn(t.to)+' ');st.append(el('b',null,fmt(t.amount)))})
+  else c.tr.forEach((t,i)=>{if(i)st.append(el('br'));st.append(pn(t.from)+' يسدد إلى '+pn(t.to)+' ');st.append(el('b',null,fmt(t.amount)))})
 }
 
 export function set_form(v) { form = v; }
