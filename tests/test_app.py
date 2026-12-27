@@ -1078,3 +1078,26 @@ def test_partner_farm_keeps_split_and_gets_net(app):
     assert app.locator('#view .pc3 .pc').count() == 3 and 'ناصر' in app.inner_text('#view .pc3')
     app.evaluate("()=>openForm('exp')"); app.wait_for_timeout(400)
     assert app.inner_text('#whol').startswith('الدافع')
+
+def test_motion_flair(app):
+    """1.5.0: خط رصيد الصندوق، شريط الأسبوع، العدّاد، علامة الحفظ، حلقة التطعيم، حبة الشريط السفلي. عرض فقط"""
+    seed(app,ANIMALS+[['income','i1',{'date':'2026-06-10','desc':'بيع','amount':4000,'payer':'box','createdAt':1}],
+                      ['expenses','e1',{'date':'2026-07-10','desc':'علف','amount':2500,'payer':'box','createdAt':2}],
+                      ['health','h1',{'kind':'تطعيم','name':'الجدري','date':'2026-01-02','target':{'t':'all'},'next':'2099-01-01','createdAt':3}]])
+    app.evaluate("()=>setSec('fin')"); app.wait_for_timeout(300)
+    assert app.evaluate("()=>!!document.querySelector('#fin .cash svg.spk .sln')")
+    assert app.evaluate("()=>boxSeries().slice(-1)[0]") == 1500
+    app.evaluate("()=>setSec('home')"); app.wait_for_timeout(300)
+    w = app.evaluate("()=>{const g=document.querySelectorAll('.wks .wkd button');return [g.length,[...g].filter(b=>b.getAttribute('aria-pressed')==='true').length,!!document.querySelector('.wks .wkd button.tod')]}")
+    assert w == [7,1,True], w
+    assert app.evaluate("()=>{return Object.keys(weekEvents('2098-12-28','2099-01-03'))}") == ['2099-01-01']
+    app.evaluate("()=>openAddAnimals('buy')"); app.wait_for_timeout(300)
+    app.click('.stp .stb[aria-label="زيادة"]'); app.click('.stp .stb[aria-label="زيادة"]'); app.click('.stp .stb[aria-label="إنقاص"]')
+    assert app.evaluate("()=>document.querySelector('#n').value") == '2'
+    assert app.evaluate("()=>document.querySelector('.stp .stb[aria-label=\"إنقاص\"]').disabled") is False
+    app.evaluate("()=>{closeSheet();toast('تم الحفظ ✓')}")
+    assert app.evaluate("()=>[!!document.querySelector('#toastx .tck'),document.querySelector('#toastx').textContent]") == [True,'تم الحفظ']
+    seed(app,[['health','h2',{'kind':'تطعيم','name':'المعوي','date':app.evaluate("()=>today()"),'target':{'t':'all'},'createdAt':4}]])
+    app.evaluate("()=>{setSec('home');openCat('vacc')}"); app.wait_for_timeout(300)
+    assert app.evaluate("()=>!!document.querySelector('.vsum .rng .rmid strong')")
+    assert app.evaluate("()=>{const i=document.querySelector('#bnav .nind');return i&&getComputedStyle(i).display!=='none'&&parseFloat(i.style.width)>0}")

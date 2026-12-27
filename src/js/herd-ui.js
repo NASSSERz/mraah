@@ -12,6 +12,7 @@ import { openPColors } from './box-colors.js';
 import { openPush } from './push.js';
 import { openReconcile } from './reconcile.js';
 import { auth } from './firebase.js';
+import { ring } from './flair.js';
 import { smartPage } from './smart-search.js';
 
 const __fx = [];
@@ -72,7 +73,9 @@ export function navInd(){const nv=$('#bnav');if(!nv)return;let ind=nv.querySelec
     nv.querySelectorAll('button').forEach(b=>{b.addEventListener('pointerdown',()=>{placeInd(b);ind.classList.add('press')});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>setTimeout(()=>ind.classList.remove('press'),120)))});
     addEventListener('resize',()=>placeInd(nv.querySelector('button[aria-current="true"]')))}
   placeInd(nv.querySelector('button[aria-current="true"]'))}
-export function placeInd(b){const nv=$('#bnav'),ind=nv&&nv.querySelector('.nind');if(!ind||!b)return;const r=b.getBoundingClientRect(),n=nv.getBoundingClientRect();ind.style.width=r.width+'px';ind.style.height=r.height+'px';ind.style.transform='translateX('+(r.left-n.left)+'px)';ind.style.opacity=1}
+export function placeInd(b){const nv=$('#bnav'),ind=nv&&nv.querySelector('.nind');if(!ind||!b)return;const r=b.getBoundingClientRect(),n=nv.getBoundingClientRect();if(!r.width||!nv.offsetWidth)return;const z=n.width/nv.offsetWidth||1,first=ind.style.opacity!=='1';
+  // أول ظهور: الحبة توضع مكانها مباشرة، وبعدها تنزلق بين الأقسام
+  if(first)ind.style.transition='none';ind.style.width=r.width/z+'px';ind.style.height=r.height/z+'px';ind.style.top=((r.top-n.top)/z-nv.clientTop)+'px';ind.style.transform='translateX('+((r.left-n.left)/z-nv.clientLeft)+'px)';ind.style.opacity=1;if(first){void ind.offsetWidth;ind.style.transition=''}}
 export function openCat(k){HS.cq='';const c=CATM[k];if(c[4].act){leaveCat();c[4].act();return}goCat(k)}
 function goCat(k){HS.hk='';pushCat();document.body.dataset.sec==='herd'?goPage('in',()=>{HS.cat=k}):(HS.cat=k)}
 
@@ -105,7 +108,8 @@ export function catPage(k){
 }
 
 /* ---- home ---- */
-export function donut(parts){const t=parts.reduce((s,p)=>s+p[1],0);let a=0;const st=parts.map(([c,n])=>{const s=a;a+=n/t*100;return c+' '+s+'% '+a+'%'}).join(',');const d=el('div','donut');d.style.background=t?'conic-gradient('+st+')':'var(--dz,#e7e2d8)';return d}
+// حلقة النسب في بطاقات الرئيسية: أجزاء تكتمل حول المركز (بدل الدائرة الثابتة)
+export function donut(parts,mid,of){return ring(parts,76,16,mid,of)}
 
 /* ---- تصفية صفحات المجموعات (البهم، الإناث، ...): الجنس، ترتيب العمر، الأضاحي، الفطام ---- */
 const CF0=()=>({sex:'all',ord:'tag',adh:'all',wean:'all'});

@@ -8,6 +8,7 @@ import { crLeft, creditView } from './credits.js';
 import { fc, fnm, fs } from './firebase.js';
 import { doExcel, pdfPicker } from './export.js';
 import { openBillActions, openBillView } from './forms.js';
+import { spark, sparkPlay } from './flair.js';
 
 const __fx = [];
 /* ---- rows ---- */
@@ -166,6 +167,7 @@ export function render(){
   if(!(S.loaded.exp&&S.loaded.inc&&S.loaded.wd))seen=null;
   {const g=S.tab+'|'+S.flt+'|'+S.bflt;if(g!==sig){sig=g;resetRows()}}
   const ns=NUMS.map($),old=ns.map(n=>n.textContent);renderDash();
+  cashSpark();
   // رقم تغير وأنت تشوفه: يتحرك
   if(seen)ns.forEach((n,i)=>{if(n.textContent!==old[i])roll(n)});
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab));
@@ -175,6 +177,16 @@ export function render(){
   if(S.loaded.exp&&S.loaded.inc&&S.loaded.wd)seen=new Set([S.exp,S.inc,S.wd].flatMap(a=>a.flatMap(e=>e.bill?[e.id,'bill:'+e.bill]:[e.id])));
   if(typeof renderHerd==='function')renderHerd();
 }
+// خط رصيد الصندوق في بطاقة الرصيد: الرصيد في نهاية كل شهر من آخر 8 أشهر (عرض فقط)
+export function boxSeries(n=8){if(!(S.loaded.exp&&S.loaded.inc&&S.loaded.wd))return [];
+  const mv=[];S.inc.forEach(e=>mv.push([(e.date||'').slice(0,7),+e.amount||0]));S.exp.forEach(e=>{if(e.payer===BOX)mv.push([(e.date||'').slice(0,7),-(+e.amount||0)])});S.wd.forEach(e=>mv.push([(e.date||'').slice(0,7),-(+e.amount||0)]));
+  const ks=mv.map(x=>x[0]).filter(k=>/^\d{4}-\d\d$/.test(k)).sort();if(!ks.length)return [];
+  const d=new Date(),out=[];for(let i=n-1;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1),k=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');if(k<ks[0])continue;out.push(mv.reduce((s,[m,a])=>m&&m<=k?s+a:s,0))}
+  return out.length>=2?out:[]}
+function cashSpark(){const c=document.querySelector('#fin .cash');if(!c)return;const vs=boxSeries();let s=c.querySelector('svg.spk');
+  if(vs.length<2){if(s)s.remove();return}const nw=spark(vs);if(s&&s.dataset.k===nw.dataset.k)return;
+  if(s)s.replaceWith(nw);else{const v=c.querySelector('.v');(v||c).after(nw)}
+  if(document.body.dataset.sec==='fin')sparkPlay(nw,s?0:250);else nw.classList.add('live')}
 // يرجع false إذا المستخدم ألغى المشاركة (مو خطأ، فما نطلع له رسالة)
 export async function saveFile(blob,fn){
   const file=new File([blob],fn,{type:blob.type});

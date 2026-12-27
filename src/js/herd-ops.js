@@ -1,4 +1,5 @@
 import { vaccCalendar } from './vcal.js';
+import { stepper } from './flair.js';
 import { svgOf } from './icons.js';
 import { H, HKI, HKINDS, HS, SXI, aById, addDays, alabel, alive, breedList, chipRow, chipsInto, commit, dayDiff, emptyArt, gById, groupChips, lastWeights, mkSheet, nDay, nid, payerList, payerPick, openWean, pregOf, spArt, spOf, spPick, targetLabel, today, val, weanLeft } from './herd-core.js';
 import { vOf, vState, vWarn, vaccProgram } from './vaccines.js';
@@ -39,7 +40,7 @@ export function openSale(pre){
     q('#ah').textContent=a>0&&n?(st.pm==='head'?'الإجمالي '+fmt(a*n)+' لـ '+nHd(n):'سعر الرأس '+fmt(a/n)):''};
   q('#sm').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.mode=b.dataset.m;paint()});
   q('#pm').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.pm=b.dataset.p;paint()});
-  q('#am').oninput=paint;q('#gn').oninput=paint;
+  q('#am').oninput=paint;q('#gn').oninput=paint;stepper(q('#gn'),0);
   const cpaint=()=>{q('#cm').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.c==='1')===st.cr)));q('#cbx').style.display=st.cr?'block':'none'};
   q('#cm').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.cr=b.dataset.c==='1';cpaint()});cpaint();
   headsField(q('#hds'),st.sel,paint);
@@ -151,7 +152,7 @@ export function openGroupForm(g){
   const f=mkSheet(g?'تعديل حظيرة':'حظيرة جديدة',`<label for="nm">اسم الحظيرة</label><input id="nm" type="text" size="1" placeholder="مثال: حظيرة الأمهات">
 <label for="ct">عدد الرؤوس بدون أرقام</label><input id="ct" type="text" inputmode="numeric" size="1" placeholder="0">
 <div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ</button>${g?'<button class="save alt" id="dl" type="button" style="color:var(--bad)">حذف الحظيرة</button>':''}`);
-  const q=x=>f.querySelector(x);if(g){q('#nm').value=g.name;q('#ct').value=g.count||''}
+  const q=x=>f.querySelector(x);if(g){q('#nm').value=g.name;q('#ct').value=g.count||''}stepper(q('#ct'),0);
   q('#sv').onclick=async()=>{const nm=val(f,'#nm');if(!nm){q('#er').textContent='اكتب اسم الحظيرة.';return}
     const id=g?g.id:nid('g');q('#sv').disabled=true;try{await commit([['groups',id,{name:nm,count:Math.max(0,Math.floor(num(q('#ct').value))||0),createdAt:g?g.createdAt||Date.now():Date.now()}]]);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}q('#sv').disabled=false};
   if(g)q('#dl').onclick=async()=>{if(!await ask('حذف الحظيرة؟ ستبقى الرؤوس موجودة دون حظيرة.'))return;try{await commit([['groups',g.id,null],...H.an.filter(a=>a.groupId===g.id).map(a=>['animals',a.id,{groupId:''},true])]);closeSheet()}catch(x){q('#er').textContent=why(x&&x.code)}};

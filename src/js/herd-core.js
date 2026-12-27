@@ -14,6 +14,7 @@ import { esc } from './export.js';
 import { agMid, ageClassField, colorChips } from './herd-extra.js';
 import { breedPick, listField } from './lists.js';
 import { pushBye } from './push.js';
+import { stepper } from './flair.js';
 
 const __fx = [];
 /* ---- data (Firebase) ---- */
@@ -180,7 +181,7 @@ export function openAddAnimals(mode){
   q('#md').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.mode=b.dataset.m;paint()});
   q('#sx').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.sex=b.dataset.s;paint()});
   q('#pm').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.pm=b.dataset.p;paint()});
-  ['#n','#am','#tg'].forEach(s=>q(s).oninput=paint);
+  ['#n','#am','#tg'].forEach(s=>q(s).oninput=paint);stepper(q('#n'),1);
   breedPick(q('#br'),()=>st.sp[0]);groupChips(q('#gp'),st);payerPick(q('#py'),st,true);paint();
   q('#sv').onclick=async()=>{
     const er=q('#er');er.textContent='';

@@ -2,18 +2,19 @@ import { enter } from './live.js';
 import { svgOf } from './icons.js';
 import { headHero } from './head-hero.js';
 import { openList } from './lists.js';
-import { H, HKI, HS, aById, addDays, ageStr, alabel, alive, chipRow, commit, dayDiff, farmSp, gestOf, gname, lastWeights, mkSheet, nDay, nid, openWean, pregOf, spArt, spOf, targetLabel, today, val, weanLeft } from './herd-core.js';
+import { H, HKI, HS, aById, weanDate, addDays, ageStr, alabel, alive, chipRow, commit, dayDiff, farmSp, gestOf, gname, lastWeights, mkSheet, nDay, nid, openWean, pregOf, spArt, spOf, targetLabel, today, val, weanLeft } from './herd-core.js';
 import { closeSheet, nextSheet, showSheet } from './sheets.js';
-import { S, el, fmt, nHd, toast, why, ask, notice } from './partners.js';
+import { DAYS, MON, S, el, fmt, nHd, toast, why, ask, notice } from './partners.js';
 import { openVacc, vAlerts } from './vaccines.js';
 import { headField, heldBy, heldTxt, listField } from './lists.js';
 import { needXlsx } from './export.js';
 import { rise } from './motion.js';
-import { HCATS, ageClass, amon, births, donut, dstr, openBell, openCat, openCat2, renderHerd, setSec, shrink, tcol } from './herd-ui.js';
+import { HCATS, HJ, ageClass, amon, births, donut, dstr, hjf, openBell, openCat, openCat2, renderHerd, setSec, shrink, tcol } from './herd-ui.js';
 import { doneHealth, openAnimal, openHealth, openItem, openSick, openWeights, summaryReport } from './herd-ops.js';
 import { colorChips, feedItems, feedLow, feedQty, openFeedItem } from './herd-extra.js';
 import { saveFile } from './finance-view.js';
 import { fnm } from './firebase.js';
+import { ringPlay, weekStrip } from './flair.js';
 
 /* ================= التقريع ← الدافع ← الولادة ================= */
 // حالات سجل التقريع المحفوظة: مقرعة، حامل (= دافع)، ولدت، لم تحمل (= غير دافع)، أجهضت
@@ -160,9 +161,9 @@ export function statCards(){
   const y0=addDays(today(),-365),dd=H.an.filter(a=>F(a)&&a.status==='نافق'&&(a.endAt||'')>=y0),dk=kids.filter(a=>a.status==='نافق').length,tot=al.length+dd.length;
   card('🥀','النفوق',row('آخر 12 شهرًا',dd.length),row('النسبة',tot?(dd.length/tot*100).toFixed(1)+' ٪':'0 ٪'),row('المواليد',kids.length),row('نفوق المواليد',dk+(kids.length?' ('+(dk/kids.length*100).toFixed(1)+' ٪)':'')));
   const ab=H.br.filter(b=>b.status==='أجهضت'&&(!aById(b.femaleId)||F(aById(b.femaleId)))).length;
-  const c5=card('🍼','الولادات',lg(row('عدد الولادات',bs.length),'var(--acc)'),lg(row('عدد الإجهاض',ab),'#c4783a'));c5.querySelector('.srs').append(donut([['var(--acc)',bs.length],['#c4783a',ab]]));
+  const c5=card('🍼','الولادات',lg(row('عدد الولادات',bs.length),'var(--acc)'),lg(row('عدد الإجهاض',ab),'#c4783a'));c5.querySelector('.srs').append(donut([['var(--acc)',bs.length],['#c4783a',ab]],bs.length+ab));
   const km=kids.filter(a=>a.sex==='ذكر').length,kf=kids.filter(a=>a.sex==='أنثى').length;
-  const c6=card('🐑','المواليد',lg(row('الإناث',kf),'#9dc209'),lg(row('الذكور',km),'#c4783a'));c6.querySelector('.srs').append(donut([['#9dc209',kf],['#c4783a',km]]));
+  const c6=card('🐑','المواليد',lg(row('الإناث',kf),'#9dc209'),lg(row('الذكور',km),'#c4783a'));c6.querySelector('.srs').append(donut([['#9dc209',kf],['#c4783a',km]],kf+km));
   const tb={};al.forEach(a=>{const k=a.breed||'غير محدد';(tb[k]=tb[k]||{m:0,f:0})[a.sex==='ذكر'?'m':'f']++});
   const c8=card('⚥','التصنيف');const tbl=el('div','tbl');tbl.append(el('span'),el('span',null,'ذكور'),el('span',null,'إناث'));Object.entries(tb).forEach(([k,x])=>tbl.append(el('span','bn',k),el('span','cl',String(x.m)),el('span','cl',String(x.f))));c8.append(tbl);
   return cards;
@@ -182,7 +183,7 @@ export function homePage(){
   const car=el('div','hcar'),cs=statCards();
   const trk=el('div','hctr');cs.forEach(c=>trk.append(c));car.append(trk);
   const dots=el('div','dots');let ci=0;
-  const fitH=()=>{cs.forEach(c=>c.style.height='');const m=Math.max(0,...cs.map(c=>c.offsetHeight));if(m){cs.forEach(c=>c.style.height=m+'px');car.style.height=m+'px'}};const goC=(i,anim=true)=>{ci=Math.max(0,Math.min(cs.length-1,i));trk.style.transition=anim?'':'none';trk.style.transform='translateX('+(ci*100)+'%)';if(!anim)fitH();[...dots.children].forEach((d,j)=>d.className=j===ci?'on':'')};
+  const fitH=()=>{cs.forEach(c=>c.style.height='');const m=Math.max(0,...cs.map(c=>c.offsetHeight));if(m){cs.forEach(c=>c.style.height=m+'px');car.style.height=m+'px'}};const goC=(i,anim=true)=>{const was=ci;ci=Math.max(0,Math.min(cs.length-1,i));trk.style.transition=anim?'':'none';trk.style.transform='translateX('+(ci*100)+'%)';if(!anim)fitH();if(anim&&cs[ci]&&ci!==was)ringPlay(cs[ci],120);[...dots.children].forEach((d,j)=>d.className=j===ci?'on':'')};
   cs.forEach((_,i)=>{const d=el('i',i?'':'on');d.onclick=()=>goC(i);dots.append(d)});
   {let x0=0,y0=0,dx=0,drag=null;
    car.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;drag=null},{passive:true});
@@ -191,6 +192,7 @@ export function homePage(){
    car.addEventListener('touchcancel',()=>{if(drag)goC(ci);drag=null},{passive:true});
    requestAnimationFrame(()=>requestAnimationFrame(()=>goC(0,false)));addEventListener('resize',()=>car.isConnected&&goC(ci,false))}
   wrap.append(car,dots);v.append(wrap);
+  v.append(homeWeek());
   {const sb=el('button','bigbtn','🔎 البحث الذكي: اكتب رقم الرأس لعرض ملفه كاملًا');sb.type='button';sb.onclick=()=>openCat2('ss');v.append(sb)}
   const s=el('div','hsch');const si=document.createElement('input');si.type='search';si.placeholder='ابحث برقم أو كلمة دلالية';si.setAttribute('enterkeyhint','search');const sb=el('button','hsgo');sb.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';sb.type='button';sb.setAttribute('aria-label','بحث');const go=()=>{HS.q=si.value.trim();setSec('flock')};sb.onclick=go;si.onkeydown=e=>{if(e.key==='Enter')go()};s.append(sb,si);v.append(s);
   // المربعات ثلاث مجموعات، وأي مربع جديد ما له مجموعة يطلع في السجلات
@@ -203,6 +205,19 @@ export function homePage(){
     bn.onclick=()=>al.length>1?openBell():alertRow(a).click();v.prepend(bn)}
   return v;
 }
+
+/* ================= شريط هذا الأسبوع في الرئيسية =================
+   الأيام من الأحد إلى السبت، والنقطة تحت اليوم الذي فيه موعد: تطعيم أو علاج قادم، ولادة متوقعة، فطام. عرض فقط */
+const WSH=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+export function weekEvents(a,b){const ev={},put=(d,x)=>{if(d&&d>=a&&d<=b)(ev[d]=ev[d]||[]).push(x)};
+  H.he.forEach(h=>{if(h.next&&!h.nextDone)put(h.next,h.name||h.kind||'موعد')});
+  H.br.forEach(r=>{if(r.status!=='حامل')return;const f=aById(r.femaleId);if(f&&f.status!=='موجود')return;put(r.expected,'ولادة متوقعة: '+alabel(f))});
+  alive().forEach(x=>{if(weanLeft(x)!==null)put(weanDate(x),'فطام: '+alabel(x))});
+  return ev}
+export function homeWeek(){const t=today(),[y,m,d]=t.split('-').map(Number),wd=new Date(y,m-1,d).getDay(),a=addDays(t,-wd),b=addDays(a,6),ev=weekEvents(a,b);
+  const days=WSH.map((n,i)=>{const x=addDays(a,i);return {d:x,n,today:x===t,x:HJ()?String(+hjf(x,{day:'numeric'}).replace(/\D/g,'')):String(+x.slice(8)),full:(x===t?'اليوم، ':'')+DAYS[i]+' '+dstr(x),ev:ev[x]||[]}});
+  const ttl=HJ()?hjf(t,{month:'long',year:'numeric'}):MON[m-1]+' '+y;
+  return weekStrip('هذا الأسبوع، '+ttl,days,wd,()=>openBell())}
 
 /* ================= بطاقة الرأس ================= */
 // شعار الوسم: شكل وسم الأذن ومكتوب عليه الرقم

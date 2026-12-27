@@ -1,4 +1,5 @@
 import { anim, calm } from './motion.js';
+import { ringPlay, sparkPlay } from './flair.js';
 
 const __fx=[];
 /* ================= الحركة داخل الصفحة =================
@@ -24,6 +25,7 @@ export function enter(root,wait=0){if(!root||calm())return;const all=pieces(root
   let k=0;ps.forEach(([p,t])=>{const at=wait+t;
     [p,...p.querySelectorAll('b,strong,bdi,span,.bv')].forEach(n=>{if(k<14&&!n.children.length&&NUM.test(n.textContent)&&!n.closest('.gtag,.etag,.fab')&&parseFloat(getComputedStyle(n).fontSize)>=20){k++;roll(n,at+80)}});
     [p,...p.querySelectorAll('.fill,.sbar,.split')].forEach(n=>{if(n.matches('.fill,.sbar,.split')){n.style.transformOrigin='100% 50%';anim(n,[{scale:'0 1'},{scale:'1 1'}],850,{delay:at+120,easing:SOFT,fill:'backwards'})}});
+    [p,...p.querySelectorAll('.rng,svg.spk')].forEach(n=>{if(n.matches('.rng'))ringPlay(n,at+120);else if(n.matches('svg.spk'))sparkPlay(n,at+200)});
     [p,...p.querySelectorAll('.empty.art')].forEach(n=>{const s=n.matches('.empty.art')&&n.querySelector('svg');if(s)pop(s,at+120)});})}
 export const pop=(n,wait=0,from='.2')=>calm()?null:anim(n,[{scale:from,opacity:.2},{}],560,{delay:wait,easing:SPRING,fill:'backwards'});
 // الجرس يهتز. الوسوم ثابتة
@@ -38,6 +40,8 @@ function glide(g,a,to){const p=g.getBoundingClientRect(),b=to.getBoundingClientR
 __fx.push(()=>{
   // سفاري الآيفون ما يشغّل شكل "مضغوط" إلا إذا الصفحة تسمع اللمس
   document.addEventListener('touchstart',()=>{},{passive:true});
+  // رسالة خطأ ظهرت في نموذج: هزة قصيرة تلفت النظر إليها (فكرة من مكتبات التفاعلات الدقيقة)
+  new MutationObserver(ms=>{if(calm())return;for(const m of ms){const t=m.target;if(t.nodeType===1&&t.classList.contains('err')&&t.textContent.trim()){anim(t,[{translate:'0 0'},{translate:'-7px 0'},{translate:'6px 0'},{translate:'-3px 0'},{translate:'0 0'}],380,{easing:'ease-out'});break}}}).observe(document.body,{childList:true,subtree:true});
   let was=null;
   document.addEventListener('click',e=>{was=null;if(calm())return;const b=e.target.closest&&e.target.closest('button');if(!b)return;const g=b.parentElement&&b.parentElement.matches(GRP)?b.parentElement:null;
     if(g){const o=[...g.children].find(x=>x.matches(ON));if(o&&o!==b)was={g,i:[...document.querySelectorAll(GRP)].indexOf(g),n:g.children.length,t:g.textContent,r:o.getBoundingClientRect()}}
