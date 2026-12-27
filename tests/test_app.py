@@ -1028,7 +1028,7 @@ def test_detailed_bill(app):
     ex2 = store(app, 'expenses')
     assert len(ex2) == 4 and sum(e['amount'] for e in ex2) == 4604 and {e['bill'] for e in ex2} == {ex[0]['bill']}
     # الحذف يشيل البنود كلها
-    app.evaluate("(b)=>openBillActions(b)", ex[0]['bill']); app.wait_for_timeout(300)
+    app.evaluate("(b)=>{openBillActions(b)}", ex[0]['bill']); app.wait_for_timeout(300)
     _row(app, 'حذف'); app.wait_for_timeout(200); app.click('.dlgy'); app.wait_for_timeout(300)
     assert store(app, 'expenses') == []
 
