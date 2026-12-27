@@ -992,3 +992,56 @@ def test_group_page_filter(app):
     assert app.evaluate("()=>cfApply(H.an,{sex:'all',ord:'tag',adh:'all',wean:'yes'}).map(a=>a.tag)") == ['9']
     app.locator('#hView .cfb').click(); app.wait_for_timeout(300); app.click('#cfRs'); app.wait_for_timeout(300)
     assert tags() == ['3', '4', '9']
+
+def test_detailed_bill(app):
+    """عملية مفصلة: فاتورة وحدة فيها كم بند، كل بند مصروف بتصنيفه، وتطلع سطر واحد في القائمة"""
+    app.evaluate("()=>{setSec('fin');S.tab='exp';render();openForm('exp')}"); app.wait_for_timeout(400)
+    app.click('#sheet #billb'); app.wait_for_timeout(450)
+    assert app.inner_text('#sheet .shh h3') == 'عملية مفصلة'
+    assert app.evaluate("()=>!document.querySelector('#sheet').dataset.full")   # نافذة من تحت، مو صفحة جديدة
+    app.click('#sheet #bwF'); _row(app, 'ناصر'); app.click('.lsw:not(.bye) .save'); app.wait_for_timeout(200)
+    app.click('#sheet #bpx'); app.fill('#sheet #bpt', '1100 راتب\n2340 مكعب\n٥٠٠ واصل علف من ابو زيد\n564 تمر'); app.click('#sheet #bpg')
+    assert app.locator('#sheet .bln').count() == 4 and '4,504' in app.inner_text('#sheet #btot')
+    # بند فيه بيان بدون مبلغ ما ينحفظ
+    app.click('#sheet #bad'); app.locator('#sheet .bln').last.locator('input').first.fill('ماء')
+    app.click('#sheet #bsv'); app.wait_for_timeout(200)
+    assert 'بند 5' in app.inner_text('#sheet #ber') and store(app, 'expenses') == []
+    app.locator('#sheet .bln').last.locator('.medx').click()
+    app.click('#sheet #bsv'); app.wait_for_timeout(400)
+    ex = store(app, 'expenses')
+    assert len(ex) == 4 and sum(e['amount'] for e in ex) == 4504 and len({e['bill'] for e in ex}) == 1
+    assert {e['payer'] for e in ex} == {'p1'} and not any('grp' in e for e in ex)
+    cat = {e['desc']: e['category'] for e in ex}
+    assert cat['راتب'] == 'رواتب' and cat['مكعب'] == 'أعلاف' and cat['واصل علف من ابو زيد'] == 'أعلاف' and cat['تمر'] == 'أخرى'
+    # المجاميع ما تتكرر، والقائمة فيها سطر واحد
+    assert app.evaluate("()=>calc().te") == 4504 and app.evaluate("()=>summaryData().cat['رواتب'].p1") == 1100
+    app.evaluate("()=>{S.tab='exp';render()}"); app.wait_for_timeout(300)
+    assert app.locator('#view .rows .row').count() == 1
+    t = app.inner_text('#view .cntl'); assert 'عملية وحدة' in t and '4,504' in t
+    assert '4 بنود' in app.inner_text('#view .rows .row')
+    app.locator('#view .rows .main').first.click(); app.wait_for_timeout(400)
+    assert app.locator('#sheet .bitems .dr').count() == 4 and '4,504' in app.inner_text('#sheet .dhead')
+    # التعديل يكتب الفاتورة من جديد بنفس الرقم وبدون بقايا
+    app.locator('#sheet .bigbtn', has_text='تعديل').click(); app.wait_for_timeout(450)
+    assert app.locator('#sheet .bln').count() == 4
+    app.locator('#sheet .bln').first.locator('input').nth(1).fill('1200'); app.click('#sheet #bsv'); app.wait_for_timeout(400)
+    ex2 = store(app, 'expenses')
+    assert len(ex2) == 4 and sum(e['amount'] for e in ex2) == 4604 and {e['bill'] for e in ex2} == {ex[0]['bill']}
+    # الحذف يشيل البنود كلها
+    app.evaluate("(b)=>openBillActions(b)", ex[0]['bill']); app.wait_for_timeout(300)
+    _row(app, 'حذف'); app.wait_for_timeout(200); app.click('.dlgy'); app.wait_for_timeout(300)
+    assert store(app, 'expenses') == []
+
+def test_detailed_bill_two_partners(app):
+    """البند اللي دفعه الشريكين يتقسم حسب الحصص، وكل بند دفعة مشتركة لحاله"""
+    app.evaluate("()=>openBill()"); app.wait_for_timeout(400)
+    app.click('#sheet #bwF'); _row(app, 'ناصر'); _row(app, 'عبدالعزيز'); app.click('.lsw:not(.bye) .save'); app.wait_for_timeout(200)
+    ls = app.locator('#sheet .bln')
+    ls.nth(0).locator('input').nth(0).fill('راتب'); ls.nth(0).locator('input').nth(1).fill('1000')
+    ls.nth(1).locator('input').nth(0).fill('شعير'); ls.nth(1).locator('input').nth(1).fill('300')
+    assert 'ناصر 650' in app.inner_text('#sheet #btot')
+    app.click('#sheet #bsv'); app.wait_for_timeout(400)
+    ex = store(app, 'expenses')
+    assert sorted(e['amount'] for e in ex) == [150, 150, 500, 500] and len({e['grp'] for e in ex}) == 2 and len({e['bill'] for e in ex}) == 1
+    app.evaluate("()=>{setSec('fin');S.tab='box';render()}"); app.evaluate("()=>{S.tab='sum';render()}"); app.wait_for_timeout(200)
+    assert app.evaluate("()=>calc().P.p1") == 650

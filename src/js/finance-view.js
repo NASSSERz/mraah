@@ -7,10 +7,24 @@ import { H, emptyArt, ymd } from './herd-core.js';
 import { crLeft, creditView } from './credits.js';
 import { fc, fnm, fs } from './firebase.js';
 import { doExcel, pdfPicker } from './export.js';
+import { openBillActions, openBillView } from './forms.js';
 
 const __fx = [];
 /* ---- rows ---- */
+// سجلات العملية المفصلة (bill) تطلع سطر واحد بمجموعها. get يطلع السجل من العنصر، وwrap يرجّع العنصر المجمّع
+export function bundle(arr,get=x=>x,wrap=b=>b){const m=new Map(),out=[];arr.forEach(it=>{const e=get(it);if(!e||!e.bill){out.push(it);return}let b=m.get(e.bill);
+  if(!b){b={id:'bill:'+e.bill,bill:e.bill,isBill:true,date:e.date,desc:e.billDesc||'',amount:0,payers:[],lns:new Set(),createdAt:e.createdAt};m.set(e.bill,b);out.push(wrap(b,it))}
+  b.amount+=+e.amount||0;if(!b.payers.includes(e.payer))b.payers.push(e.payer);b.lns.add(e.ln||0)});return out}
+const nLn=n=>n===1?'بند واحد':n===2?'بندين':n<11?n+' بنود':n+' بند';
+function billRow(b,signed,inBox){
+  const r=el('div','row bill'+(seen&&!seen.has(b.id)?' fresh':''));r.append(el('div','ic','🧾'));
+  const main=el('button','main');main.type='button';main.append(el('div','d',b.desc||'عملية مفصلة'));
+  const m=el('div','m',dstr(b.date)+'، '+nLn(b.lns.size));if(signed)m.prepend(el('span','tag X','شراء'));m.append(el('span','tag mu','مفصلة'));
+  if(!inBox)b.payers.forEach(p=>m.append(el('span','tag '+cls(p),pn(p))));main.append(m);main.onclick=()=>openBillView(b.bill);
+  r.append(main,el('div','a','−'+fmt(b.amount)));
+  const d=el('button','dots');d.type='button';d.setAttribute('aria-label','خيارات');d.innerHTML=IC.dots;d.onclick=ev=>{ev.stopPropagation();openBillActions(b.bill)};r.append(d);return r}
 export function row(e,type,signed,inBox){
+  if(e.isBill)return billRow(e,signed,inBox);
   const r=el('div','row'+(seen&&!seen.has(e.id)?' fresh':''));
   r.append(el('div','ic',type==='inc'?'💰':type==='wd'?'💸':(CICON[e.category]||'🧾')));
   const main=el('button','main');main.type='button';
@@ -46,6 +60,7 @@ export function list(type){
   }
   if(!S.loaded[type]){v.append(el('div','empty','جارٍ التحميل…'));return v}
   if(!arr.length){v.append(type==='exp'?emptyArt('sack','ما فيه مصروفات','اضغط + وسجّل أول مصروف: علف، علاج، أو راتب.'):emptyArt('hay','ما فيه مبيعات','لما تبيع، سجّل المبلغ ويدخل الصندوق.'));return v}
+  if(type==='exp')arr=bundle(arr);
   v.append(cnt(nOp(arr.length),arr.reduce((s,e)=>s+(+e.amount||0),0)),rows(arr,e=>row(e,type),type));return v;
 }
 
@@ -64,8 +79,8 @@ export function summaryData(){
 export function monthOps(k){
   const v=el('div'),inM=e=>(e.date||'').slice(0,7)===k;
   const ex=S.exp.filter(inM),inc=S.inc.filter(inM),sm=a=>a.reduce((s,e)=>s+(+e.amount||0),0);
-  v.append(el('div','grp',`مصروفات ${fmt(sm(ex))}، مبيعات ${fmt(sm(inc))}، ${nOp(ex.length+inc.length)}`));
-  const all=[...ex.map(e=>({e,type:'exp'})),...inc.map(e=>({e,type:'inc'}))].sort((x,y)=>newer(x.e,y.e));
+  v.append(el('div','grp',`مصروفات ${fmt(sm(ex))}، مبيعات ${fmt(sm(inc))}، ${nOp(bundle(ex).length+inc.length)}`));
+  const all=bundle([...ex.map(e=>({e,type:'exp'})),...inc.map(e=>({e,type:'inc'}))].sort((x,y)=>newer(x.e,y.e)),x=>x.e,(b,x)=>({e:b,type:x.type}));
   if(!all.length)v.append(el('div','empty','ما فيه عمليات في هذا الشهر.'));
   if(all.length)v.append(rows(all,({e,type})=>row(e,type,true),'m:'+k));return v;
 }
@@ -136,9 +151,10 @@ export function boxView(){
   card.append(g);v.append(card);
   {const ch=el('div','chips');[['all','الكل'],['inc','مبيعات'],['exp','مصروفات'],['wd','سحوبات']].forEach(([k,t])=>{const b=el('button','chip',t);b.type='button';b.setAttribute('aria-pressed',String((S.bflt||'all')===k));b.onclick=()=>{S.bflt=k;render()};ch.append(b)});v.append(ch)}
   const all=[...S.inc.map(e=>({e,type:'inc'})),...S.exp.filter(e=>e.payer===BOX).map(e=>({e,type:'exp'})),...S.wd.map(e=>({e,type:'wd'}))].filter(x=>(S.bflt||'all')==='all'||x.type===S.bflt).sort((x,y)=>newer(x.e,y.e));
+  const allB=bundle(all,x=>x.e,(b,x)=>({e:b,type:x.type}));
   if(!(S.loaded.exp&&S.loaded.inc&&S.loaded.wd))v.append(el('div','empty','جارٍ التحميل…'));
   else if(!all.length)v.append(emptyArt('trough','الصندوق فاضي','المبيعات تدخل هنا، والسحوبات تطلع منه.'));
-  else{v.append(el('div','grp',nMov(all.length)));v.append(rows(all,({e,type})=>row(e,type,true,true),'box'))}
+  else{v.append(el('div','grp',nMov(allB.length)));v.append(rows(allB,({e,type})=>row(e,type,true,true),'box'))}
   return v;
 }
 // العمليات اللي انرسمت قبل: الجديدة بس تلمع لحظة. ومع خروجك من الحساب ترجع من الصفر
@@ -153,7 +169,7 @@ export function render(){
   const vw=S.tab==='sum'?summary():S.tab==='box'?boxView():S.tab==='cr'?creditView():list(S.tab);
   if(S.tab==='sum')vw.append(backupCard('export'));
   $('#view').replaceChildren(vw);
-  if(S.loaded.exp&&S.loaded.inc&&S.loaded.wd)seen=new Set([S.exp,S.inc,S.wd].flatMap(a=>a.map(e=>e.id)));
+  if(S.loaded.exp&&S.loaded.inc&&S.loaded.wd)seen=new Set([S.exp,S.inc,S.wd].flatMap(a=>a.flatMap(e=>e.bill?[e.id,'bill:'+e.bill]:[e.id])));
   if(typeof renderHerd==='function')renderHerd();
 }
 // يرجع false إذا المستخدم ألغى المشاركة (مو خطأ، فما نطلع له رسالة)
