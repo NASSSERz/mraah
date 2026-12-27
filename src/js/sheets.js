@@ -1,5 +1,5 @@
 import { enter } from './live.js';
-import { $, BOXN, CICON, COL, IC, S, db, el, fmt, pn, store, toast, why, ask, notice } from './partners.js';
+import { $, BOXN, CICON, COL, IC, S, WDN, db, el, fmt, pl, pn, solo, store, toast, why, ask, notice } from './partners.js';
 import { openAnimalPage } from './herd-features.js';
 import { dfull, dstr, leaveCat, setSec } from './herd-ui.js';
 import { openForm } from './forms.js';
@@ -93,9 +93,9 @@ export function head(t){const h=el('div','shh');h.append(el('h3',null,t));const 
 export function openDetail(e,type){
   const f=el('div');f.append(head('تفاصيل العملية'));
   const hd=el('div','dhead');
-  hd.append(el('div','dic',type==='inc'?'💰':type==='wd'?'💸':(CICON[e.category]||'🧾')),el('div','dam',(type==='inc'?'+':'−')+fmt(+e.amount||0)),el('div','dty',type==='inc'?'بيع':type==='wd'?'سحب من الصندوق':'شراء'));f.append(hd);
+  hd.append(el('div','dic',type==='inc'?'💰':type==='wd'?'💸':(CICON[e.category]||'🧾')),el('div','dam',(type==='inc'?'+':'−')+fmt(+e.amount||0)),el('div','dty',type==='inc'?'بيع':type==='wd'?(solo()?WDN:'سحب من الصندوق'):'شراء'));f.append(hd);
   const L=el('div','dl'),add=(k,v)=>{if(!v)return;const r=el('div','dr');r.append(el('span','dk',k),el('span','dv',v));L.append(r)};
-  add('التفاصيل',e.desc||'—');add('التاريخ',dfull(e.date));if(type!=='inc')add(type==='wd'?'سحبه':'دفعه',pn(e.payer));else add('تدخل إلى',BOXN);if(type==='exp')add('التصنيف',e.category);
+  add('التفاصيل',e.desc||'—');add('التاريخ',dfull(e.date));if(type==='exp'&&solo())add('الدفع',pl(e.payer));else if(type!=='inc'&&!(type==='wd'&&solo()))add(type==='wd'?'سحبه':'دفعه',pn(e.payer));else add('تدخل إلى',BOXN);if(type==='exp')add('التصنيف',e.category);
   const mates=e.grp?S[type].filter(x=>x.grp===e.grp&&x.id!==e.id):[];
   if(mates.length)add('دفعة مشتركة',mates.map(x=>pn(x.payer)+' '+fmt(+x.amount||0)).join('، '));
   f.append(L);

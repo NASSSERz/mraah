@@ -1014,3 +1014,8 @@ select{max-width:100%}
 .btot .hint{margin:6px 0 0}
 .bitems{margin-top:10px}.bitems .dk{display:flex;flex-direction:column;gap:2px}.bitems .dk b{color:var(--ink,inherit);font-weight:600}.bitems .dk small{font-size:calc(12px*var(--fs,1))}
 #bpt{width:100%;min-height:96px;font:inherit}
+/* بطاقة الصافي: سطر كامل تحت الأرقام الثلاثة */
+.tile.tnet{grid-column:1/-1}
+:root:not(#z):not(#zz) #fin .tile.tnet{border-inline-start:0!important;border-top:1px solid var(--line)!important;margin-top:12px!important;padding-top:12px!important}
+.tile.tnet.pos .tv{color:var(--acc)}.tile.tnet.neg .tv{color:var(--bad)}
+.pc3.pc2{grid-template-columns:repeat(2,1fr)}

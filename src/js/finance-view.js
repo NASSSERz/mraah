@@ -1,5 +1,5 @@
 import { enter, roll } from './live.js';
-import { $, BOX, BOXALIAS, CATS, CICON, IC, MEM, MON, S, WHO, calc, ck, cls, el, fmt, nMov, nOp, newer, pn, renderDash, sh, sorted, zero, ask } from './partners.js';
+import { $, BOX, BOXALIAS, CATS, CICON, IC, MEM, MON, S, WHO, calc, ck, cls, el, fmt, nMov, nOp, newer, pn, renderDash, sh, sorted, zero, ask, pl, solo, WDN } from './partners.js';
 import { dstr, renderHerd } from './herd-ui.js';
 import { rise } from './motion.js';
 import { openActions, openDetail, sheet } from './sheets.js';
@@ -20,7 +20,7 @@ function billRow(b,signed,inBox){
   const r=el('div','row bill'+(seen&&!seen.has(b.id)?' fresh':''));r.append(el('div','ic','🧾'));
   const main=el('button','main');main.type='button';main.append(el('div','d',b.desc||'عملية مفصلة'));
   const m=el('div','m',dstr(b.date)+'، '+nLn(b.lns.size));if(signed)m.prepend(el('span','tag X','شراء'));m.append(el('span','tag mu','مفصلة'));
-  if(!inBox)b.payers.forEach(p=>m.append(el('span','tag '+cls(p),pn(p))));main.append(m);main.onclick=()=>openBillView(b.bill);
+  if(!inBox)b.payers.forEach(p=>m.append(el('span','tag '+cls(p),pl(p))));main.append(m);main.onclick=()=>openBillView(b.bill);
   r.append(main,el('div','a','−'+fmt(b.amount)));
   const d=el('button','dots');d.type='button';d.setAttribute('aria-label','خيارات');d.innerHTML=IC.dots;d.onclick=ev=>{ev.stopPropagation();openBillActions(b.bill)};r.append(d);return r}
 export function row(e,type,signed,inBox){
@@ -28,10 +28,10 @@ export function row(e,type,signed,inBox){
   const r=el('div','row'+(seen&&!seen.has(e.id)?' fresh':''));
   r.append(el('div','ic',type==='inc'?'💰':type==='wd'?'💸':(CICON[e.category]||'🧾')));
   const main=el('button','main');main.type='button';
-  main.append(el('div','d',e.desc||(type==='inc'?'بيع':type==='wd'?'سحب من الصندوق':(e.category||'مصروف'))));
+  main.append(el('div','d',e.desc||(type==='inc'?'بيع':type==='wd'?(solo()?WDN:'سحب من الصندوق'):(e.category||'مصروف'))));
   const m=el('div','m',dstr(e.date)+(type==='exp'&&e.category?'، '+e.category:''));
-  if(signed)m.prepend(el('span','tag '+(type==='exp'?'X':type==='inc'?'I':'B'),type==='exp'?'شراء':type==='inc'?'بيع':'سحب'));
-  if(type!=='inc'&&!(inBox&&type==='exp'))m.append(el('span','tag '+cls(e.payer),pn(e.payer)));if(e.src==='herd')m.append(el('span','tag mu','🐑 حلال'));main.append(m);
+  if(signed)m.prepend(el('span','tag '+(type==='exp'?'X':type==='inc'?'I':'B'),type==='exp'?'شراء':type==='inc'?'بيع':solo()?'لجيبي':'سحب'));
+  if(type!=='inc'&&!(inBox&&type==='exp')&&!(type==='wd'&&solo()))m.append(el('span','tag '+cls(e.payer),type==='exp'?pl(e.payer):pn(e.payer)));if(e.src==='herd')m.append(el('span','tag mu','🐑 حلال'));main.append(m);
   main.onclick=()=>openDetail(e,type);
   const sign=type==='inc'?'+':'−';
   r.append(main,el('div','a'+(type==='inc'?' in':''),sign+fmt(+e.amount||0)));
@@ -55,7 +55,7 @@ export function list(type){
   const v=el('div');let arr=sorted(S[type]);
   if(type==='exp'){
     const ch=el('div','chips');
-    [['all','الكل'],...WHO().map(k=>[k,pn(k)])].forEach(([k,t])=>{const c=el('button','chip',t);c.type='button';c.setAttribute('aria-pressed',S.flt===k);c.onclick=()=>{S.flt=k;render()};ch.append(c)});
+    [['all','الكل'],...WHO().map(k=>[k,pl(k)])].forEach(([k,t])=>{const c=el('button','chip',t);c.type='button';c.setAttribute('aria-pressed',S.flt===k);c.onclick=()=>{S.flt=k;render()};ch.append(c)});
     v.append(ch);if(S.flt!=='all')arr=arr.filter(e=>e.payer===S.flt);
   }
   if(!S.loaded[type]){v.append(el('div','empty','جارٍ التحميل…'));return v}
@@ -96,7 +96,10 @@ export function summary(){
   const v=el('div'),c=calc(),{cat,mon}=summaryData();
   let card=sec('نظرة عامة');
   const g=el('div','pc3');
-  WHO().forEach(n=>{const d='d'+ck(n);
+  if(solo()){g.classList.add('pc2');const me=MEM[0].id,box=(t,ls)=>{const p=el('div','pc'),h=el('div','pn');h.append(el('b','dt d'+ck(t===BOX?BOX:me)),t===BOX?'الصندوق':'جيبي');p.append(h);ls.forEach(([l,x])=>{const r=el('div','pl');r.append(el('span',null,l),el('strong',null,fmt(x)));p.append(r)});g.append(p)};
+    box(me,[['حطيت من جيبي',c.P[me]||0],['أخذت لجيبي',c.W[me]||0]]);
+    box(BOX,[['فيه الحين',c.box],['دخله من المبيعات',c.R[BOX]],['طلع منه',c.P[BOX]+c.wt]])}
+  else WHO().forEach(n=>{const d='d'+ck(n);
     const p=el('div','pc'),h=el('div','pn');h.append(el('b','dt '+d),pn(n));p.append(h);
     const l1=el('div','pl');l1.append(el('span',null,n===BOX?'مدفوعات':'دفع'),el('strong',null,fmt(n===BOX?c.P[n]+c.wt:c.P[n])));
     const l2=el('div','pl');l2.append(el('span',null,n===BOX?'مبيعات':'سحب'),el('strong',null,fmt(n===BOX?c.R[n]:c.W[n])));
@@ -147,13 +150,13 @@ export function summary(){
 }
 export function boxView(){
   const v=el('div'),c=calc(),card=sec('حركة الصندوق','الرصيد '+fmt(c.box)),g=el('div','pc3');
-  [['مبيعات','+'+fmt(c.R[BOX]),'k-in'],['مصروفات','−'+fmt(c.P[BOX]),'k-out'],['سحوبات','−'+fmt(c.wt),'k-wd']].forEach(([l,x,k])=>{const p=el('div','pc '+k);p.append(el('div','tl',l),el('div','bv',x));g.append(p)});
+  [['مبيعات','+'+fmt(c.R[BOX]),'k-in'],['مصروفات','−'+fmt(c.P[BOX]),'k-out'],[solo()?'لجيبي':'سحوبات','−'+fmt(c.wt),'k-wd']].forEach(([l,x,k])=>{const p=el('div','pc '+k);p.append(el('div','tl',l),el('div','bv',x));g.append(p)});
   card.append(g);v.append(card);
-  {const ch=el('div','chips');[['all','الكل'],['inc','مبيعات'],['exp','مصروفات'],['wd','سحوبات']].forEach(([k,t])=>{const b=el('button','chip',t);b.type='button';b.setAttribute('aria-pressed',String((S.bflt||'all')===k));b.onclick=()=>{S.bflt=k;render()};ch.append(b)});v.append(ch)}
+  {const ch=el('div','chips');[['all','الكل'],['inc','مبيعات'],['exp','مصروفات'],['wd',solo()?'لجيبي':'سحوبات']].forEach(([k,t])=>{const b=el('button','chip',t);b.type='button';b.setAttribute('aria-pressed',String((S.bflt||'all')===k));b.onclick=()=>{S.bflt=k;render()};ch.append(b)});v.append(ch)}
   const all=[...S.inc.map(e=>({e,type:'inc'})),...S.exp.filter(e=>e.payer===BOX).map(e=>({e,type:'exp'})),...S.wd.map(e=>({e,type:'wd'}))].filter(x=>(S.bflt||'all')==='all'||x.type===S.bflt).sort((x,y)=>newer(x.e,y.e));
   const allB=bundle(all,x=>x.e,(b,x)=>({e:b,type:x.type}));
   if(!(S.loaded.exp&&S.loaded.inc&&S.loaded.wd))v.append(el('div','empty','جارٍ التحميل…'));
-  else if(!all.length)v.append(emptyArt('trough','الصندوق فاضي','المبيعات تدخل هنا، والسحوبات تطلع منه.'));
+  else if(!all.length)v.append(emptyArt('trough','الصندوق فاضي',solo()?'المبيعات تدخل هنا، واللي تاخذه لجيبك يطلع منه.':'المبيعات تدخل هنا، والسحوبات تطلع منه.'));
   else{v.append(el('div','grp',nMov(allB.length)));v.append(rows(allB,({e,type})=>row(e,type,true,true),'box'))}
   return v;
 }

@@ -1,4 +1,4 @@
-import { $, BOX, CATS, COL, IC, MEM, PIDS, S, WHO, bg, calc, db, el, fmt, form, isPhone, num, pn, set_form, splitAmt, store, toast, why, ask, notice } from './partners.js';
+import { $, BOX, CATS, COL, IC, MEM, PIDS, S, WHO, bg, calc, db, el, fmt, form, isPhone, num, pn, set_form, splitAmt, store, toast, why, ask, notice, solo, pl, payQ, WDN } from './partners.js';
 import { closeSheet, head, nextSheet, rowize, showSheet } from './sheets.js';
 import { commit, ymd } from './herd-core.js';
 import { fc } from './firebase.js';
@@ -31,20 +31,21 @@ export function openForm(type,e){
   q('#kindrow').querySelectorAll('button').forEach(b=>b.onclick=()=>{form.k=b.dataset.k;const l=store('who');form.ws=form.k==='inc'?[BOX]:(WHO().includes(l)?[l]:[]);paint()});
   q('#amt').oninput=paint;
   // مين دفع: أكثر من شريك مع بعض، أو الصندوق لحاله
-  const putW=pickField(q('#whoF'),async()=>{const wd=form.k==='wd',one=!!form.edit||wd,v=await openList({title:q('#whol').textContent.split('؟')[0]+'؟',items:(wd?PIDS():WHO()).map(n=>({id:n,label:pn(n),solo:n===BOX})),sel:form.ws,multi:!one});if(v===undefined)return;form.ws=one?[v]:v;paint()});
+  const putW=pickField(q('#whoF'),async()=>{const wd=form.k==='wd',one=!!form.edit||wd||solo(),v=await openList({title:q('#whol').textContent.split('؟')[0]+'؟',items:(wd?PIDS():WHO()).map(n=>({id:n,label:wd?pn(n):pl(n),solo:n===BOX})),sel:form.ws,multi:!one});if(v===undefined)return;form.ws=one?[v]:v;paint()});
   const cats=[],putC=pickField(q('#catsF'),async()=>{const v=await openList({title:'التصنيف',items:cats.map(c=>({id:c,label:c})),sel:[form.cat],search:'ابحث أو اكتب تصنيف جديد',make:t=>cats.includes(t)?[]:[{id:t,label:'أضف "'+t+'"'}]});if(v===undefined)return;form.cat=v;paint();if(v==='أخرى')q('#catx').focus()});
   function paint(){
     const exp=form.k==='exp',wd=form.k==='wd',inc=form.k==='inc';
     if(wd)form.ws=form.ws.filter(x=>x!==BOX).slice(0,1);
+    if(wd&&solo())form.ws=[MEM[0].id];
     if(inc)form.ws=[BOX];
-    q('#whol').style.display=inc?'none':'block';q('#who').style.display=inc?'none':'block';
-    q('#kindrow').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===form.k));
-    q('#whol').textContent=wd?'مين سحب من الصندوق؟':'مين دفع؟';if(!wd&&!form.edit&&MEM.length>1)q('#whol').append(el('small',null,' (تقدر تختار أكثر من شريك)'));
-    putW(form.ws.map(pn).join(' و'));q('#whoF').disabled=!!(form.edit&&grpRecs.length>1);
+    const hideW=inc||(wd&&solo());q('#whol').style.display=hideW?'none':'block';q('#who').style.display=hideW?'none':'block';
+    q('#kindrow').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.k===form.k);if(b.dataset.k==='wd')b.textContent=solo()?'لجيبي':'سحب'});
+    q('#whol').textContent=wd?'مين سحب من الصندوق؟':payQ();if(!wd&&!form.edit&&MEM.length>1)q('#whol').append(el('small',null,' (تقدر تختار أكثر من شريك)'));
+    putW(form.ws.map(wd?pn:pl).join(' و'));q('#whoF').disabled=!!(form.edit&&grpRecs.length>1);
     const a=num(q('#amt').value);
     const multi=form.ws.length>1;
     q('#aml').textContent=multi?'المبلغ الإجمالي':'المبلغ';
-    q('#ahint').textContent=multi?(a>0?'يتقسم حسب الحصص: '+splitAmt(a,form.ws).map((v,i)=>pn(form.ws[i])+' '+fmt(v)).join('، '):'اكتب المبلغ الإجمالي ويتقسم حسب حصة كل شريك'):'';
+    q('#ahint').textContent=wd&&solo()?WDN+'. يطلع من رصيد الصندوق.':multi?(a>0?'يتقسم حسب الحصص: '+splitAmt(a,form.ws).map((v,i)=>pn(form.ws[i])+' '+fmt(v)).join('، '):'اكتب المبلغ الإجمالي ويتقسم حسب حصة كل شريك'):'';
     if(form.edit){const ms=form.edit.grp?S[form.k].filter(x=>x.grp===form.edit.grp&&x.id!==form.edit.id):[];const h=[];
       if(ms.length)h.push('دفعة مشتركة: المبلغ هنا هو الإجمالي، ويتقسم من جديد حسب الحصص'+(a>0?' ('+splitAmt(a,form.ws).map((v,i)=>pn(form.ws[i])+' '+fmt(v)).join('، ')+')':'')+'.');
       if(form.edit.src==='herd')h.push('مرتبطة بقسم الحلال: تعديل المبلغ هنا ما يغيّر سعر الرأس في سجل الحلال.');
@@ -56,7 +57,7 @@ export function openForm(type,e){
   }
   q('#save').onclick=async()=>{
     const a=num(q('#amt').value),er=q('#err');
-    if(!form.ws.length){er.textContent=form.k==='wd'?'اختر مين سحب.':form.k==='exp'?'اختر مين دفع.':'اختر مين استلم.';return}
+    if(!form.ws.length){er.textContent=form.k==='wd'?'اختر مين سحب.':form.k==='exp'?(solo()?'اختر من وين دفعت.':'اختر مين دفع.'):'اختر مين استلم.';return}
     if(!(a>0)){er.textContent='اكتب المبلغ كرقم أكبر من صفر.';return}
     if(!db){er.textContent='التسجيل المشترك غير متاح في هذا العرض.';return}
     const col=COL[form.k],now=Date.now();
@@ -105,18 +106,18 @@ export function openBill(bid){
   const f=el('div','bsh');f.dataset.grouped='1';
   f.innerHTML=`<div class="shh"><h3></h3><button class="x" type="button" aria-label="إغلاق">${IC.x}</button></div>
 <div class="hint bhint">فاتورة مدفوعة فيها كم بند. الآجل سجّله عملية آجلة لحاله.</div>
-<div class="fgrp"><label id="bwl" for="bwF">مين دفع؟</label><div id="bw"><button id="bwF"></button></div></div>
+<div class="fgrp"><label id="bwl" for="bwF"></label><div id="bw"><button id="bwF"></button></div></div>
 <div class="fgrp"><label for="bdt">التاريخ</label><input id="bdt" type="date"></div>
 <div class="fgrp"><label for="bds">التفاصيل <small>(اختياري)</small></label><input id="bds" type="text" size="1" placeholder="مثال: مصاريف الأسبوع"></div>
 <div id="bls"></div><button class="medadd" id="bad" type="button">+ أضف بند</button><button class="medadd" id="bpx" type="button">لصق البنود من رسالة</button>
 <div class="fgrp" id="bpb" style="display:none"><label for="bpt">البنود سطر سطر</label><textarea id="bpt" rows="4" placeholder="1100 راتب&#10;2340 مكعب"></textarea><button class="bigbtn" id="bpg" type="button">حوّلها بنود</button></div>
 <div class="btot" id="btot" role="status"></div><div class="err" id="ber" role="alert"></div><button class="save" id="bsv" type="button">حفظ</button>`;
-  const q=x=>f.querySelector(x);q('h3').textContent=bid?'تعديل العملية المفصلة':'عملية مفصلة';q('.x').onclick=closeSheet;
+  const q=x=>f.querySelector(x);q('h3').textContent=bid?'تعديل العملية المفصلة':'عملية مفصلة';q('#bwl').textContent=payQ();q('.x').onclick=closeSheet;
   q('#bdt').value=old.length?old[0].date||'':ymd(new Date());q('#bds').value=old.length?old[0].billDesc||'':'';
-  const putW=pickField(q('#bwF'),async()=>{const v=await openList({title:'مين دفع؟',items:WHO().map(n=>({id:n,label:pn(n),solo:n===BOX})),sel:st.ws,multi:true});if(!v)return;st.ws=v;sum()});
+  const putW=pickField(q('#bwF'),async()=>{const v=await openList({title:payQ(),items:WHO().map(n=>({id:n,label:pl(n),solo:n===BOX})),sel:st.ws,multi:!solo()});if(!v)return;st.ws=Array.isArray(v)?v:[v];sum()});
   const cats=()=>{const cs=[...new Set(S.exp.map(x=>x.category).filter(x=>x&&!CATS.includes(x)&&x!=='أعلاف ورواتب'))];return [...CATS.filter(c=>c!=='أخرى'),...cs,'أخرى']};
   const sum=()=>{const t=L.reduce((s,l)=>s+(num(l.am.value)||0),0),n=L.filter(l=>num(l.am.value)>0).length,b=q('#btot');
-    putW(st.ws.map(pn).join(' و'));b.replaceChildren();const r=el('div','btr');r.append(el('span',null,'الإجمالي'+(n?' ('+(n===1?'بند واحد':n===2?'بندين':n<11?n+' بنود':n+' بند')+')':'')),el('strong',null,fmt(t)+' ريال'));b.append(r);
+    putW(st.ws.map(pl).join(' و'));b.replaceChildren();const r=el('div','btr');r.append(el('span',null,'الإجمالي'+(n?' ('+(n===1?'بند واحد':n===2?'بندين':n<11?n+' بنود':n+' بند')+')':'')),el('strong',null,fmt(t)+' ريال'));b.append(r);
     if(st.ws.length>1&&t>0)b.append(el('div','hint','كل بند يتقسم حسب الحصص: '+splitAmt(t,st.ws).map((v,i)=>pn(st.ws[i])+' '+fmt(v)).join('، ')));
     L.forEach((l,i)=>{l.w.querySelector('.brh b').textContent='بند '+(i+1);l.w.querySelector('.medx').style.display=L.length>1?'':'none'})};
   const add=(p={})=>{const x='_l'+(++k),w=el('div','fgrp brec bln');
@@ -135,7 +136,7 @@ export function openBill(bid){
     // البنود الفاضية تنشال، واللي انلصق ينضاف بعد المكتوب
     L.filter(l=>!l.ds.value.trim()&&!num(l.am.value)).forEach(l=>{L.splice(L.indexOf(l),1);l.w.remove()});ps.forEach(add);q('#bpt').value='';q('#bpb').style.display='none';q('#bpx').style.display='';sum()};
   q('#bsv').onclick=async()=>{const er=q('#ber'),sv=q('#bsv'),bad=(t,l)=>{er.textContent=t;if(l)l.w.scrollIntoView({block:'center',behavior:'smooth'})};er.textContent='';
-    if(!st.ws.length)return bad('اختر مين دفع.');
+    if(!st.ws.length)return bad((solo()?'اختر من وين دفعت.':'اختر مين دفع.'));
     const lines=[];for(const [i,l] of L.entries()){const a=num(l.am.value),d=l.ds.value.trim(),at='بند '+(i+1)+': ';
       if(!d&&!(a>0))continue;if(isPhone(l.am.value))return bad(at+'المبلغ كأنه رقم جوال.',l);if(!(a>0))return bad(at+'اكتب المبلغ.',l);lines.push({desc:d,amount:Math.round(a),category:l.cat||'أخرى'})}
     if(!lines.length)return bad('اكتب بند واحد على الأقل بمبلغه.');

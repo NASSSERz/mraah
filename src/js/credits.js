@@ -1,4 +1,4 @@
-import { BOX, CATS, S, WHO, el, fmt, num, pn, splitAmt, store, toast, why, ask } from './partners.js';
+import { BOX, CATS, S, WHO, el, fmt, num, pn, splitAmt, store, toast, why, ask, solo } from './partners.js';
 import { kv, sec } from './finance-view.js';
 import { listField } from './lists.js';
 import { H, commit, mkSheet, nid, payerList, payerPick, today, val } from './herd-core.js';
@@ -70,7 +70,7 @@ ${c.type==='pay'?'<label>مين دفع؟</label><div class="chips" id="py"></div
     if(!(am>0)){er.textContent='اكتب المبلغ.';return}if(am>left){er.textContent='المبلغ أكبر من المتبقي.';return}
     let ops=[];
     if(c.type==='recv')ops.push(['income',nid('x'),{date,desc:'تسديد من '+(c.party||'')+(c.desc?' — '+c.desc:''),amount:am,payer:BOX,createdAt:now,src:'credit',creditId:c.id}]);
-    else{if(!st.payer){er.textContent='اختر مين دفع.';return}const ps=payerList(st.payer),sp=splitAmt(am,ps),g='g'+now.toString(36);
+    else{if(!st.payer){er.textContent=(solo()?'اختر من وين دفعت.':'اختر مين دفع.');return}const ps=payerList(st.payer),sp=splitAmt(am,ps),g='g'+now.toString(36);
       ps.forEach((p,i)=>ops.push(['expenses',nid('x')+i,{date,desc:'تسديد لـ '+(c.party||'')+(c.desc?' — '+c.desc:''),amount:sp[i],payer:p,...(ps.length>1?{grp:g}:{}),category:c.cat||'أخرى',createdAt:now+i,src:'credit',creditId:c.id}]))}
     q('#sv').disabled=true;try{await commit(ops);closeSheet();toast('انحفظت الدفعة ✓')}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
   showSheet(f,true);

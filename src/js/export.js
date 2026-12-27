@@ -1,4 +1,4 @@
-import { $, BOX, DAYS, FARM, MEM, MON, PIDS, S, WHO, calc, el, fmt, nOp, pcol, pn, shareOf, stText } from './partners.js';
+import { $, BOX, DAYS, FARM, MEM, MON, PIDS, S, WHO, calc, el, fmt, nOp, pcol, pn, shareOf, stText, solo } from './partners.js';
 import { closeSheet, showSheet } from './sheets.js';
 import { monthName, saveFile, summaryData, vsum } from './finance-view.js';
 import { dstr } from './herd-ui.js';
@@ -21,7 +21,7 @@ export function tint(color){return new Promise(ok=>{const i=new Image();i.onload
 export function pdfPicker(say){
   const n=el('div');
   n.innerHTML='<div class="shh"><h3>تصدير PDF</h3><button class="x" aria-label="إغلاق" id="pdfx">✕</button></div><div style="color:var(--mute);font-size:calc(13px*var(--fs,1));margin-bottom:10px">اختر اللي تبي يطلع في الملف، تقدر تختار أكثر من واحد.</div><div id="pl"></div><button id="pgo" class="bkb" style="width:100%;margin-top:12px;background:var(--acc);color:var(--on);border:0;height:50px;font-size:calc(16px*var(--fs,1))">تصدير</button>';
-  const opts=[['sum','📊','الملخص كامل','الأرصدة وحساب الشركاء والتصنيفات والأشهر'],['inc','💰','المبيعات','سجل كل المبيعات'],...MEM.map(m=>['exp:'+m.id,'🔹','مصروفات '+m.name,'اللي دفعها من جيبه']),['exp:'+BOX,'🟡','مصروفات الصندوق','اللي انصرفت من الصندوق'],['expAll','🧾','كل المصروفات مع بعض','الشركاء والصندوق'],['wd','💸','السحوبات','سحب من الصندوق']];
+  const opts=[['sum','📊','الملخص كامل',solo()?'الأرصدة والتصنيفات والأشهر':'الأرصدة وحساب الشركاء والتصنيفات والأشهر'],['inc','💰','المبيعات','سجل كل المبيعات'],...MEM.map(m=>['exp:'+m.id,'🔹',solo()?'مصروفات من جيبي':'مصروفات '+m.name,solo()?'اللي دفعتها من جيبك':'اللي دفعها من جيبه']),['exp:'+BOX,'🟡','مصروفات الصندوق','اللي انصرفت من الصندوق'],['expAll','🧾','كل المصروفات مع بعض','الشركاء والصندوق'],['wd','💸',solo()?'اللي أخذته لجيبك':'السحوبات',solo()?'من الصندوق لجيبك':'سحب من الصندوق']];
   const pl=n.querySelector('#pl'),chk={};
   opts.forEach(([k,ic,t,d])=>{const l=document.createElement('label');l.style.cssText='display:flex;align-items:center;gap:12px;padding:11px 12px;margin-bottom:8px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer';
     l.innerHTML='<input type="checkbox" style="width:22px;height:22px;accent-color:var(--acc);flex:none"><span style="font-size:calc(22px*var(--fs,1))">'+ic+'</span><span style="flex:1;min-width:0"><b style="display:block;font-size:calc(15px*var(--fs,1))">'+esc(t)+'</b><span style="font-size:calc(12px*var(--fs,1));color:var(--mute)">'+d+'</span></span>';
@@ -45,7 +45,7 @@ export async function doPDF(say,sel){
   const num=n=>'<span style="direction:ltr;unicode-bidi:isolate;display:inline-block">'+n+'</span>';
   const rs=(w,col)=>'<img src="'+(col||sar)+'" style="height:'+w+'px;width:auto;vertical-align:middle;margin-inline-end:6px">';
   // header
-  const names={sum:'الملخص',inc:'المبيعات',expAll:'كل المصروفات',wd:'السحوبات'};WHO().forEach(p=>names['exp:'+p]=p===BOX?'مصروفات الصندوق':'مصروفات '+pn(p));
+  const names={sum:'الملخص',inc:'المبيعات',expAll:'كل المصروفات',wd:'السحوبات'};WHO().forEach(p=>names['exp:'+p]=p===BOX?'مصروفات الصندوق':solo()?'مصروفات من جيبي':'مصروفات '+pn(p));if(solo())names.wd='اللي أخذته لجيبي';
   const sub=['sum','inc','expAll',...WHO().map(p=>'exp:'+p),'wd'].filter(k=>sel.has(k)).map(k=>names[k]).join('، ');
   const cashCard='<div style="margin-top:24px;padding:20px 24px;border-radius:26px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4)"><div style="font-size:15px;opacity:.9">رصيد الصندوق</div>'+
     '<div style="display:flex;align-items:center;gap:12px;direction:ltr;justify-content:flex-end;margin:6px 0 14px"><img src="'+sarW+'" style="height:36px"><span style="font-size:56px;font-weight:700;line-height:1.1">'+fmt(c.box)+'</span></div>'+
@@ -55,7 +55,7 @@ export async function doPDF(say,sel){
   // tiles
   const SUM=sel.has('sum');
   const tile=(l,v,s)=>'<div style="flex:1;padding:14px 16px;border-radius:20px;background:#f3f6f4;border:1px solid #dbe3dd"><div style="font-size:13px;color:#5b6d63">'+l+'</div><div style="font-size:24px;font-weight:700;margin-top:4px">'+num(v)+'</div><div style="font-size:12px;color:#5b6d63;margin-top:2px">'+s+'</div></div>';
-  if(SUM)mk('<div style="display:flex;gap:12px;padding:0 40px">'+tile('المصروفات',fmt(c.te),nOp(S.exp.length))+tile('المبيعات',fmt(c.ti),nOp(S.inc.length))+tile('سحب من الصندوق',fmt(c.wt),S.wd.length+' عملية')+tile('الصافي',(c.ti-c.te<0?'−':'')+fmt(Math.abs(c.ti-c.te)),'المبيعات − المصروفات')+'</div>');
+  if(SUM)mk('<div style="display:flex;gap:12px;padding:0 40px">'+tile('المصروفات',fmt(c.te),nOp(S.exp.length))+tile('المبيعات',fmt(c.ti),nOp(S.inc.length))+tile(solo()?'أخذت لجيبي':'سحب من الصندوق',fmt(c.wt),S.wd.length+' عملية')+tile('الصافي',(c.ti-c.te<0?'−':'')+fmt(Math.abs(c.ti-c.te)),'المبيعات − المصروفات')+'</div>');
   // partners
   const ids=PIDS(),ptot=ids.reduce((s,k)=>s+c.P[k],0)||1;
   if(SUM&&ids.length>1)mk('<div style="margin:0 40px;padding:20px 22px;border-radius:22px;border:1px solid #dbe3dd"><div style="font-size:19px;font-weight:700;margin-bottom:12px">حساب الشركاء</div>'+
@@ -80,9 +80,9 @@ export async function doPDF(say,sel){
   const expRows=(a,withPayer)=>asc(a).map(e=>withPayer?[esc(dstr(e.date)),esc(e.desc||'—'),esc(e.category||'—'),esc(pn(e.payer)),'<b>'+num(fmt(+e.amount||0))+'</b>']:[esc(dstr(e.date)),esc(e.desc||'—'),esc(e.category||'—'),'<b>'+num(fmt(+e.amount||0))+'</b>']);
   const H5=['التاريخ','الوصف','التصنيف','دفع','المبلغ'],H4=['التاريخ','الوصف','التصنيف','المبلغ'];
   if(sel.has('expAll'))chunk('كل المصروفات',H5,expRows(S.exp,1),sm(S.exp));
-  WHO().forEach(who=>{if(!sel.has('exp:'+who))return;const a=S.exp.filter(e=>e.payer===who);chunk(who===BOX?'مصروفات دُفعت من الصندوق':'مصروفات '+esc(pn(who)),H4,expRows(a,0),sm(a))});
+  WHO().forEach(who=>{if(!sel.has('exp:'+who))return;const a=S.exp.filter(e=>e.payer===who);chunk(who===BOX?'مصروفات دُفعت من الصندوق':solo()?'مصروفات من جيبي':'مصروفات '+esc(pn(who)),H4,expRows(a,0),sm(a))});
   if(sel.has('inc'))chunk('المبيعات',['التاريخ','الوصف','المبلغ'],asc(S.inc).map(e=>[esc(dstr(e.date)),esc(e.desc||'بيع'),'<b>'+num(fmt(+e.amount||0))+'</b>']),sm(S.inc));
-  if(sel.has('wd'))chunk('السحوبات من الصندوق',['التاريخ','الوصف','سحب','المبلغ'],asc(S.wd).map(e=>[esc(dstr(e.date)),esc(e.desc||'سحب من الصندوق'),esc(pn(e.payer)),'<b>'+num(fmt(+e.amount||0))+'</b>']),sm(S.wd));
+  if(sel.has('wd'))chunk(solo()?'اللي أخذته من الصندوق لجيبي':'السحوبات من الصندوق',['التاريخ','الوصف','سحب','المبلغ'],asc(S.wd).map(e=>[esc(dstr(e.date)),esc(e.desc||'سحب من الصندوق'),esc(pn(e.payer)),'<b>'+num(fmt(+e.amount||0))+'</b>']),sm(S.wd));
   const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;z-index:-1';blocks.forEach(b=>host.appendChild(b));document.body.appendChild(host);
   try{
     const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:'pt',format:'a4',orientation:'p'});

@@ -1,4 +1,4 @@
-import { el, nHd, num, isPhone, toast, why } from './partners.js';
+import { el, nHd, num, isPhone, toast, why, solo } from './partners.js';
 import { H, HKINDS, addDays, commit, mkSheet, nid, payerPick, today } from './herd-core.js';
 import { closeSheet, rowize, showSheet } from './sheets.js';
 import { costOps } from './herd-ops.js';
@@ -49,7 +49,7 @@ export function openBatch(list){
     if(wh.err())return bad(wh.err());const target=wh.target(),now=Date.now(),ops=[],seen=new Set();let i=0;
     for(const r of R){const name=canon(r.kind,r.nm.value.trim()),cost=num(r.co.value)||0,date=r.dt.value||today(),at='سجل '+(i+1)+': ';
       if(!name)return bad(at+'اختر الاسم.',r);if(isPhone(r.co.value))return bad(at+'القيمة كأنها رقم جوال.',r);if(date>addDays(today(),1))return bad(at+'التاريخ ما بعد جا.',r);
-      const key=r.kind+nrm(name)+date;if(seen.has(key))return bad(at+'مكرر بنفس الاسم والتاريخ.',r);seen.add(key);if(cost>0&&!st.payer)return bad('اختر مين دفع.');
+      const key=r.kind+nrm(name)+date;if(seen.has(key))return bad(at+'مكرر بنفس الاسم والتاريخ.',r);seen.add(key);if(cost>0&&!st.payer)return bad((solo()?'اختر من وين دفعت.':'اختر مين دفع.'));
       const id=nid('h')+i,at0=now+i*10,rec={date,kind:r.kind,name,target,cost,payer:cost>0?st.payer:'',next:r.next||'',nextDone:false,note:r.nt.value.trim(),createdAt:at0,expIds:[]};
       ops.push(...costOps(rec,id,at0),['health',id,rec]);i++}
     // نفس اللقاح مرتين: التذكير يبقى على الأحدث بس

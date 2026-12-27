@@ -1,4 +1,4 @@
-import { $, FID, WHO, el, fmt, nHd, num, splitAmt, store, toast, why, ask } from './partners.js';
+import { $, FID, WHO, el, fmt, nHd, num, splitAmt, store, toast, why, ask, solo } from './partners.js';
 import { needXlsx } from './export.js';
 import { GEST, H, HS, aById, addDays, alabel, commit, emptyArt, farmSp, mkSheet, nid, pad2, payerList, payerPick, today, val, ymd } from './herd-core.js';
 import { openBr } from './herd-features.js';
@@ -181,7 +181,7 @@ ${kind==='in'?'<label for="pr">السعر الإجمالي <small>(اختيار�
     if(kind==='out'&&n>qn&&!await ask('الكمية أكثر من المتوفر ('+qn+'). تكمل؟'))return;
     const date=q('#dt').value||today(),now=Date.now(),id=nid('f'),ops=[],rec={itemId:i.id,kind,qty:n,date,note:val(f,'#nt'),createdAt:now,expIds:[]};
     if(kind==='in'){const pr=num(q('#pr').value)||0;rec.price=pr;
-      if(pr>0&&q('#fe').checked){if(!st.payer){er.textContent='اختر مين دفع.';return}
+      if(pr>0&&q('#fe').checked){if(!st.payer){er.textContent=(solo()?'اختر من وين دفعت.':'اختر مين دفع.');return}
         const ps=payerList(st.payer);ps.forEach((p,k)=>{const eid=nid('x')+k;rec.expIds.push(eid);ops.push(['expenses',eid,{date,desc:'شراء '+n+' '+(i.unit||'')+' '+i.name+(rec.note?'، '+rec.note:''),amount:splitAmt(pr,ps)[k],payer:p,...(ps.length>1?{grp:'g'+now.toString(36)+'f'}:{}),category:'أعلاف',createdAt:now+k,src:'herd',feedId:id}])})}}
     ops.push(['feedlog',id,rec]);q('#sv').disabled=true;
     try{await commit(ops);if(st.payer&&st.payer!=='AN'&&st.payer!=='ALL')store('who',st.payer);closeSheet();toast(kind==='in'?'انضاف للمخزون ✓':'انسجل الصرف ✓')}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
@@ -198,7 +198,7 @@ __fx.push(()=>{applyFs();});
 export function fsSlider(){const w=el('div','fsl');const cur=fsVal();
   const top=el('div','fst');const vb=el('b',null,'×'+cur.toFixed(2));top.append(el('span',null,'أصغر'),vb,el('span',null,'أكبر'));
   const r=document.createElement('input');r.type='range';r.min='0.7';r.max='1.25';r.step='0.05';r.value=String(cur);r.setAttribute('aria-label','حجم الخط');
-  const pv=el('div','fsp');pv.append(el('b',null,'تجريبي: مراح طويق'),el('span',null,'رصيد الصندوق 2,046 ريال، وفيه 79 رأس.'));
+  const pv=el('div','fsp');pv.append(el('b',null,'مثال: مراحي'),el('span',null,'رصيد الصندوق 2,046 ريال، وفيه 79 رأس.'));
   r.oninput=()=>{const x=(+r.value);store('fs',String(x));vb.textContent='×'+x.toFixed(2);applyFs()};
   const rs=el('button','bed','رجوع للحجم العادي');rs.type='button';rs.onclick=()=>{r.value='1';r.oninput()};
   w.append(top,r,pv,rs);return w}

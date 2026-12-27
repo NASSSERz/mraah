@@ -1045,3 +1045,36 @@ def test_detailed_bill_two_partners(app):
     assert sorted(e['amount'] for e in ex) == [150, 150, 500, 500] and len({e['grp'] for e in ex}) == 2 and len({e['bill'] for e in ex}) == 1
     app.evaluate("()=>{setSec('fin');S.tab='box';render()}"); app.evaluate("()=>{S.tab='sum';render()}"); app.wait_for_timeout(200)
     assert app.evaluate("()=>calc().P.p1") == 650
+
+def test_single_owner_finance(app):
+    """مراح فيه شخص واحد: الكلام بلسانه (جيبي/الصندوق)، الملخص بدون حصص، وبطاقة الصافي فوق"""
+    app.evaluate("""()=>{setFarm({id:'f1',name:'مراح',members:{p1:{name:'سعد',order:1,share:100}}});}""")
+    seed(app, [['expenses', 'e1', {'date': '2026-12-01', 'desc': 'شعير', 'amount': 300, 'payer': 'p1', 'category': 'أعلاف', 'createdAt': 1}],
+               ['expenses', 'e2', {'date': '2026-12-02', 'desc': 'علاج', 'amount': 100, 'payer': 'box', 'category': 'علاجات وبيطري', 'createdAt': 2}],
+               ['income', 'i1', {'date': '2026-12-03', 'desc': 'بيع', 'amount': 1000, 'payer': 'box', 'createdAt': 3}],
+               ['withdrawals', 'w1', {'date': '2026-12-04', 'desc': '', 'amount': 200, 'payer': 'p1', 'createdAt': 4}]])
+    app.evaluate("()=>{setSec('fin');S.tab='exp';render()}"); app.wait_for_timeout(400)
+    assert not app.locator('#pcard').is_visible()
+    assert app.inner_text('#tNetL') == 'الصافي: ربح' and app.inner_text('#tNet') == '600'
+    chips = app.locator('#view .chips .chip').all_inner_texts(); assert chips == ['الكل', 'من جيبي', 'من الصندوق'], chips
+    t = app.inner_text('#view .rows'); assert 'سعد' not in t and 'من جيبي' in t
+    app.evaluate("()=>{S.tab='sum';render()}"); app.wait_for_timeout(300)
+    s = app.inner_text('#view .pc3'); assert app.locator('#view .pc3 .pc').count() == 2
+    assert 'حطيت من جيبي' in s and '300' in s and 'أخذت لجيبي' in s and '200' in s and 'فيه الحين' in s and '700' in s, s
+    assert 'سعد' not in app.inner_text('#view') and 'التسوية' not in app.inner_text('#view')
+    app.evaluate("()=>openForm('exp')"); app.wait_for_timeout(400)
+    assert app.inner_text('#whol') == 'دفعتها من وين؟'
+    app.locator('#kindrow button[data-k="wd"]').click(); app.wait_for_timeout(100)
+    assert app.inner_text('#kindrow button[data-k="wd"]') == 'لجيبي' and not app.locator('#whoF').is_visible()
+    assert 'لجيبي' in app.inner_text('#ahint')
+    app.fill('#amt', '50'); app.click('#save'); app.wait_for_timeout(400)
+    w = [x for x in store(app, 'withdrawals') if x['amount'] == 50]; assert len(w) == 1 and w[0]['payer'] == 'p1'
+
+def test_partner_farm_keeps_split_and_gets_net(app):
+    """مراح الشركاء ما تغير: حساب الشركاء والأسماء، وزادت بطاقة الصافي"""
+    seed(app, [['expenses', 'e1', {'date': '2026-12-01', 'desc': 'شعير', 'amount': 500, 'payer': 'p1', 'category': 'أعلاف', 'createdAt': 1}]])
+    app.evaluate("()=>{setSec('fin');S.tab='sum';render()}"); app.wait_for_timeout(400)
+    assert app.inner_text('#tNetL') == 'الصافي: خسارة' and app.inner_text('#tNet') == '−500'
+    assert app.locator('#view .pc3 .pc').count() == 3 and 'ناصر' in app.inner_text('#view .pc3')
+    app.evaluate("()=>openForm('exp')"); app.wait_for_timeout(400)
+    assert app.inner_text('#whol').startswith('مين دفع؟')

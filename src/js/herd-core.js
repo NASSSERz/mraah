@@ -1,4 +1,4 @@
-import { $, FARM, IC, MEM, PIDS, S, WHO, db, el, fmt, nHd, num, pn, splitAmt, store, toast, why, ask } from './partners.js';
+import { $, FARM, IC, MEM, PIDS, S, WHO, db, el, fmt, nHd, num, payQ, pl, pn, splitAmt, store, toast, why, ask, solo } from './partners.js';
 import { auth, fc } from './firebase.js';
 import { renderHerd, setSec } from './herd-ui.js';
 import { openGroupForm, openGroups, openHealth, openSale, openWeights } from './herd-ops.js';
@@ -119,7 +119,7 @@ export function paintFlock(box){
 export function mkSheet(title,html){const f=el('div');f.innerHTML='<div class="shh"><h3></h3><button class="x" type="button" aria-label="إغلاق">'+IC.x+'</button></div>'+html;iconize(f);f.querySelector('h3').textContent=title;f.querySelector('.x').onclick=closeSheet;return f}
 export function chipsInto(box,items,isOn,pick){box.replaceChildren();items.forEach(([k,t])=>{const b=el('button','chip',t);b.type='button';b.setAttribute('aria-pressed',String(isOn(k)));b.onclick=()=>pick(k);box.append(b)})}
 export const byTag=a=>a.slice().sort((x,y)=>!x.tag-!y.tag||String(x.tag||'').localeCompare(String(y.tag||''),undefined,{numeric:true})); // الأصغر أول، وبدون رقم آخر شي
-export function payerPick(box,st,withBoth){return listField(box,{title:'مين دفع؟',items:()=>[...WHO().map(k=>({id:k,label:pn(k)})),...(withBoth&&MEM.length>1?[{id:'ALL',label:MEM.length===2?'الاثنين حسب الحصص':'كل الشركاء حسب الحصص'}]:[])],get:()=>st.payer==='AN'?'ALL':st.payer,set:k=>{st.payer=k}})}
+export function payerPick(box,st,withBoth){const lb=box.previousElementSibling;if(lb&&lb.tagName==='LABEL'&&/مين دفع/.test(lb.textContent))lb.textContent=payQ();return listField(box,{title:payQ(),items:()=>[...WHO().map(k=>({id:k,label:pl(k)})),...(withBoth&&MEM.length>1?[{id:'ALL',label:MEM.length===2?'الاثنين حسب الحصص':'كل الشركاء حسب الحصص'}]:[])],get:()=>st.payer==='AN'?'ALL':st.payer,set:k=>{st.payer=k}})}
 export function payerList(p){return p==='AN'||p==='ALL'?PIDS():[p]}
 export const val=(f,s)=>f.querySelector(s).value.trim();
 export function breedList(){return [...new Set(H.an.map(a=>a.breed).filter(Boolean))]}
@@ -191,7 +191,7 @@ export function openAddAnimals(mode){
     const dup=tags.find(t=>H.an.some(a=>a.tag===t&&a.status==='موجود'));if(dup){er.textContent='الرقم '+dup+' مسجل عندك قبل.';return}
     if(q('#co').checked&&!st.grp){er.textContent='اختر الحظيرة اللي يضاف لها العدد.';return}
     let total=0;
-    if(st.mode==='buy'){const a=num(q('#am').value);if(!(a>0)){er.textContent='اكتب المبلغ.';return}if(!st.payer){er.textContent='اختر مين دفع.';return}total=st.pm==='head'?a*n:a}
+    if(st.mode==='buy'){const a=num(q('#am').value);if(!(a>0)){er.textContent='اكتب المبلغ.';return}if(!st.payer){er.textContent=(solo()?'اختر من وين دفعت.':'اختر مين دفع.');return}total=st.pm==='head'?a*n:a}
     const date=q('#dt').value||today(),now=Date.now(),breed=val(f,'#br'),bdv=q('#bd').value,mid=st.ac?agMid(st.sp[0],st.ac):null,birth=bdv||(mid!==null?addDays(today(),-Math.round(mid*30.4)):''),ageEst=!bdv&&mid!==null;
     const ops=[],ids=[];let expIds=[];
     if(st.mode==='buy'){

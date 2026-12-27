@@ -1,5 +1,5 @@
 import { H, addDays, alabel, alive, commit, mkSheet, nid, payerList, payerPick, pregOf, today, val } from './herd-core.js';
-import { BOX, CATS, MEM, el, num, splitAmt, store, why, notice } from './partners.js';
+import { BOX, CATS, MEM, el, num, splitAmt, store, why, notice, solo } from './partners.js';
 import { closeSheet, nextSheet, showSheet } from './sheets.js';
 import { headItem, listField, openList } from './lists.js';
 import { openBatch, parseBatch } from './batch.js';
@@ -14,7 +14,7 @@ export const AD=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexO
 export const NZ=s=>AD(s).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[،,؛;؟?!]/g,' ').replace(/\s+/g,' ').trim();
 export const COLW=['احمر','برتقالي','اخضر','بنفسجي','ازرق','اصفر','وردي'],COLR=COLW.join('|');
 export function pDate(n){if(/(^| )امس( |$)/.test(n))return addDays(today(),-1);const m=n.match(/قبل (\d+) (?:يوم|ايام)/);if(m)return addDays(today(),-(+m[1]));return today()}
-export function pPayer(n){if(MEM.length>1&&/مناصفه|الاثنين|الشريكين|نص ونص|حسب الحصص|كل الشركاء/.test(n))return 'ALL';const ns=n.replace(/ /g,'');const m=MEM.find(x=>x.name&&ns.includes(NZ(x.name).replace(/ /g,'')));if(m)return m.id;if(/الكاش|الصندوق/.test(n))return BOX;return ''}
+export function pPayer(n){if(MEM.length>1&&/مناصفه|الاثنين|الشريكين|نص ونص|حسب الحصص|كل الشركاء/.test(n))return 'ALL';const ns=n.replace(/ /g,'');const m=MEM.find(x=>x.name&&ns.includes(NZ(x.name).replace(/ /g,'')));if(m)return m.id;if(/الكاش|الصندوق/.test(n))return BOX;if(solo()&&/جيبي|جيبه|جيبك/.test(n))return MEM[0].id;return ''}
 export function pMoney(n){let m=n.match(/(\d+(?:\.\d+)?)\s*(?:الف|الاف)/);if(m)return Math.round(+m[1]*1000);m=n.match(/(\d+(?:\.\d+)?)\s*(?:ريال|ر\.?س)/);if(m)return +m[1];if(/الفين/.test(n))return 2000;if(/(^| )الف( |$)/.test(n))return 1000;return 0}
 export function findAn(tag,color){let l=alive().filter(a=>String(a.tag)===String(tag));if(color&&l.length>1){const f=l.filter(a=>NZ(a.color||'')===color);if(f.length)l=f}return l}
 export function parseSmart(text){
@@ -83,7 +83,7 @@ export function openSmartExpense(r){
   const f=mkSheet('تأكيد المصروف',`<label for="am">المبلغ</label><input id="am" class="big-in" style="font-size:28px!important" type="text" inputmode="decimal" size="1"><label for="ds">التفاصيل</label><input id="ds" type="text" size="1"><label for="dt">التاريخ</label><input id="dt" type="date"><label>التصنيف</label><div class="chips" id="ct"></div><label>مين دفع؟</label><div class="chips" id="py"></div><div class="err" id="er"></div><button class="save" id="sv" type="button">حفظ المصروف</button>`);
   const q=x=>f.querySelector(x);q('#am').value=r.amount||'';q('#ds').value=r.desc||'';q('#dt').value=r.date||today();
   listField(q('#ct'),{title:'التصنيف',items:()=>CATS.map(c=>({id:c,label:c})),get:()=>st.cat,set:k=>{st.cat=k}});payerPick(q('#py'),st,true);
-  q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';const am=num(q('#am').value);if(!(am>0)){er.textContent='اكتب المبلغ.';return}if(!st.payer){er.textContent='اختر مين دفع.';return}
+  q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';const am=num(q('#am').value);if(!(am>0)){er.textContent='اكتب المبلغ.';return}if(!st.payer){er.textContent=(solo()?'اختر من وين دفعت.':'اختر مين دفع.');return}
     const date=q('#dt').value||today(),now=Date.now(),ps=payerList(st.payer);
     q('#sv').disabled=true;try{await commit((()=>{const sp=splitAmt(am,ps);return ps.map((p,i)=>['expenses',nid('x')+i,{date,desc:val(f,'#ds')||st.cat,amount:sp[i],payer:p,...(ps.length>1?{grp:'g'+now.toString(36)}:{}),category:st.cat,createdAt:now+i}])})());closeSheet()}catch(x){er.textContent=why(x&&x.code)}q('#sv').disabled=false};
   showSheet(f,true);
@@ -95,7 +95,7 @@ export const PHOTO_PROMPT=`انت تساعد في تطبيق لإدارة مرا
 حوّلها لجملة عربية قصيرة وبسيطة بإحدى هذي الصيغ فقط، واكتب الجملة بس بدون أي شرح:
 - مولود: "ولدت 14 ذكر وأنثى ورقمهم 90 و91"
 - مصروف: "دفعت [اسم الشريك] 800 علف" (الدافع: اسم الشريك أو الكاش. التصنيف مثل: علف، رواتب، علاج، معدات)
-- تطعيم/علاج: "طعمنا 101 و102 جدري 60 ريال دفعها ناصر" أو "طعمنا كل حظيرة A1 جدري"
+- تطعيم/علاج: "طعمنا 101 و102 جدري 60 ريال دفعها [اسم الشريك]" أو "طعمنا كل حظيرة A1 جدري"
 - وزن: "الرأس 101 وزنه 38 كيلو والرأس 102 وزنه 40 كيلو"
 اكتب الأرقام بالأرقام الإنجليزية. لو ما قدرت تفهم الصورة اكتب: غير واضح.`;
 export async function readPhoto(file){
@@ -132,7 +132,7 @@ export function waLines(t){ // يقسم رسائل الواتساب ويشيل �
 export function openSmart(){
   const f=mkSheet('إضافة من نص (واتساب)',`
 <div class="hint" style="text-align:right;color:var(--ink)">الصق رسالة أو أكثر من قروب الواتساب، وأنا أعبي لك النموذج وتراجعه قبل الحفظ.</div>
-<textarea class="hsr" id="tx" rows="6" style="min-height:130px" placeholder="الصق هنا، مثال: دفعت ناصر 800 علف"></textarea>
+<textarea class="hsr" id="tx" rows="6" style="min-height:130px" placeholder="الصق هنا، مثال: دفعت 800 علف من الصندوق"></textarea>
 <div class="err" id="er"></div>
 <div id="ls"></div>
 <button class="save" id="go" type="button">فهّم وعبّي النموذج</button>

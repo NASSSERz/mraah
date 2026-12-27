@@ -7,7 +7,13 @@ export let FID=null,FARM=null,MEM=[];
 export const PIDS=()=>MEM.map(m=>m.id);
 export const WHO=()=>[...PIDS(),BOX];
 export const mById=id=>MEM.find(m=>m.id===id);
-export const pn=p=>p===BOX?BOXN:((mById(p)||{}).name||(p?String(p):'—'));
+// مراح فيه شخص واحد: الكلام بلسانه (جيبي / الصندوق) وبدون حصص ولا تسوية
+export const solo=()=>MEM.length===1;
+export const pn=p=>p===BOX?BOXN:(solo()&&mById(p)?'جيبي':((mById(p)||{}).name||(p?String(p):'—')));
+// اسم الدافع في قوائم الاختيار والوسوم: للمالك الواحد "من جيبي" و"من الصندوق"
+export const pl=p=>solo()?(p===BOX?'من الصندوق':'من جيبي'):pn(p);
+export const payQ=()=>solo()?'دفعتها من وين؟':'مين دفع؟';
+export const WDN='أخذت من الصندوق لجيبي';
 export const ck=p=>p===BOX?'B':'P'+(Math.max(0,PIDS().indexOf(p))%6);
 export const PCOL=['#2B5C7E','#8A5F12','#7A4F86','#1E7A6E','#B0522E','#5F6B63'];
 export const pcol=p=>{const C=(FARM&&FARM.colors)||{};const u=p===BOX?C.box:C[p];return /^#[0-9a-fA-F]{6}$/.test(u||'')?u:(p===BOX?'#2F6B3A':PCOL[Math.max(0,PIDS().indexOf(p))%6])};
@@ -80,6 +86,8 @@ export function renderDash(){
   if(!S.loaded.exp||!S.loaded.inc||!S.loaded.wd){$('#stl').textContent='جارٍ التحميل…';return}
   const c=calc();
   $('#cashV').textContent=fmt(c.box);$('#cashIn').textContent='+'+fmt(c.R[BOX]);$('#cashOut').textContent='−'+fmt(c.P[BOX]+c.wt);
+  {const nt=c.ti-c.te,w=$('#tNetW');if(w){$('#tNet').textContent=(nt<0?'−':'')+fmt(Math.abs(nt));$('#tNetL').textContent=nt<0?'الصافي: خسارة':nt>0?'الصافي: ربح':'الصافي';w.classList.toggle('neg',nt<0);w.classList.toggle('pos',nt>0)}}
+  {const po=document.querySelector('.cash .pill.dn');if(po)po.title=solo()?'مصروفات من الصندوق + اللي أخذته لجيبك':'مصروفات من الصندوق + سحوبات الشركاء'}
   $('#tExp').textContent=fmt(c.te);$('#tExpS').textContent=nOp(S.exp.length);
   $('#tInc').textContent=fmt(c.ti);$('#tIncS').textContent=nOp(S.inc.length);
   const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');

@@ -8,7 +8,7 @@ import { penFeedCard } from './feed-pens.js';
 import { sireReport } from './smart-search.js';
 import { canon, namePick, photoField, picBtn, picOf, qf, stockOps, usedTxt } from './names.js';
 import { breedPick, doseField, doseTxt, headField, headsField, heldTxt, listField, moreMeds, openList, wdField, wdPenWarn, wdWarn, whoField } from './lists.js';
-import { BOX, S, el, fmt, isPhone, nHd, num, splitAmt, store, toast, why, ask, notice } from './partners.js';
+import { BOX, S, el, fmt, isPhone, nHd, num, splitAmt, store, toast, why, ask, notice, solo } from './partners.js';
 import { closeSheet, nextSheet, showSheet } from './sheets.js';
 import { TI, openAnimalPage, spList } from './herd-features.js';
 import { dstr, renderHerd } from './herd-ui.js';
@@ -201,7 +201,7 @@ export function openHealth(pre,edit,doneOf){
     if(!nm){er.textContent='اختر الاسم.';return}
     if(wh.err()){er.textContent=wh.err();return}const target=wh.target();
     if(isPhone(q('#co').value)){er.textContent='التكلفة كأنها رقم جوال، تأكد منها.';return}
-    if(cost>0&&!st.payer){er.textContent='اختر مين دفع التكلفة.';return}
+    if(cost>0&&!st.payer){er.textContent=(solo()?'اختر من وين دفعت التكلفة.':'اختر مين دفع التكلفة.');return}
     const us=uf.read();if(us.err){er.textContent=us.err;return}
     const date=q('#dt').value||today(),now=Date.now(),id=edit?edit.id:nid('h'),ops=[];
     const rec={date,kind:st.kind,name:nm,target,cost,payer:cost>0?st.payer:'',next:q('#nx').value||'',nextDone:false,note:val(f,'#nt'),createdAt:edit?edit.createdAt||now:now,expIds:[],...us.rec,...wf.read(target,date)};ops.push(...us.ops);
@@ -288,7 +288,7 @@ export function openSick(pre,edit){
   q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';const nm=canon('مرض',val(f,'#nm')),cost=num(q('#co').value)||0;
     if(!nm){er.textContent='اختر اسم المرض.';return}if(!st.sel.size){er.textContent='اختر رأس واحد على الأقل.';return}
     if(isPhone(q('#co').value)){er.textContent='التكلفة كأنها رقم جوال، تأكد منها.';return}
-    if(cost>0&&!st.payer){er.textContent='اختر مين دفع.';return}
+    if(cost>0&&!st.payer){er.textContent=(solo()?'اختر من وين دفعت.':'اختر مين دفع.');return}
     const us=uf.read();if(us.err){er.textContent=us.err;return}
     const date=q('#dt').value||today(),now=Date.now(),id=edit?edit.id:nid('h'),ops=[...us.ops];
     const target={t:'ids',ids:[...st.sel]},rec={date,kind:'مرض',name:nm,target,symptoms:val(f,'#sy'),treat:canon('علاج',val(f,'#tr')),dstatus:st.ds,cost,payer:cost>0?st.payer:'',next:st.ds==='تحت العلاج'?(q('#nx').value||''):'',nextDone:false,createdAt:edit?edit.createdAt||now:now,expIds:[],...us.rec,...wf.read(target,date)};
@@ -407,7 +407,7 @@ ${edit?'':'<label for="co">سعر الشراء <small>(اختياري، يضاف
     if(!edit){const paint=()=>{q('#pyb').style.display=num(q('#co').value)>0?'block':'none'};q('#co').oninput=paint;payerPick(q('#py'),st,true);paint()}}
   q('#sv').onclick=async()=>{const er=q('#er');er.textContent='';const date=q('#dt').value||today(),now=Date.now(),id=edit?edit.id:nid('i'),ops=[];let rec;
     if(type==='note'){const tx=val(f,'#tx');if(!tx){er.textContent='اكتب الملاحظة.';return}rec={type,text:tx,date,animalId:[...sel][0]||'',pinned:!!(edit&&edit.pinned),createdAt:edit?edit.createdAt||now:now}}
-    else{const nm=val(f,'#nm');if(!nm){er.textContent='اكتب الاسم.';return}const cost=edit?0:(num(q('#co').value)||0);if(cost>0&&!st.payer){er.textContent='اختر مين دفع.';return}
+    else{const nm=val(f,'#nm');if(!nm){er.textContent='اكتب الاسم.';return}const cost=edit?0:(num(q('#co').value)||0);if(cost>0&&!st.payer){er.textContent=(solo()?'اختر من وين دفعت.':'اختر مين دفع.');return}
       rec={type,name:nm,qty:num(q('#qt').value)||0,date,createdAt:edit?edit.createdAt||now:now,expIds:edit?edit.expIds||[]:[]};
       if(type==='pharm'){rec.unit=val(f,'#un');rec.expiry=q('#ex').value||'';rec.pack=num(q('#pk').value)||0;q('#sv').disabled=true;const p=await pf.read();q('#sv').disabled=false;if(er.textContent)return;if(p)rec.photo=p}else rec.value=num(q('#un').value)||0;
       if(cost>0)payerList(st.payer).forEach((p,i,a)=>{const eid=nid('x')+i;rec.expIds.push(eid);ops.push(['expenses',eid,{date,desc:(type==='pharm'?'شراء دواء ':'شراء ')+nm,amount:splitAmt(cost,a)[i],payer:p,...(a.length>1?{grp:'g'+now.toString(36)+'h'}:{}),category:type==='pharm'?'علاجات وبيطري':'معدات وأجهزة',createdAt:now+i,src:'herd',itemId:id}])})}
