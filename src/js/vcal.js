@@ -4,10 +4,9 @@ import { HJ, dstr, hjf } from './herd-ui.js';
 import { doneHealth, openHealth } from './herd-ops.js';
 import { VPROG, vWins } from './vprog.js';
 import { svgOf } from './icons.js';
-import { ring, ringPlay } from './flair.js';
 
 /* ================= تقويم التطعيمات: شهر كامل، المسجل والموعد القادم. عرض بس، ما يحفظ شي ================= */
-let CM='',CS='',RK=''; // يوم داخل الشهر المعروض، واليوم المختار
+let CM='',CS=''; // يوم داخل الشهر المعروض، واليوم المختار
 const DN=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
 const wd=i=>{const[y,m,d]=i.split('-').map(Number);return new Date(y,m-1,d).getDay()};
 const dnum=i=>HJ()?+hjf(i,{day:'numeric'}).replace(/\D/g,''):+i.slice(8);
@@ -23,10 +22,7 @@ export function vaccCalendar(sheep){
   const go=i=>{CM=i;const r=calRange(i),t=today();CS=t>=r.a&&t<=r.b?t:'';paint()};
   const paint=()=>{c.replaceChildren();const {a,b}=calRange(CM),t=today(),ev=calDays(a,b);
     c.classList.add('wall');const left=Object.entries(ev).reduce((n,[,L])=>n+L.filter(e=>e.s!=='done').length,0),late=Object.values(ev).reduce((n,L)=>n+L.filter(e=>e.s==='late').length,0);
-    const sm=el('div','vsum'),num=el('strong',null,String(left)),done=Object.values(ev).reduce((n,L)=>n+L.filter(e=>e.s==='done').length,0),all=done+left;
-    // حلقة تقدّم الشهر: المسجل من مجموع مواعيد الشهر، والرقم في وسطها هو المتبقي
-    if(all){const rg=ring([['var(--acc)',done]],112,9,num,all);rg.classList.add('vrg');sm.append(rg,el('small',null,(left?'مواعيد التطعيم المتبقية هذا الشهر'+(late?'، منها '+late+' متأخرة':''):'لا توجد مواعيد متبقية هذا الشهر')+'، والمُنجَز '+done+' من '+all));if(RK&&RK!==a)ringPlay(rg,150);RK=a}
-    else sm.append(num,el('small',null,'لا توجد مواعيد متبقية هذا الشهر'));c.append(sm);
+    const sm=el('div','vsum');sm.append(el('strong',null,String(left)),el('small',null,left?'مواعيد التطعيم المتبقية هذا الشهر'+(late?'، منها '+late+' متأخرة':''):'لا توجد مواعيد متبقية هذا الشهر'));c.append(sm);
     const rg=el('div','vring');for(let i=0;i<12;i++)rg.append(el('i'));c.append(rg);
     const hd=el('div','vch'),pv=btn('vcn','الشهر السابق',()=>go(addDays(a,-1))),nx=btn('vcn','الشهر التالي',()=>go(addDays(b,1)));pv.innerHTML=ar('m9 6 6 6-6 6');nx.innerHTML=ar('m15 6-6 6 6 6');
     const tt=el('h2',null,title(a));tt.setAttribute('aria-live','polite');hd.append(pv,tt,nx);

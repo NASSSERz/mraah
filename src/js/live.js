@@ -1,5 +1,5 @@
 import { anim, calm } from './motion.js';
-import { ringPlay, sparkPlay } from './flair.js';
+import { sparkPlay } from './flair.js';
 
 const __fx=[];
 /* ================= الحركة داخل الصفحة =================
@@ -25,7 +25,7 @@ export function enter(root,wait=0){if(!root||calm())return;const all=pieces(root
   let k=0;ps.forEach(([p,t])=>{const at=wait+t;
     [p,...p.querySelectorAll('b,strong,bdi,span,.bv')].forEach(n=>{if(k<14&&!n.children.length&&NUM.test(n.textContent)&&!n.closest('.gtag,.etag,.fab')&&parseFloat(getComputedStyle(n).fontSize)>=20){k++;roll(n,at+80)}});
     [p,...p.querySelectorAll('.fill,.sbar,.split')].forEach(n=>{if(n.matches('.fill,.sbar,.split')){n.style.transformOrigin='100% 50%';anim(n,[{scale:'0 1'},{scale:'1 1'}],850,{delay:at+120,easing:SOFT,fill:'backwards'})}});
-    [p,...p.querySelectorAll('.rng,svg.spk')].forEach(n=>{if(n.matches('.rng'))ringPlay(n,at+120);else if(n.matches('svg.spk'))sparkPlay(n,at+200)});
+    p.querySelectorAll('svg.spk').forEach(n=>sparkPlay(n,at+200));
     [p,...p.querySelectorAll('.empty.art')].forEach(n=>{const s=n.matches('.empty.art')&&n.querySelector('svg');if(s)pop(s,at+120)});})}
 export const pop=(n,wait=0,from='.2')=>calm()?null:anim(n,[{scale:from,opacity:.2},{}],560,{delay:wait,easing:SPRING,fill:'backwards'});
 // الجرس يهتز. الوسوم ثابتة

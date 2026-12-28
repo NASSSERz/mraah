@@ -1,5 +1,5 @@
 /* ================= لمسات الحركة 1.5.0 =================
-   حبة الشريط السفلي، خط الرصيد، الحلقات، العدّاد، شريط الأسبوع، علامة الحفظ.
+   حبة الشريط السفلي، خط الرصيد، العدّاد، علامة الحفظ.
    ملف أخير في الترتيب، فقواعده تغلب ما قبلها. */
 
 /* ---- الشريط السفلي: حبة تنزلق بنابض خفيف بدل خلفية ثابتة تحت القسم الحالي ---- */
@@ -19,42 +19,12 @@
 .spk.live .spu{animation:spkpu 1.8s ease-out infinite}
 @keyframes spkpu{from{transform:scale(1);opacity:.5}to{transform:scale(3.2);opacity:0}}
 
-/* ---- الحلقات ---- */
-.rng{position:relative;width:var(--rs,92px);height:var(--rs,92px);flex:none;margin:0 auto}
-.rng svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
-.rng circle{fill:none;stroke-linecap:round}
-.rng .rtr{stroke:var(--dz,#e7e2d8)}
-:root[data-theme=dark] .rng .rtr{stroke:#33332f}
-.rng .rmid{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;font-size:calc(17px*var(--fs,1))}
-:root:not(#z):not(#zz) .hc .srs .rng{margin:0 auto!important}
-.vsum .vrg{margin:2px auto 8px}
-:root:not(#z) .vsum .vrg .rmid strong{display:block;margin:0;font-size:calc(36px*var(--fs,1));line-height:1}
-.vsum .vrg .rar{stroke-width:9}
-
 /* ---- العدّاد: زر ناقص وزر زائد حول الخانة ---- */
 .stp{display:flex;align-items:center;gap:6px}
 :root:not(#z) .stp>input{flex:1;min-width:0;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 .stp .stb{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:color-mix(in srgb,var(--acc) 13%,var(--card));color:var(--accT,var(--acc));font:inherit;font-size:24px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:opacity .2s}
 .stp .stb:disabled{opacity:.35;cursor:default}
 .stp .stb:active:not(:disabled){transform:scale(.9)}
-
-/* ---- شريط الأسبوع في الرئيسية ---- */
-.wks{margin:14px 0 4px;padding:12px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
-.wkh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 2px 8px}
-.wkh b{font-size:calc(15px*var(--fs,1));font-weight:700;color:var(--ink)}
-.wkh small{color:var(--mute);font-size:calc(12px*var(--fs,1))}
-.wkd{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
-.wkp{position:absolute;top:0;left:0;height:100%;border-radius:14px;background:var(--acc);pointer-events:none;transition:transform .45s cubic-bezier(.34,1.56,.64,1),width .3s}
-.wkd button{position:relative;z-index:1;display:grid;justify-items:center;align-content:center;gap:0;height:60px;padding:4px 0 8px;border:0;background:none;border-radius:14px;color:var(--ink);font:inherit;cursor:pointer;transition:color .25s}
-.wkd button small{font-size:calc(11px*var(--fs,1));color:var(--mute);transition:color .25s}
-.wkd button b{font-size:calc(17px*var(--fs,1));font-weight:700;font-variant-numeric:tabular-nums}
-.wkd button.tod:not([aria-pressed=true]) b{color:var(--accT,var(--acc))}
-.wkd button u{position:absolute;bottom:6px;width:5px;height:5px;border-radius:50%;background:var(--acc);text-decoration:none}
-.wkd button[aria-pressed=true],.wkd button[aria-pressed=true] small,.wkd button.tod[aria-pressed=true] b{color:var(--on)}
-.wkd button[aria-pressed=true] u{background:var(--on)}
-.wkt{display:block;width:100%;margin:8px 0 0;padding:6px 4px 0;border:0;background:none;text-align:right;font:inherit;font-size:calc(13px*var(--fs,1));color:var(--mute);line-height:1.6;cursor:pointer}
-.wkt b{color:var(--ink);font-weight:600}
-.wkt:disabled{cursor:default;opacity:1}
 
 /* ---- علامة الحفظ في رسالة التأكيد: دائرة ثم صح يُرسم ---- */
 #toastx.ok{display:flex;align-items:center;gap:8px}
@@ -64,7 +34,7 @@
 @keyframes tckd{to{stroke-dashoffset:0}}
 
 @media (prefers-reduced-motion:reduce){
-  :root:not(#z) #bnav .nind,.wkp{transition:none!important}
+  :root:not(#z) #bnav .nind{transition:none!important}
   .spk.live .spu{animation:none}
   #toastx .tck circle,#toastx .tck path{animation:none;stroke-dashoffset:0}
 }

@@ -12,7 +12,6 @@ import { openPColors } from './box-colors.js';
 import { openPush } from './push.js';
 import { openReconcile } from './reconcile.js';
 import { auth } from './firebase.js';
-import { ring } from './flair.js';
 import { smartPage } from './smart-search.js';
 
 const __fx = [];
@@ -108,8 +107,7 @@ export function catPage(k){
 }
 
 /* ---- home ---- */
-// حلقة النسب في بطاقات الرئيسية: أجزاء تكتمل حول المركز (بدل الدائرة الثابتة)
-export function donut(parts,mid,of){return ring(parts,76,16,mid,of)}
+export function donut(parts){const t=parts.reduce((s,p)=>s+p[1],0);let a=0;const st=parts.map(([c,n])=>{const s=a;a+=n/t*100;return c+' '+s+'% '+a+'%'}).join(',');const d=el('div','donut');d.style.background=t?'conic-gradient('+st+')':'var(--dz,#e7e2d8)';return d}
 
 /* ---- تصفية صفحات المجموعات (البهم، الإناث، ...): الجنس، ترتيب العمر، الأضاحي، الفطام ---- */
 const CF0=()=>({sex:'all',ord:'tag',adh:'all',wean:'all'});
