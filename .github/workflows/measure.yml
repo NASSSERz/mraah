@@ -1,0 +1,15 @@
+# قياس قراءة فقط لحجم البيانات (يشتغل لما ينرفع فرع dev/measure*). ما يكتب في قاعدة البيانات
+name: measure
+on:
+  push:
+    branches: ['dev/measure**']
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/measure/index.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
