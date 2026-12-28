@@ -26,6 +26,10 @@ export const SYNCED=['expenses','income','withdrawals','credits','animals','grou
 export const stamp=(c,x)=>x&&SYNCED.includes(c)?{...x,u:FV.serverTimestamp()}:x;
 export const goneRef=(c,id)=>fc('_gone').doc(c+'~'+id);
 export const goneDoc=(c,id)=>({c,i:id,u:FV.serverTimestamp()});
+/* سجل واحد (_sync/_last) فيه آخر وقت تغيّر فيه كل قسم، فالجوال عند الفتح يسأل بس عن الأقسام اللي تغيّرت.
+   ينكتب مع كل كتابة في نفس الدفعة. cols: أسماء الأقسام، و'_gone' لو فيه حذف */
+export const lastRef=()=>fc('_sync').doc('_last');
+export const lastDoc=cols=>{const o={};cols.forEach(c=>{if(c==='_gone'||SYNCED.includes(c))o[c]=FV.serverTimestamp()});return Object.keys(o).length?o:null};
 export function fc(n){if(!FID)throw {code:'unavailable'};return fref().collection(n)}
 
 export function set_unsubs(v) { unsubs = v; }

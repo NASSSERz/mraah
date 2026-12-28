@@ -5,7 +5,7 @@ import { rise } from './motion.js';
 import { openActions, openDetail, sheet } from './sheets.js';
 import { H, emptyArt, ymd } from './herd-core.js';
 import { crLeft, creditView } from './credits.js';
-import { fc, fnm, fs, stamp } from './firebase.js';
+import { fc, fnm, fs, lastDoc, lastRef, stamp } from './firebase.js';
 import { localApply } from './data-sync.js';
 import { doExcel, pdfPicker } from './export.js';
 import { openBillActions, openBillView } from './forms.js';
@@ -219,7 +219,7 @@ export function backupCard(only){
       if(!await ask('استرجاع '+n+' عملية من النسخة؟ \n\nتنبيه: أي عملية موجودة بالمعرّف نفسه ستعود إلى قيمتها في النسخة، وسيُفقد أي تعديل أجريته عليها بعد تاريخ النسخة. لن يُحذف شيء.'))return;
       say('جارٍ الاسترجاع…');
       const ops=[];for(const [col,arr] of [['expenses',d.expenses],['income',d.income],['withdrawals',d.withdrawals],['credits',d.credits||[]],['animals',d.animals||[]],['groups',d.groups||[]],['health',d.health||[]],['breeding',d.breeding||[]],['weights',d.weights||[]],['items',d.items||[]],['feedlog',d.feedlog||[]],['photos',d.photos||[]]])arr.forEach(o=>{const {id,...rest}=o;if(BOXALIAS.includes(rest.payer))rest.payer=BOX;if(id)ops.push([col,id,rest])});
-      for(let i=0;i<ops.length;i+=400){const b=fs.batch();ops.slice(i,i+400).forEach(([col,id,x])=>b.set(fc(col).doc(id),stamp(col,x)));await b.commit()}
+      for(let i=0;i<ops.length;i+=400){const b=fs.batch();ops.slice(i,i+400).forEach(([col,id,x])=>b.set(fc(col).doc(id),stamp(col,x)));const lt=lastDoc(ops.slice(i,i+400).map(o=>o[0]));if(lt)b.set(lastRef(),lt,{merge:true});await b.commit()}
       localApply(ops);
       say('تم الاسترجاع ✓')}
     catch(e){say('الملف ليس نسخة احتياطية صالحة، ولم يتم الاسترجاع.',1)}};
