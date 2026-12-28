@@ -1,7 +1,8 @@
 import { $, BOX, CATS, COL, IC, MEM, PIDS, S, WHO, bg, calc, db, el, fmt, form, isPhone, num, pn, set_form, splitAmt, store, toast, why, ask, notice, solo, pl, payQ, WDN } from './partners.js';
 import { closeSheet, head, nextSheet, rowize, showSheet } from './sheets.js';
 import { commit, ymd } from './herd-core.js';
-import { fc } from './firebase.js';
+import { fc, stamp } from './firebase.js';
+import { localApply } from './data-sync.js';
 import { openToCredit } from './credits.js';
 import { openList, pickField } from './lists.js';
 import { dfull, dstr } from './herd-ui.js';
@@ -78,7 +79,7 @@ export function openForm(type,e){
         const id=form.edit?form.edit.id:'x'+now.toString(36)+Math.random().toString(36).slice(2,6)+i;
         const d={date:q('#dt').value||'',desc:q('#desc').value.trim(),amount:form.ws.length>1?sp[i]:a,payer:w,createdAt:form.edit?(form.edit.createdAt||now):now+i};
         if(grp)d.grp=grp;if(form.k==='exp')d.category=form.cat==='أخرى'?(q('#catx').value.trim()||'أخرى'):form.cat;
-        return fc(col).doc(id).set(d)})),'تم الحفظ ✓');
+        const p=fc(col).doc(id).set(stamp(col,d));localApply([[col,id]]);return p})),'تم الحفظ ✓');
       if(form.ws.length===1&&form.k!=='inc')store('who',form.ws[0]);closeSheet();
     }catch(x){er.textContent=why(x&&x.code)}
     q('#save').disabled=false;

@@ -8,7 +8,10 @@ export const FB={apiKey:"AIzaSyA4kW4k76rGHGLuf5lRlBYGVmb-gKJEFuM",authDomain:"ma
 firebase.initializeApp(FB); // لازم وقت التحميل مو مؤجل: auth وfs تحت تحتاجه
 __fx.push(()=>{{const sv=store('sec');if(['home','flock','more'].includes(sv)){document.body.dataset.sec='herd';HS.page=sv}else document.body.dataset.sec='fin';updNav()}});
 export const auth=firebase.auth(),fs=firebase.firestore();
-__fx.push(()=>{try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}});
+/* الجوال يحفظ نسخة من البيانات عنده (بدون حد للحجم)، فما يحمّل عند الفتح إلا اللي تغيّر. persistP تقول هل نجح الحفظ */
+let persistDone;export const persistP=new Promise(ok=>{persistDone=ok});
+__fx.push(()=>{try{try{fs.settings({cacheSizeBytes:firebase.firestore.CACHE_SIZE_UNLIMITED,merge:true})}catch(e){}
+  fs.enablePersistence({synchronizeTabs:true}).then(()=>persistDone(true),()=>persistDone(false))}catch(e){persistDone(false)}});
 __fx.push(()=>{render();});
 export let unsubs=[];
 export function showLogin(on){$('#boot').style.display='none';$('#login').classList.toggle('on',on)}
@@ -18,6 +21,11 @@ export const fref=id=>fs.collection('farms').doc(id||FID);
 export const fnm=()=>String(FARM&&FARM.name||'المراح').replace(/[^\p{L}\p{N}]+/gu,'_');
 export const newMid=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 export const lower=e=>String(e||'').trim().toLowerCase();
+// المجموعات اللي يحفظها الجوال ويطلب الجديد منها بس. كل كتابة فيها تحمل وقت الخادم u، وكل حذف يترك أثر في _gone
+export const SYNCED=['expenses','income','withdrawals','credits','animals','groups','health','breeding','weights','items','feedlog'];
+export const stamp=(c,x)=>x&&SYNCED.includes(c)?{...x,u:FV.serverTimestamp()}:x;
+export const goneRef=(c,id)=>fc('_gone').doc(c+'~'+id);
+export const goneDoc=(c,id)=>({c,i:id,u:FV.serverTimestamp()});
 export function fc(n){if(!FID)throw {code:'unavailable'};return fref().collection(n)}
 
 export function set_unsubs(v) { unsubs = v; }

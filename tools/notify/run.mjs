@@ -2,6 +2,14 @@
 import { due, message } from './due.mjs';
 // عناوين خدمات الإشعارات المعروفة بس: العنوان يكتبه جهاز المستخدم، فما نرسل لأي مكان
 const HOSTS = /^https:\/\/([\w-]+\.)*(push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)\//;
+// الحقول اللي يحتاجها حساب المواعيد بس. الصور والملاحظات ما تنزل
+const AF = ['status', 'birth', 'weanedAt', 'species', 'tag', 'name', 'groupId'], HF = ['next', 'nextDone', 'name', 'kind', 'date', 'target'], BF = ['femaleId', 'status', 'expected'];
+/** بدل قراءة كل القطيع والسجلات: الموجود من الحلال، والحوامل، والعلاجات. وأمهات الحوامل اللي ما طلعت (نافقة أو مباعة) نجيبها بعينها */
+export async function slim(api, base) {
+  const [an, he, br] = await Promise.all([api.query(base, 'animals', { eq: ['status', 'موجود'], fields: AF }), api.query(base, 'health', { fields: HF }), api.query(base, 'breeding', { eq: ['status', 'حامل'], fields: BF })]);
+  const have = new Set(an.map(a => a.id)), miss = [...new Set(br.map(b => b.femaleId).filter(id => id && !have.has(id)))];
+  return [an.concat(await api.get(miss.map(id => base + '/animals/' + id), AF)), he, br];
+}
 export async function run({ api, send, key, today, log = console.log }) {
   const n = { farms: 0, sent: 0, gone: 0, failed: 0 };
   for (const farm of await api.list('farms')) try {
@@ -11,7 +19,7 @@ export async function run({ api, send, key, today, log = console.log }) {
       if (!HOSTS.test(d.endpoint || '') || !d.keys || !mem.includes(d.uid) || seen.has(d.endpoint)) { await api.del(base + '/push/' + d.id); n.gone++; continue; }
       seen.add(d.endpoint); if (subs.length < 20) subs.push(d); }
     if (subs.length) { n.farms++;
-      const [an, he, br] = await Promise.all(['animals', 'health', 'breeding'].map(c => api.list(base + '/' + c)));
+      const [an, he, br] = api.query ? await slim(api, base) : await Promise.all(['animals', 'health', 'breeding'].map(c => api.list(base + '/' + c)));
       const list = due({ farm, an, he, br }, today, st.last);
       for (const s of subs) {
         const m = message(list, s.kinds, today) || (s.hi ? null : { title: 'حلالي', body: 'تم تفعيل الإشعارات. سنذكّرك بالمواعيد هنا.', n: 0, tag: 'halali-hi' });

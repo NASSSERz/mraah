@@ -6,6 +6,8 @@ import { svgOf } from './icons.js';
    السحب لتحت، أو الضغط على الصورة، يكبّرها كاملة. كل القياسات من متغير واحد: --snh */
 const NM=96,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 export function headHero(f,{photo,file,tag,col,title,sub,onBack,onMore}){
+  // الصورة ممكن توصل بعدين (تنزل من الخادم لما تنفتح الصفحة)
+  const later=photo&&typeof photo.then==='function'?photo:null;if(later)photo='';
   const bar=el('div','snb'),hb=el('div','hbar'),btn=(l,i,fn)=>{const b=el('button','glass');b.type='button';b.setAttribute('aria-label',l);b.innerHTML=i;b.onclick=fn;return b};
   hb.append(btn('رجوع','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',onBack),el('b','snt',title),btn('خيارات الرأس',svgOf('dots',22),onMore));bar.append(hb);
   const ph=el('div','snp'),nm=el('div','snn'),tx=el('div','snx');
@@ -22,6 +24,8 @@ export function headHero(f,{photo,file,tag,col,title,sub,onBack,onMore}){
   const toggle=o=>{open=o&&max>H0;set(open?max:H0);tint(cur);paint()};
   if(photo){im=new Image();im.alt='صورة الرأس';im.onload=size;im.src=photo;ph.append(im);ph.onclick=()=>toggle(!open)}
   if(photo)ph.append(el('i','sng'),el('i','snk'));
+  if(later)later.then(src=>{if(!src||!f.isConnected||im)return;photo=src;f.classList.remove('nop');cam.setAttribute('aria-label','تغيير الصورة');
+    im=new Image();im.alt='صورة الرأس';im.onload=size;im.src=src;ph.append(im,el('i','sng'),el('i','snk'));ph.onclick=()=>toggle(!open)});
   // السحب لتحت وإحنا في أول الصفحة
   let y0=0,x0=0,pull=false,ok=false;const zoom=()=>parseFloat(root.style.zoom)||1;
   f.addEventListener('touchstart',e=>{const b=box();ok=!!b&&b.scrollTop<=0&&max>H0&&!open&&e.touches.length===1;pull=false;y0=e.touches[0].clientY;x0=e.touches[0].clientX},{passive:true});

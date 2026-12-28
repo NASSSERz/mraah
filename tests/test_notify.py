@@ -120,3 +120,26 @@ def test_worker_shows_and_opens(app):
     assert got == [['مواعيد حلالك', 'ولادة رقم 1: اليوم'], ['حلالي', 'افتح التطبيق لعرض التنبيهات']]
     seed(app, flock()); app.evaluate("()=>navigator.serviceWorker.dispatchEvent(new MessageEvent('message',{data:{t:'bell'}}))"); app.wait_for_timeout(800)
     assert app.inner_text('#sheet .shh h3') == 'التنبيهات'
+
+
+def test_runner_slim_reads_same_as_full():
+    """المرسل يقرأ الموجود من الحلال والحوامل بحقول محددة بس (بدون الصور)، والنتيجة نفس قراءة كل شي"""
+    db = {'farms': {'f1': {'name': 'م', 'memberUids': ['u1']}}}
+    for c, i, d in flock():
+        db.setdefault('farms/f1/' + c, {})[i] = {**d, 'photo': 'data:image/jpeg;base64,' + 'x' * 50}
+    db['farms/f1/push'] = {'d1': {'endpoint': 'https://web.push.apple.com/ok', 'keys': {'p256dh': 'x', 'auth': 'y'}, 'uid': 'u1', 'hi': True}}
+    code = """import{run}from'./tools/notify/run.mjs';const reads=[];
+const mk=slim=>{const db=JSON.parse(JSON.stringify(D.db)),sent=[];
+ const api={list:async c=>{const r=Object.entries(db[c]||{}).map(([id,d])=>({...d,id}));reads.push([slim,c,r.length,JSON.stringify(r).length]);return r},del:async()=>{},patch:async()=>{}};
+ if(slim){const pick=(d,f)=>f?Object.fromEntries(Object.entries(d).filter(([k])=>f.includes(k))):d;
+  api.query=async(p,c,{eq,fields}={})=>{const r=Object.entries(db[p+'/'+c]||{}).filter(([,d])=>!eq||d[eq[0]]===eq[1]).map(([id,d])=>({...pick(d,fields),id}));reads.push([slim,c,r.length,JSON.stringify(r).length]);return r};
+  api.get=async(ps,f)=>ps.map(p=>{const i=p.lastIndexOf('/'),d=(db[p.slice(0,i)]||{})[p.slice(i+1)];return d&&{...pick(d,f),id:p.slice(i+1)}}).filter(Boolean)}
+ return {api,send:async(s,m)=>{sent.push(m.body);return 201},sent}};
+const a=mk(0),b=mk(1);await run({api:a.api,send:a.send,key:'K',today:D.t,log:()=>{}});await run({api:b.api,send:b.send,key:'K',today:D.t,log:()=>{}});
+console.log(JSON.stringify({a:a.sent,b:b.sent,reads}))"""
+    r = node(code, db=db, t=D(0))
+    assert r['a'] == r['b'] and r['a'], r
+    full = {c: (n, s) for slim, c, n, s in r['reads'] if not slim and c != 'farms/f1/push' and c != 'farms'}
+    slim = {c: (n, s) for slim, c, n, s in r['reads'] if slim and c in ('animals', 'breeding', 'health')}
+    assert slim['animals'][0] < full['farms/f1/animals'][0] and slim['breeding'][0] < full['farms/f1/breeding'][0]
+    assert 'photo' not in json.dumps(slim) and all(slim[c][1] < full['farms/f1/' + c][1] for c in slim)

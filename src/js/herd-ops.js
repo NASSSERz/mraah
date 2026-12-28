@@ -90,7 +90,7 @@ export async function openAnimal(id,tab){
       if(only){if(await ask('هل تريد حذف مصروف شراء هذا الرأس من المالية أيضاً؟ ('+fmt(ex.reduce((t,x)=>t+(+x.amount||0),0))+')'))ex.forEach(x=>ops.push(['expenses',x.id,null]))}
       else notice('ملاحظة: مصروف الشراء في المالية يشمل رؤوساً أخرى، لذا لن يُحذف. عدّله من المالية عند الحاجة.')}
     try{await commit(ops);toast('تم الحذف');return true}catch(x){notice(why(x&&x.code))}};
-  const M=[live&&['sale','بيع','coin',()=>openSale([id])],['edit','تعديل','edit',()=>openEditAnimal(a)],a.photo&&['nopic','حذف الصورة','image',async()=>{if(!await ask('حذف الصورة؟'))return;try{await commit([['animals',id,{photo:''},true]])}catch(x){notice(why(x&&x.code))}}],live&&['kill','ذبح','knife',()=>openStatus(a,'مذبوح')],
+  const M=[live&&['sale','بيع','coin',()=>openSale([id])],['edit','تعديل','edit',()=>openEditAnimal(a)],(a.photo||a.pic)&&['nopic','حذف الصورة','image',async()=>{if(!await ask('حذف الصورة؟'))return;try{await commit([['animals',id,{photo:'',pic:0},true],...(a.pic?[['photos',id,null]]:[])])}catch(x){notice(why(x&&x.code))}}],live&&['kill','ذبح','knife',()=>openStatus(a,'مذبوح')],
     live&&weanLeft(a)!==null&&['wean','الفطام','sheep',()=>openWean(a)],
     live&&a.sex==='ذكر'&&['ram','تفحيل','rings',async()=>{try{await commit([['animals',id,{purpose:ram?'':'فحل'},true]]);toast(ram?'أُلغي التفحيل ✓':'أصبح فحلاً ✓')}catch(x){notice(why(x&&x.code))}},{on:ram}],
     live&&['adhi',a.adhi?'إزالة علامة الأضحية':'علامة أضحية','tag',async()=>{try{await commit([['animals',id,{adhi:!a.adhi},true]]);toast(a.adhi?'أُزيلت علامة الأضحية ✓':'أُضيفت علامة الأضحية ✓')}catch(x){notice(why(x&&x.code))}},{on:!!a.adhi}],

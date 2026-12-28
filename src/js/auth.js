@@ -1,4 +1,4 @@
-import { FARMS, FP, FV, LF, auth, fc, fref, fs, lower, newMid, set_FARMS, showLogin } from './firebase.js';
+import { FARMS, FP, FV, LF, auth, fc, fref, fs, lower, newMid, set_FARMS, showLogin, stamp } from './firebase.js';
 import { $, BOX, BOXALIAS, FARM, MEM, S, el, nOp, num, store, toast, why, ask } from './partners.js';
 import { esc } from './export.js';
 import { openFarm, stopData } from './data-sync.js';
@@ -214,7 +214,7 @@ export async function importOld(map){
   const cols=['expenses','income','withdrawals','animals','groups','health','breeding','weights','items'],ops=[];
   for(const c of cols){const sn=await fs.collection(c).get();sn.docs.forEach(d=>{const x={...d.data()};
     if(typeof x.payer==='string'){const p=x.payer;x.payer=BOXALIAS.includes(p)?BOX:p==='AN'?'ALL':(map[p]||p)}ops.push([c,d.id,x])})}
-  for(let i=0;i<ops.length;i+=400){const b=fs.batch();ops.slice(i,i+400).forEach(([c,id,x])=>b.set(fc(c).doc(id),x));await b.commit()}
+  for(let i=0;i<ops.length;i+=400){const b=fs.batch();ops.slice(i,i+400).forEach(([c,id,x])=>b.set(fc(c).doc(id),stamp(c,x)));await b.commit()}
   await fref().update({importedAt:Date.now()});
   return ops.length;
 }

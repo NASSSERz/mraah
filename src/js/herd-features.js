@@ -13,7 +13,7 @@ import { HCATS, ageClass, amon, births, donut, dstr, openBell, openCat, openCat2
 import { doneHealth, openAnimal, openHealth, openItem, openSick, openWeights, summaryReport } from './herd-ops.js';
 import { colorChips, feedItems, feedLow, feedQty, openFeedItem } from './herd-extra.js';
 import { saveFile } from './finance-view.js';
-import { fnm } from './firebase.js';
+import { fc, fnm } from './firebase.js';
 
 /* ================= التقريع ← الدافع ← الولادة ================= */
 // حالات سجل التقريع المحفوظة: مقرعة، حامل (= دافع)، ولدت، لم تحمل (= غير دافع)، أجهضت
@@ -279,6 +279,11 @@ export function openAssignTag(a,back){
     q('#sv').disabled=true;try{await commit([['animals',a.id,{tag:t,color:val(f,'#cl')},true]]);closeSheet();toast('تم تخصيص الرقم ✓');if(back)setTimeout(back,80)}catch(x){q('#er').textContent=why(x&&x.code)}q('#sv').disabled=false};
   showSheet(f);
 }
+/* صورة الرأس محفوظة في سجل مستقل (photos) وتنزل لما تنفتح صفحته بس، فما تنقرا مع القطيع كل مرة.
+   الصور القديمة داخل سجل الرأس (photo) تبقى تنعرض مثل ما هي. v يتأكد إن النسخة المحفوظة في الجوال هي الأحدث */
+const PIC=new Map();
+export function loadPic(id,v){const k=id+':'+v;if(PIC.has(k))return Promise.resolve(PIC.get(k));const r=fc('photos').doc(id),dat=d=>d&&d.exists?d.data()||{}:{};
+  return r.get({source:'cache'}).then(d=>dat(d).v===v?d:r.get(),()=>r.get()).then(d=>{const s=dat(d).d||'';if(s)PIC.set(k,s);return s}).catch(()=>'')}
 export function openAnimalPage(id,tab){
   const a=aById(id);if(!a)return;const fem=a.sex==='أنثى',sp=spOf(a),ob=fem?openBr(id):null;
   tab=tab||(fem?'prod':'vacc');if(tab==='mate'&&fem&&ob&&ob.status==='حامل')tab='preg';
@@ -286,8 +291,8 @@ export function openAnimalPage(id,tab){
   const f=el('div','apg');const col=tcol(a);
   const ic=n=>'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+n+'</svg>';
   const m=amon(a.birth),fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.hidden=true;
-  fi.onchange=async()=>{const fl=fi.files[0];if(!fl)return;try{const d=await shrink(fl);await commit([['animals',id,{photo:d},true]]);reopen()}catch(e){notice('تعذّر حفظ الصورة. '+why(e&&e.code))}};
-  const size=headHero(f,{photo:a.photo,file:fi,tag:headTag(a.tag,col),col,title:a.breed||sp,sub:[a.name,a.tag?'':'بدون رقم',a.sex||'الجنس غير محدد',m!==null&&ageClass(m,sp)+(a.ageEst?' تقريباً':''),sp,a.tag2&&'الرقم الثانوي '+a.tag2].filter(Boolean).join('، '),onBack:closeSheet,onMore:()=>openAnimal(id,tab)});
+  fi.onchange=async()=>{const fl=fi.files[0];if(!fl)return;try{const d=await shrink(fl),v=Date.now();PIC.set(id+':'+v,d);await commit([['photos',id,{d,v}],['animals',id,{photo:'',pic:v},true]]);reopen()}catch(e){notice('تعذّر حفظ الصورة. '+why(e&&e.code))}};
+  const size=headHero(f,{photo:a.photo||(a.pic?loadPic(id,a.pic):''),file:fi,tag:headTag(a.tag,col),col,title:a.breed||sp,sub:[a.name,a.tag?'':'بدون رقم',a.sex||'الجنس غير محدد',m!==null&&ageClass(m,sp)+(a.ageEst?' تقريباً':''),sp,a.tag2&&'الرقم الثانوي '+a.tag2].filter(Boolean).join('، '),onBack:closeSheet,onMore:()=>openAnimal(id,tab)});
   const w=el('div','snw');f.append(w);
   // ===== الشرائح =====
   const chips=el('div','idch');const chip=(t,c)=>chips.append(el('span','idchip'+(c?' '+c:''),t));

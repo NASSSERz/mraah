@@ -1,5 +1,6 @@
 import { $, FARM, IC, MEM, PIDS, S, WHO, db, el, fmt, nHd, num, payQ, pl, pn, splitAmt, store, toast, why, ask, solo } from './partners.js';
-import { auth, fc } from './firebase.js';
+import { SYNCED, auth, fc, goneDoc, goneRef, stamp } from './firebase.js';
+import { localApply } from './data-sync.js';
 import { renderHerd, setSec } from './herd-ui.js';
 import { openGroupForm, openGroups, openHealth, openSale, openWeights } from './herd-ops.js';
 import { closeSheet, nextSheet, showSheet } from './sheets.js';
@@ -66,7 +67,9 @@ export function dbw(){if(!db)throw {code:'unavailable'};return db}
 export async function commit(ops){ // ops: [col,id,data,merge?] or [col,id,null] for delete
   const d=dbw();
   const ps=[];
-  for(let i=0;i<ops.length;i+=400){const b=d.batch();ops.slice(i,i+400).forEach(([c,id,x,mg])=>{const r=fc(c).doc(id);if(x===null)b.delete(r);else if(mg)b.set(r,x,{merge:true});else b.set(r,x)});ps.push(b.commit())}
+  // كل كتابة تحمل وقت الخادم (stamp)، وكل حذف يترك أثر في _gone. 200 عملية بالدفعة لأن الحذف صار عمليتين
+  for(let i=0;i<ops.length;i+=200){const b=d.batch();ops.slice(i,i+200).forEach(([c,id,x,mg])=>{const r=fc(c).doc(id);if(x===null){b.delete(r);if(SYNCED.includes(c))b.set(goneRef(c,id),goneDoc(c,id))}else if(mg)b.set(r,stamp(c,x),{merge:true});else b.set(r,stamp(c,x))});ps.push(b.commit())}
+  localApply(ops);
   // لا ننتظر تأكيد السيرفر: الكتابة تنحفظ محلياً فوراً وتتزامن لما يرجع الاتصال
   Promise.all(ps).catch(x=>toast(why(x&&x.code),1));
 }

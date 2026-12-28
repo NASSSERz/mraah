@@ -5,7 +5,8 @@ import { rise } from './motion.js';
 import { openActions, openDetail, sheet } from './sheets.js';
 import { H, emptyArt, ymd } from './herd-core.js';
 import { crLeft, creditView } from './credits.js';
-import { fc, fnm, fs } from './firebase.js';
+import { fc, fnm, fs, stamp } from './firebase.js';
+import { localApply } from './data-sync.js';
 import { doExcel, pdfPicker } from './export.js';
 import { openBillActions, openBillView } from './forms.js';
 import { spark, sparkPlay } from './flair.js';
@@ -203,7 +204,9 @@ export function backupCard(only){
   const m=c.querySelector('#bkm'),say=(t,bad)=>{window.__bk=[t,bad];m.textContent=t;m.style.color=bad?'var(--bad)':'var(--mute)'};if(window.__bk)say(window.__bk[0],window.__bk[1]);
   c.querySelector('#bk').onclick=async()=>{
     try{const d={app:'maraah',version:1,date:new Date().toISOString(),expenses:S.exp,income:S.inc,withdrawals:S.wd,credits:S.cr||[],animals:H.an,groups:H.gr,health:H.he,breeding:H.br,weights:H.wt,items:H.it,feedlog:H.fl||[]};
-      if(await saveFile(new Blob([JSON.stringify(d)],{type:'application/json'}),'نسخة_'+fnm()+'_'+ymd(new Date())+'.json'))say('تم تجهيز النسخة.')}
+      // صور الرؤوس في سجل مستقل: تنزل مع النسخة بس
+      try{d.photos=(await fc('photos').get()).docs.map(x=>({id:x.id,...x.data()}))}catch(e){}
+      if(await saveFile(new Blob([JSON.stringify(d,(k,v)=>k==='u'?undefined:v)],{type:'application/json'}),'نسخة_'+fnm()+'_'+ymd(new Date())+'.json'))say('تم تجهيز النسخة.')}
     catch(e){if(!(e&&e.name==='AbortError'))say('تعذّر الحفظ. تحقق من الاتصال ثم أعد المحاولة.',1)}};
   c.querySelector('#xl').onclick=doExcel;c.querySelector('#pdf').onclick=()=>pdfPicker(say);const rf=c.querySelector('#rf');c.querySelector('#rs').onclick=()=>rf.click();
   if(only==='export'){c.firstElementChild.textContent='التصدير';c.children[1].textContent='نزّل حساباتك بصيغة إكسل أو PDF.';['#bk','#rs'].forEach(x=>{const e=c.querySelector(x);if(e)e.style.display='none'})}
@@ -215,8 +218,9 @@ export function backupCard(only){
       const n=d.expenses.length+d.income.length+d.withdrawals.length+(d.credits||[]).length+['animals','groups','health','breeding','weights','items','feedlog'].reduce((x,k)=>x+(d[k]||[]).length,0);
       if(!await ask('استرجاع '+n+' عملية من النسخة؟ \n\nتنبيه: أي عملية موجودة بالمعرّف نفسه ستعود إلى قيمتها في النسخة، وسيُفقد أي تعديل أجريته عليها بعد تاريخ النسخة. لن يُحذف شيء.'))return;
       say('جارٍ الاسترجاع…');
-      const ops=[];for(const [col,arr] of [['expenses',d.expenses],['income',d.income],['withdrawals',d.withdrawals],['credits',d.credits||[]],['animals',d.animals||[]],['groups',d.groups||[]],['health',d.health||[]],['breeding',d.breeding||[]],['weights',d.weights||[]],['items',d.items||[]],['feedlog',d.feedlog||[]]])arr.forEach(o=>{const {id,...rest}=o;if(BOXALIAS.includes(rest.payer))rest.payer=BOX;if(id)ops.push([col,id,rest])});
-      for(let i=0;i<ops.length;i+=400){const b=fs.batch();ops.slice(i,i+400).forEach(([col,id,x])=>b.set(fc(col).doc(id),x));await b.commit()}
+      const ops=[];for(const [col,arr] of [['expenses',d.expenses],['income',d.income],['withdrawals',d.withdrawals],['credits',d.credits||[]],['animals',d.animals||[]],['groups',d.groups||[]],['health',d.health||[]],['breeding',d.breeding||[]],['weights',d.weights||[]],['items',d.items||[]],['feedlog',d.feedlog||[]],['photos',d.photos||[]]])arr.forEach(o=>{const {id,...rest}=o;if(BOXALIAS.includes(rest.payer))rest.payer=BOX;if(id)ops.push([col,id,rest])});
+      for(let i=0;i<ops.length;i+=400){const b=fs.batch();ops.slice(i,i+400).forEach(([col,id,x])=>b.set(fc(col).doc(id),stamp(col,x)));await b.commit()}
+      localApply(ops);
       say('تم الاسترجاع ✓')}
     catch(e){say('الملف ليس نسخة احتياطية صالحة، ولم يتم الاسترجاع.',1)}};
   return c;
