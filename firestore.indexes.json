@@ -1,0 +1,260 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "expenses",
+      "fieldPath": "u",
+      "indexes": [
+        {
+          "queryScope": "COLLECTION",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "expenses",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "income",
+      "fieldPath": "u",
+      "indexes": [
+        {
+          "queryScope": "COLLECTION",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "income",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "withdrawals",
+      "fieldPath": "u",
+      "indexes": [
+        {
+          "queryScope": "COLLECTION",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "withdrawals",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "credits",
+      "fieldPath": "u",
+      "indexes": [
+        {
+          "queryScope": "COLLECTION",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "credits",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "animals",
+      "fieldPath": "u",
+      "indexes": [
+        {
+          "queryScope": "COLLECTION",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "animals",
+      "fieldPath": "status",
+      "indexes": [
+        {
+          "queryScope": "COLLECTION",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "animals",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "groups",
+      "fieldPath": "u",
+      "indexes": [
+        {
+          "queryScope": "COLLECTION",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "groups",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "health",
+      "fieldPath": "u",
+      "indexes": [
+        {
+          "queryScope": "COLLECTION",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "health",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "breeding",
+      "fieldPath": "u",
+      "indexes": [
+        {
+          "queryScope": "COLLECTION",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "breeding",
+      "fieldPath": "status",
+      "indexes": [
+        {
+          "queryScope": "COLLECTION",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "breeding",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "weights",
+      "fieldPath": "u",
+      "indexes": [
+        {
+          "queryScope": "COLLECTION",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "weights",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "items",
+      "fieldPath": "u",
+      "indexes": [
+        {
+          "queryScope": "COLLECTION",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "items",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "feedlog",
+      "fieldPath": "u",
+      "indexes": [
+        {
+          "queryScope": "COLLECTION",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "feedlog",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "_gone",
+      "fieldPath": "u",
+      "indexes": [
+        {
+          "queryScope": "COLLECTION",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "_gone",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "farms",
+      "fieldPath": "memberUids",
+      "indexes": [
+        {
+          "queryScope": "COLLECTION",
+          "arrayConfig": "CONTAINS"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "farms",
+      "fieldPath": "inviteEmails",
+      "indexes": [
+        {
+          "queryScope": "COLLECTION",
+          "arrayConfig": "CONTAINS"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "farms",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "_sync",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "photos",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "push",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "settings",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "_ncache",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "meta",
+      "fieldPath": "*",
+      "indexes": []
+    }
+  ]
+}

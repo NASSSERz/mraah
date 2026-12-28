@@ -1,0 +1,17 @@
+# تطبيق خطة الفهارس (tools/indexes/plan.mjs) على Firestore. يشتغل لما ينرفع فرع dev/apply-indexes بس، أو يدوي
+name: indexes
+on:
+  push:
+    branches: ['dev/apply-indexes']
+  workflow_dispatch:
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/indexes/apply.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
