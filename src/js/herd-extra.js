@@ -26,9 +26,7 @@ export function xlImportView(){
 export function xlPreview(out,sheets){
   const norm=x=>String(x==null?'':x).replace(/[ـ\s]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
   const dt=v=>{if(v instanceof Date&&!isNaN(v))return ymd(v);const t=String(v||'').trim();if(/^\d{4}-\d\d-\d\d/.test(t))return t.slice(0,10);if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(t)){const [d,m,y]=t.split('/');return y+'-'+pad2(+m)+'-'+pad2(+d)}if(typeof v==='number'&&v>20000&&v<80000)return ymd(new Date(Math.round((v-25569)*864e5)));return ''};
-  const str=v=>String(v==null?'':v).trim();
-  // الجنس بأي كتابة شائعة: أنثى/انثى/إناث، ذكر/ذكور
-  const sxOf=v=>{const x=norm(v);return x==='ذكر'||x==='ذكور'?'ذكر':x==='انثي'||x==='اناث'?'أنثى':''};const sp0=(farmSp()[0])||'غنم';
+  const str=v=>String(v==null?'':v).trim();const sp0=(farmSp()[0])||'غنم';
   // فهرس الرؤوس: الموجودة + الجديدة من الملفات
   const key=(t,c)=>String(t).trim()+'|'+norm(c);const idx=new Map(),byTag=new Map();
   const reg=(a)=>{idx.set(key(a.tag,a.color),a);if(!byTag.has(String(a.tag)))byTag.set(String(a.tag),[]);byTag.get(String(a.tag)).push(a)};
@@ -56,12 +54,12 @@ export function xlPreview(out,sheets){
     }else if(isSl(sh)&&!has('تاريخ النفوق')){ // الذبائح
       st.files.push('الذبائح');const dc=hd.findIndex(h=>/ذبح/.test(h)&&/تاريخ/.test(h));const C={t:col('رقم الراس'),c:col('اللون'),d:dc,b:col('التصنيف','السلاله'),s:col('الجنس'),bd:col('تاريخ الولاده'),mt:col('رقم الام'),mc:col('لون الام')};
       body.forEach(r=>{const t=str(r[C.t]);if(!t)return;let a=find(t,C.c>=0?r[C.c]:'');if(!a)a=mk(t,C.c>=0?r[C.c]:'',{});
-        {const br=C.b>=0?str(r[C.b]):'',sx=C.s>=0?str(r[C.s]):'',bd=C.bd>=0?dt(r[C.bd]):'';set(a,'breed',br);set(a,'sex',sxOf(sx));set(a,'birth',bd);if(C.mt>=0&&str(r[C.mt])){const mo=find(r[C.mt],C.mc>=0?r[C.mc]:'');if(mo)set(a,'motherId',mo.id)}}
+        {const br=C.b>=0?str(r[C.b]):'',sx=C.s>=0?str(r[C.s]):'',bd=C.bd>=0?dt(r[C.bd]):'';set(a,'breed',br);set(a,'sex',sx==='ذكر'||sx==='أنثى'?sx:'');set(a,'birth',bd);if(C.mt>=0&&str(r[C.mt])){const mo=find(r[C.mt],C.mc>=0?r[C.mc]:'');if(mo)set(a,'motherId',mo.id)}}
         const d=C.d>=0?dt(r[C.d]):'';if(a.isNew){a.rec.status='مذبوح';if(d)a.rec.endAt=d;a.rec.endNote='ذبيحة'}else if(a.old.status==='موجود'||(a.old.status==='مباع'&&!a.old.saleId&&!(+a.old.salePrice>0))){a.up.status='مذبوح';if(d)a.up.endAt=d;a.up.endNote='ذبيحة'}st.sl=(st.sl||0)+1});
     }else if(has('تاريخ النفوق')){ // النفوق
       st.files.push('النفوق');const C={t:col('رقم الراس'),c:col('اللون'),d:col('تاريخ النفوق'),w:col('سبب النفوق'),b:col('التصنيف','السلاله'),s:col('الجنس'),bd:col('تاريخ الولاده'),mt:col('رقم الام'),mc:col('لون الام')};
       body.forEach(r=>{const t=str(r[C.t]);if(!t)return;let a=find(t,C.c>=0?r[C.c]:'');if(!a)a=mk(t,C.c>=0?r[C.c]:'',{});
-        {const br=C.b>=0?str(r[C.b]):'',sx=C.s>=0?str(r[C.s]):'',bd=C.bd>=0?dt(r[C.bd]):'';set(a,'breed',br);set(a,'sex',sxOf(sx));set(a,'birth',bd);if(C.mt>=0&&str(r[C.mt])){const mo=find(r[C.mt],C.mc>=0?r[C.mc]:'');if(mo)set(a,'motherId',mo.id)}}
+        {const br=C.b>=0?str(r[C.b]):'',sx=C.s>=0?str(r[C.s]):'',bd=C.bd>=0?dt(r[C.bd]):'';set(a,'breed',br);set(a,'sex',sx==='ذكر'||sx==='أنثى'?sx:'');set(a,'birth',bd);if(C.mt>=0&&str(r[C.mt])){const mo=find(r[C.mt],C.mc>=0?r[C.mc]:'');if(mo)set(a,'motherId',mo.id)}}
         const d=dt(r[C.d]),why0=C.w>=0?str(r[C.w]):'';if(a.isNew){a.rec.status='نافق';a.rec.endAt=d;a.rec.endNote=why0}else if(a.old.status==='موجود'){a.up.status='نافق';a.up.endAt=d;if(why0)a.up.endNote=why0}st.dead++});
     }else if(has('رقم الراس')&&(has('الجنس')||has('التصنيف')||has('تصحيح الحالة'))){ // التقرير الشامل
       st.files.push('الحلال');const C={t:col('رقم الراس'),c:col('اللون'),b:col('التصنيف','السلاله'),s:col('الجنس'),bd:col('تاريخ الولاده'),cls:col('العمر'),p:col('تاريخ الدافع'),t2:col('الرقم الثانوي'),mt:col('رقم الام'),mc:col('لون الام'),stt:col('الحالة'),fix:col('تصحيح الحالة'),sp:col('سعر البيع'),sd:col('تاريخ البيع')};
@@ -70,9 +68,9 @@ export function xlPreview(out,sheets){
         if(!a&&fx&&!sx&&!br)return;
         const bd=C.bd>=0?dt(r[C.bd]):'',cls=C.cls>=0?str(r[C.cls]):'';
         if(!a){a=mk(t,c,{});{const sv=C.stt>=0?str(r[C.stt]):'';if(['مباع','نافق','مذبوح'].includes(sv)){a.rec.status=sv;st.endd=(st.endd||0)+1;if(sv==='مباع'){const pr=C.sp>=0?+str(r[C.sp]).replace(/[^\d.]/g,''):0,sd=C.sd>=0?dt(r[C.sd]):'';if(pr)a.rec.salePrice=pr;if(sd)a.rec.soldAt=sd}}}if(!bd&&cls){const m=agMid(sp0,cls);if(m!==null){a.rec.birth=addDays(today(),-Math.round(m*30.4));a.rec.ageEst=true;a.rec.ageClass=cls}}}
-        set(a,'breed',br);set(a,'sex',sxOf(sx));set(a,'birth',bd);set(a,'color',c);if(C.mt>=0&&str(r[C.mt])){const mo=find(r[C.mt],C.mc>=0?r[C.mc]:'');if(mo&&mo!==a){set(a,'motherId',mo.id);st.links++}}if(C.t2>=0)set(a,'tag2',str(r[C.t2]));
+        set(a,'breed',br);set(a,'sex',sx==='ذكر'||sx==='أنثى'?sx:'');set(a,'birth',bd);set(a,'color',c);if(C.mt>=0&&str(r[C.mt])){const mo=find(r[C.mt],C.mc>=0?r[C.mc]:'');if(mo&&mo!==a){set(a,'motherId',mo.id);st.links++}}if(C.t2>=0)set(a,'tag2',str(r[C.t2]));
         const pd=C.p>=0?dt(r[C.p]):'';const st0=a.isNew?a.rec.status:a.old.status;
-        if(pd&&sxOf(sx)!=='ذكر'&&st0==='موجود'&&!(a.old&&openBr(a.id))&&!a.preg){a.preg=1;brs.push(['breeding',nid('b'),{femaleId:a.id,maleId:'',ramTag:'',date:pd,expected:addDays(pd,GEST),status:'حامل',confirmedAt:pd,note:'من ملف إكسل',createdAt:now+(seq++)}]);st.push++}});
+        if(pd&&sx!=='ذكر'&&st0==='موجود'&&!(a.old&&openBr(a.id))&&!a.preg){a.preg=1;brs.push(['breeding',nid('b'),{femaleId:a.id,maleId:'',ramTag:'',date:pd,expected:addDays(pd,GEST),status:'حامل',confirmedAt:pd,note:'من ملف إكسل',createdAt:now+(seq++)}]);st.push++}});
     }else if(sh.rows.some(r=>r.some(x=>str(x))))st.skipped.push('ورقة غير معروفة: '+sh.name)});
   st.newA=newA.length;const updList=[...idx.values()].filter(x=>!x.isNew&&Object.keys(x.up).length);st.upd=updList.length;
   out.replaceChildren();const sm=el('section','card2');sm.append(el('h2',null,'قبل الاستيراد'));

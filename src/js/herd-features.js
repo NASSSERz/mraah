@@ -448,7 +448,6 @@ export function reportView(){
     const h=el('div','sh2');h.append(el('h2',null,c[1]+' '+c[2]));sec.append(h);
     const sum=el('div','rsum');sum.append(el('b',null,String(arr.length)),el('span',null,c[0]==='birth'||c[0]==='twin'?'ولادة':c[0]==='sick'?'حالة':c[0]==='mate'||c[0]==='push'||c[0]==='nop'||c[0]==='abort'?'سجل':'رأس'));
     if(c[6]){const t=arr.reduce((s,x)=>s+c[6](x),0);sum.append(el('b',null,fmt(t)),el('span',null,c[7]))}sec.append(sum);
-    if(c[0]==='sold')sec.append(el('p','hint','يعرض هذا التقرير الرؤوس المرقّمة المبيعة. أما المبيعات في المالية فتشمل كل مبلغ مقبوض، ومنه بيع الحظائر بلا أرقام والمبالغ المسجلة يدوياً. لمراجعة المبيعات غير المرتبطة برأس افتح «مطابقة البيع والذبح» من الإعدادات.'));
     if(!arr.length)sec.append(el('div','empty','لا توجد سجلات في هذه الفترة.'));
     else{const tw=el('div','rtw');const t=el('table','rtb');const th=el('tr');c[4].forEach(x=>th.append(el('th',null,x)));t.append(th);arr.forEach(x=>{const tr=el('tr');c[5](x).forEach((y,i)=>{const td=el('td',null,/^\d{4}-\d\d-\d\d$/.test(String(y))?dstr(y):typeof y==='number'?fmt(y):String(y));tr.append(td)});t.append(tr)});tw.append(t);sec.append(tw);
       const xb=el('button','bigbtn','📥 تصدير إكسل');xb.type='button';xb.onclick=()=>xlsOut(c[2],c[4],arr.map(c[5]));sec.append(xb)}
