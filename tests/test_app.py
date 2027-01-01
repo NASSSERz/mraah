@@ -1121,3 +1121,18 @@ def test_sold_report_includes_heads_without_sale_date(app):
     # مع فترة محددة لا يظهر الرأس الذي بلا تاريخ
     n = app.evaluate("()=>{RP.from='2026-12-01';RP.to='2026-12-31';const c=RCATS.find(x=>x[0]==='sold');const k=c[3]().map(a=>a.tag).sort();RP.from='';RP.to='';return k}")
     assert n == ['120', '122', '192']
+
+
+def test_sold_report_reads_typed_sale_by_tag(app):
+    """بيع مسجل يدوياً «بيع بربر 177» يعطي الرأس 177 تاريخه وسعره في تقرير مبيعات الحلال"""
+    seed(app, [
+        ['income', 'y1', {'date': '2026-12-04', 'desc': 'بيع بربر 177', 'amount': 700, 'payer': 'box', 'createdAt': 1}],
+        ['income', 'y2', {'date': '2026-12-04', 'desc': 'بيع بربر 178', 'amount': 700, 'payer': 'box', 'createdAt': 2}],
+        ['income', 'y3', {'date': '2026-12-05', 'desc': 'بيع بربر 178', 'amount': 700, 'payer': 'box', 'createdAt': 3}],
+        ['animals', 't1', {'tag': '177', 'status': 'مباع', 'createdAt': 1}],
+        ['animals', 't2', {'tag': '178', 'status': 'مباع', 'createdAt': 2}],
+    ])
+    rows = app.evaluate("()=>{RP.from='';RP.to='';const c=RCATS.find(x=>x[0]==='sold');return c[3]().map(a=>[...c[5](a)])}")
+    by = {r[0]: r for r in rows}
+    assert by['177'][3] == '2026-12-04' and by['177'][4] == 700
+    assert by['178'][3] == '—' and by['178'][4] == 0   # بيعان بنفس الرقم: لا نخمّن

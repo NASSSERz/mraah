@@ -415,7 +415,10 @@ export const brDate=b=>b.birthDate||b.endAt||b.date;
 // عملية البيع المرتبطة بالرأس: من رقم البيع أو من قائمة الرؤوس في الدخل أو في البيع الآجل
 export function saleOf(a){const inc=S.inc||[],cr=S.cr||[];
   if(a.saleId){const r=inc.find(x=>x.id===a.saleId)||cr.find(x=>x.id===a.saleId);if(r)return r}
-  return inc.find(x=>(x.animals||[]).includes(a.id))||cr.find(x=>(x.animals||[]).includes(a.id))||null}
+  const r=inc.find(x=>(x.animals||[]).includes(a.id))||cr.find(x=>(x.animals||[]).includes(a.id));if(r)return r;
+  // بيع مسجل يدوياً باسم الرأس مثل «بيع بربر 120»: يُعتمد فقط إن كان هو الوحيد الذي يذكر هذا الرقم ولا يرتبط برأس آخر
+  if(!a.tag)return null;const t=String(a.tag);const m=inc.filter(x=>!(x.animals||[]).length&&/بيع|مبيع/.test(x.desc||'')&&(String(x.desc||'').match(/\d+/g)||[]).includes(t));
+  return m.length===1&&!H.an.some(o=>o!==a&&(o.saleId===m[0].id||(o.status==='مباع'&&String(o.tag)===t)))?m[0]:null}
 // تاريخ البيع وسعر الرأس: من الرأس نفسه، وإن نقصا فمن عملية البيع المرتبطة
 export function soldInfo(a){const own=+a.salePrice>0?+a.salePrice:0;const r=a.soldAt&&own?null:saleOf(a);const n=r?Math.max(1,(r.animals||[]).length):1;
   return{d:a.soldAt||(r&&r.date)||'',p:own||(r?Math.round((+r.amount||+r.total||0)/n):0)}}
