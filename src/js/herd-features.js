@@ -412,8 +412,17 @@ export async function xlsOut(name,head,rows){await needXlsx();if(typeof XLSX==='
   try{const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});await saveFile(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fnm()+'_'+name.replace(/\s+/g,'_')+'.xlsx')}
   catch(e){if(!(e&&e.name==='AbortError'))toast('تعذّر حفظ ملف الإكسل. أعد المحاولة.',1)}}
 export const brDate=b=>b.birthDate||b.endAt||b.date;
+// عملية البيع المرتبطة بالرأس: من رقم البيع أو من قائمة الرؤوس في الدخل أو في البيع الآجل
+export function saleOf(a){const inc=S.inc||[],cr=S.cr||[];
+  if(a.saleId){const r=inc.find(x=>x.id===a.saleId)||cr.find(x=>x.id===a.saleId);if(r)return r}
+  return inc.find(x=>(x.animals||[]).includes(a.id))||cr.find(x=>(x.animals||[]).includes(a.id))||null}
+// تاريخ البيع وسعر الرأس: من الرأس نفسه، وإن نقصا فمن عملية البيع المرتبطة
+export function soldInfo(a){const own=+a.salePrice>0?+a.salePrice:0;const r=a.soldAt&&own?null:saleOf(a);const n=r?Math.max(1,(r.animals||[]).length):1;
+  return{d:a.soldAt||(r&&r.date)||'',p:own||(r?Math.round((+r.amount||+r.total||0)/n):0)}}
+const rpSold=a=>{const d=soldInfo(a).d;return d?rpIn(d):(!RP.from&&!RP.to)};
+const sexT=a=>a.sex||'غير محدد';
 export const RCATS=[
- ['dead','🥀','النفوق',()=>H.an.filter(a=>a.status==='نافق'&&rpIn(a.endAt)),['الرقم','السلالة','الجنس','النوع','تاريخ النفوق','السبب'],a=>[a.tag||'بدون رقم',a.breed||'',a.sex||'',spOf(a),a.endAt||'',a.endNote||'']],
+ ['dead','🥀','النفوق',()=>H.an.filter(a=>a.status==='نافق'&&rpIn(a.endAt)),['الرقم','السلالة','الجنس','النوع','تاريخ النفوق','السبب'],a=>[a.tag||'بدون رقم',a.breed||'',sexT(a),spOf(a),a.endAt||'',a.endNote||'']],
  ['birth','🍼','الولادات',()=>H.br.filter(b=>b.status==='ولدت'&&rpIn(b.birthDate)),['الأم','الفحل','تاريخ الولادة','عدد المواليد','نفوق المواليد'],b=>[alabel(aById(b.femaleId)),ramName(b),b.birthDate||'',b.kidsTotal||0,b.kidsDead||0],b=>b.kidsTotal||0,'مولود'],
  ['push','🤰','الدافع',()=>H.br.filter(b=>b.status==='حامل'&&rpIn(b.date)),['الأم','الفحل','تاريخ التقريع','الولادة المتوقعة'],b=>[alabel(aById(b.femaleId)),ramName(b),b.date||'',b.expected||'']],
  ['nop','⭕','غير دافع',()=>H.br.filter(b=>b.status==='لم تحمل'&&rpIn(b.date)),['الأنثى','الفحل','تاريخ التقريع','التاريخ'],b=>[alabel(aById(b.femaleId)),ramName(b),b.date||'',b.endAt||'']],
@@ -421,7 +430,7 @@ export const RCATS=[
  ['sick','📋','الحالات المرضية',()=>H.he.filter(h=>h.kind==='مرض'&&rpIn(h.date)),['المرض','الرؤوس','التاريخ','الحالة'],h=>[h.name||'مرض',targetLabel(h),h.date||'',h.dstatus||'تحت العلاج']],
  ['twin','👯','المتاومة',()=>H.br.filter(b=>b.status==='ولدت'&&(b.kidsTotal||0)>=2&&rpIn(b.birthDate)),['الأم','تاريخ الولادة','عدد المواليد'],b=>[alabel(aById(b.femaleId)),b.birthDate||'',b.kidsTotal||0]],
  ['mate','🐏','المقرّعة',()=>H.br.filter(b=>rpIn(b.date)),['الأنثى','الفحل','تاريخ التقريع','الحالة'],b=>[alabel(aById(b.femaleId)),ramName(b),b.date||'',brl(b.status)]],
- ['sold','💰','مبيعات الحلال',()=>H.an.filter(a=>a.status==='مباع'&&rpIn(a.soldAt)),['الرقم','السلالة','الجنس','تاريخ البيع','سعر البيع','سعر الشراء'],a=>[a.tag||'بدون رقم',a.breed||'',a.sex||'',a.soldAt||'',+a.salePrice||0,+a.buyPrice||0],a=>+a.salePrice||0,'ريال'],
+ ['sold','💰','مبيعات الحلال',()=>H.an.filter(a=>a.status==='مباع'&&rpSold(a)),['الرقم','السلالة','الجنس','تاريخ البيع','سعر البيع','سعر الشراء'],a=>{const x=soldInfo(a);return[a.tag||'بدون رقم',a.breed||'',sexT(a),x.d||'—',x.p,+a.buyPrice||0]},a=>soldInfo(a).p,'ريال'],
 ];
 export function reportView(){
   const v=el('div');
@@ -436,6 +445,7 @@ export function reportView(){
     const h=el('div','sh2');h.append(el('h2',null,c[1]+' '+c[2]));sec.append(h);
     const sum=el('div','rsum');sum.append(el('b',null,String(arr.length)),el('span',null,c[0]==='birth'||c[0]==='twin'?'ولادة':c[0]==='sick'?'حالة':c[0]==='mate'||c[0]==='push'||c[0]==='nop'||c[0]==='abort'?'سجل':'رأس'));
     if(c[6]){const t=arr.reduce((s,x)=>s+c[6](x),0);sum.append(el('b',null,fmt(t)),el('span',null,c[7]))}sec.append(sum);
+    if(c[0]==='sold')sec.append(el('p','hint','يعرض هذا التقرير الرؤوس المرقّمة المبيعة. أما المبيعات في المالية فتشمل كل مبلغ مقبوض، ومنه بيع الحظائر بلا أرقام والمبالغ المسجلة يدوياً. لمراجعة المبيعات غير المرتبطة برأس افتح «مطابقة البيع والذبح» من الإعدادات.'));
     if(!arr.length)sec.append(el('div','empty','لا توجد سجلات في هذه الفترة.'));
     else{const tw=el('div','rtw');const t=el('table','rtb');const th=el('tr');c[4].forEach(x=>th.append(el('th',null,x)));t.append(th);arr.forEach(x=>{const tr=el('tr');c[5](x).forEach((y,i)=>{const td=el('td',null,/^\d{4}-\d\d-\d\d$/.test(String(y))?dstr(y):typeof y==='number'?fmt(y):String(y));tr.append(td)});t.append(tr)});tw.append(t);sec.append(tw);
       const xb=el('button','bigbtn','📥 تصدير إكسل');xb.type='button';xb.onclick=()=>xlsOut(c[2],c[4],arr.map(c[5]));sec.append(xb)}

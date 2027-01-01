@@ -1099,3 +1099,25 @@ def test_motion_flair(app):
     app.evaluate("()=>{setSec('home');openCat('vacc')}"); app.wait_for_timeout(300)
     assert app.evaluate("()=>!!document.querySelector('.vsum>strong')&&!document.querySelector('.vsum .rng')")
     assert app.evaluate("()=>{const i=document.querySelector('#bnav .nind');return i&&getComputedStyle(i).display!=='none'&&parseFloat(i.style.width)>0}")
+
+
+def test_sold_report_includes_heads_without_sale_date(app):
+    """تقرير مبيعات الحلال: يشمل المباع الذي بلا تاريخ بيع، ويأخذ التاريخ والسعر من عملية البيع المرتبطة، ويكتب الجنس غير المحدد"""
+    seed(app, [
+        ['income', 'x1', {'date': '2026-12-04', 'desc': 'بيع رأسين', 'amount': 1400, 'payer': 'box', 'src': 'herd', 'animals': ['s2', 's4'], 'createdAt': 1}],
+        ['animals', 's1', {'tag': '192', 'sex': 'ذكر', 'breed': 'بربر', 'status': 'مباع', 'saleId': 'x0', 'salePrice': 850, 'soldAt': '2026-12-19', 'createdAt': 1}],
+        ['animals', 's2', {'tag': '120', 'breed': 'بربر', 'status': 'مباع', 'saleId': 'x1', 'createdAt': 2}],
+        ['animals', 's4', {'tag': '122', 'breed': 'بربر', 'status': 'مباع', 'createdAt': 3}],
+        ['animals', 's3', {'tag': '61', 'breed': 'بربر', 'status': 'مباع', 'createdAt': 4}],
+        ['animals', 'a1', {'tag': '5', 'sex': 'أنثى', 'status': 'موجود', 'createdAt': 5}],
+    ])
+    rows = app.evaluate("()=>{RP.from='';RP.to='';const c=RCATS.find(x=>x[0]==='sold');return c[3]().map(a=>[...c[5](a)])}")
+    by = {r[0]: r for r in rows}
+    assert sorted(by) == ['120', '122', '192', '61']
+    assert by['192'][2] == 'ذكر' and by['192'][3] == '2026-12-19' and by['192'][4] == 850
+    assert by['120'][2] == 'غير محدد' and by['120'][3] == '2026-12-04' and by['120'][4] == 700
+    assert by['122'][3] == '2026-12-04' and by['122'][4] == 700
+    assert by['61'][3] == '—' and by['61'][4] == 0
+    # مع فترة محددة لا يظهر الرأس الذي بلا تاريخ
+    n = app.evaluate("()=>{RP.from='2026-12-01';RP.to='2026-12-31';const c=RCATS.find(x=>x[0]==='sold');const k=c[3]().map(a=>a.tag).sort();RP.from='';RP.to='';return k}")
+    assert n == ['120', '122', '192']
